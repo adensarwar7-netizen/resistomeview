@@ -1,0 +1,86 @@
+import type { Reference } from '../types'
+
+export const references: Reference[] = [
+  {
+    id: 'who-amr',
+    organization: 'World Health Organization',
+    title: 'Antimicrobial resistance',
+    url: 'https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance',
+    description: 'Authoritative overview of AMR, its drivers, impacts, and global response.',
+    topics: ['AMR foundations', 'One Health', 'Stewardship'],
+  },
+  {
+    id: 'aware',
+    organization: 'World Health Organization',
+    title: 'The WHO AWaRe (Access, Watch, Reserve) antibiotic book',
+    url: 'https://www.who.int/publications/i/item/9789240062382',
+    description: 'WHO guidance for organizing antibiotics into Access, Watch, and Reserve categories.',
+    topics: ['AWaRe', 'Stewardship'],
+  },
+  {
+    id: 'one-health',
+    organization: 'World Health Organization',
+    title: 'One Health',
+    url: 'https://www.who.int/news-room/fact-sheets/detail/one-health',
+    description: 'Overview of the integrated human, animal, and environmental health approach.',
+    topics: ['One Health', 'Surveillance'],
+  },
+  {
+    id: 'glass',
+    organization: 'World Health Organization',
+    title: 'Global Antimicrobial Resistance and Use Surveillance System (GLASS)',
+    url: 'https://www.who.int/initiatives/glass',
+    description: 'WHO surveillance system for antimicrobial resistance and antimicrobial use.',
+    topics: ['Surveillance', 'Clinical AMR'],
+  },
+  {
+    id: 'card',
+    organization: 'Comprehensive Antibiotic Resistance Database',
+    title: 'The Comprehensive Antibiotic Resistance Database',
+    url: 'https://card.mcmaster.ca/',
+    description: 'Curated knowledge base connecting antimicrobial resistance genes, ontology, and mechanisms.',
+    topics: ['Gene library', 'Molecular mechanisms', 'AMR ontology'],
+  },
+  {
+    id: 'ncbi-gene',
+    organization: 'National Center for Biotechnology Information',
+    title: 'Gene',
+    url: 'https://www.ncbi.nlm.nih.gov/gene/',
+    description: 'NCBI database of gene records, nomenclature, sequences, and cross-references.',
+    topics: ['Gene identifiers', 'Biological function'],
+  },
+  {
+    id: 'eucast',
+    organization: 'European Committee on Antimicrobial Susceptibility Testing',
+    title: 'Clinical Breakpoint Tables',
+    url: 'https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/',
+    description: 'Official organism–antimicrobial breakpoint tables with version-validity periods and S, I, and R interpretation.',
+    topics: ['MIC', 'Breakpoints', 'Susceptibility'],
+  },
+  {
+    id: 'eucast-mic',
+    organization: 'European Committee on Antimicrobial Susceptibility Testing',
+    title: 'EUCAST reading guide for broth microdilution, Version 5.0',
+    url: 'https://www.eucast.org/fileadmin/eucast/pdf/MIC/Reading_guide_BMD_v_5.0_2024.pdf',
+    description: 'Official guide to MIC reading and broth microdilution methodology terminology.',
+    topics: ['MIC', 'Laboratory terminology'],
+  },
+  {
+    id: 'ncbi-genetics',
+    organization: 'NCBI Bookshelf',
+    title: 'An Introduction to Genetic Analysis, 7th edition',
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK21830/',
+    description: 'Foundational educational textbook covering genes, genetic variation, heredity, and genome organization.',
+    topics: ['Genetics education', 'Gene expression'],
+  },
+  {
+    id: 'mechanisms-review',
+    organization: 'American Society for Microbiology',
+    title: 'Mechanisms of Antibiotic Resistance',
+    url: 'https://doi.org/10.1128/microbiolspec.VMBF-0016-2015',
+    description: 'Peer-reviewed overview by Munita and Arias of major bacterial antibiotic-resistance mechanisms.',
+    topics: ['Molecular mechanisms', 'Antibiotic resistance'],
+  },
+]
+
+export const referenceById = Object.fromEntries(references.map((reference) => [reference.id, reference])) as Record<string, Reference>

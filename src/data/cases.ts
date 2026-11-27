@@ -1,0 +1,66 @@
+import type { CaseStudy } from '../types'
+
+export const caseStudies: CaseStudy[] = [
+  {
+    id: 'esbl',
+    number: '01',
+    title: 'Beta-lactam resistance & ESBL mechanisms',
+    subtitle: 'Connecting a resistance gene to a measurable clinical question',
+    organism: 'Klebsiella pneumoniae — representative clinical isolate',
+    geneIds: ['bla-ctx-m', 'bla-tem', 'bla-shv'],
+    mechanismId: 'enzymatic-inactivation',
+    antimicrobialClasses: ['Extended-spectrum cephalosporins', 'Penicillins'],
+    summary: 'Explore how extended-spectrum β-lactamases can reduce susceptibility to important β-lactam antibiotics, and why gene detection is only one layer of interpretation.',
+    explanation: 'Extended-spectrum β-lactamases (ESBLs) hydrolyze susceptible β-lactam antibiotics. CTX-M, TEM, and SHV families include variants with different substrate profiles. The resulting phenotype depends on the expressed enzyme, its amount, the host organism, permeability, and any additional resistance mechanisms.',
+    oneHealth: 'ESBL-producing Enterobacterales are relevant in hospitals, communities, agriculture, and environmental reservoirs. Finding related genes in different sectors can motivate further investigation, but it does not by itself establish direction or route of transmission.',
+    interpretation: 'A molecular result such as “blaCTX-M detected” should be read alongside species identification, assay scope, phenotype, and clinical context. It should not be converted directly into a patient-specific treatment recommendation.',
+    investigationPrompts: [
+      'Which details distinguish a gene-family signal from a confirmed resistance phenotype?',
+      'Why can two isolates carrying blaTEM variants show different susceptibility profiles?',
+      'What additional evidence would be needed to investigate a One Health connection?',
+    ],
+    accent: '#138A83',
+  },
+  {
+    id: 'environmental-surveillance',
+    number: '02',
+    title: 'Environmental AMR surveillance',
+    subtitle: 'Following illustrative connections across a One Health system',
+    organism: 'Conceptual environmental bacterial communities',
+    geneIds: ['sul1', 'teta', 'acrb'],
+    mechanismId: 'active-efflux',
+    antimicrobialClasses: ['Sulfonamides', 'Tetracyclines', 'Multiple antimicrobial classes'],
+    summary: 'Examine how environmental sampling can reveal resistance determinants, while separating gene abundance, bacterial hosts, and demonstrated phenotypic resistance.',
+    explanation: 'Wastewater, soil, sediments, and surface waters can contain resistant bacteria and extracellular resistance genes. Sample type and molecular method determine what is measured. A resistance-gene signal may originate from many hosts, and qPCR abundance does not automatically equal viable resistant-cell counts.',
+    oneHealth: 'Human waste, agricultural runoff, animal production, and environmental microbial communities are connected through water, food, and ecological processes. Surveillance can identify pressures and possible pathways, but proving a transmission event requires coordinated epidemiological and microbiological evidence.',
+    interpretation: 'Use environmental AMR findings to frame questions about sampling, method comparability, host attribution, and local context. Do not treat this conceptual case as a real surveillance result or a measured transmission event.',
+    investigationPrompts: [
+      'What does a resistance-gene abundance measurement actually count?',
+      'Which sampling and metadata choices make environmental studies more comparable?',
+      'How could clinical, veterinary, and environmental teams design a shared surveillance question?',
+    ],
+    accent: '#6686A5',
+  },
+  {
+    id: 'efflux',
+    number: '03',
+    title: 'Efflux pumps & antimicrobial resistance',
+    subtitle: 'Why reducing drug entry can be as important as changing its target',
+    organism: 'Representative Gram-negative bacteria, including E. coli',
+    geneIds: ['acrb', 'teta'],
+    mechanismId: 'active-efflux',
+    antimicrobialClasses: ['Tetracyclines', 'Multiple antimicrobial classes'],
+    summary: 'Trace how membrane transporters lower intracellular antimicrobial concentrations and interact with permeability to shape resistance.',
+    explanation: 'Efflux systems use cellular energy to export antimicrobials. AcrB is the transporter component of a broad-substrate tripartite system in many Gram-negative bacteria, while TetA is a tetracycline-specific transporter. The combined effects of efflux, outer-membrane permeability, drug target, and enzyme activity determine the observed phenotype.',
+    oneHealth: 'Efflux determinants are distributed across bacterial species and ecosystems. Because efflux may affect multiple drug classes, it is relevant to surveillance and stewardship across human medicine, veterinary practice, and environmental microbiology.',
+    interpretation: 'The presence of an efflux gene does not quantify pump expression or prove that efflux explains resistance. Regulatory state, membrane properties, and phenotypic measurements are needed.',
+    investigationPrompts: [
+      'Why do broad-substrate efflux pumps matter to more than one antibiotic class?',
+      'How might reduced permeability and efflux reinforce each other?',
+      'Which measurements would help separate pump presence from pump contribution?',
+    ],
+    accent: '#C94C4C',
+  },
+]
+
+export const featuredCase = caseStudies[0]

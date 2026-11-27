@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #16324f;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --navy: #16324f;
+  --teal: #138a83;
+  --blue: #6686a5;
+  --amber: #d69b36;
+  --crimson: #c94c4c;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid rgba(19, 138, 131, 0.28);
+  outline-offset: 3px;
+}
+::selection { background: rgba(19, 138, 131, 0.18); }
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(22,50,79,0.025),0_8px_24px_rgba(22,50,79,0.035)];
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#138A83] px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-[#0f746e] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#16324F] transition duration-200 hover:border-[#138A83] hover:bg-teal-50/50;
+  }
+  .icon-button {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-[#16324F];
+  }
+  .field-label {
+    @apply mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-600;
+  }
+  .science-mono {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes drawer-in {
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes dash-flow { to { stroke-dashoffset: -24; } }
+@keyframes pulse-ring {
+  0%, 100% { opacity: .25; transform: scale(.96); }
+  50% { opacity: .55; transform: scale(1.03); }
+}
+.animate-page-in { animation: page-in .34s ease-out both; }
+.animate-drawer-in { animation: drawer-in .26s ease-out both; }
+.flow-line { stroke-dasharray: 5 7; animation: dash-flow 1.8s linear infinite; }
+.pulse-ring { animation: pulse-ring 4s ease-in-out infinite; transform-origin: center; }
+
+.urdu {
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Jameel Noori Nastaleeq", serif;
+  line-height: 2.15;
+}
+
+.recharts-wrapper:focus,
+.recharts-surface:focus { outline: none; }
+.recharts-default-tooltip {
+  border-radius: 10px !important;
+  border-color: #dbe4ea !important;
+  box-shadow: 0 12px 30px rgba(22, 50, 79, .1) !important;
+  font-size: 12px !important;
+}
+.recharts-tooltip-label { color: #16324f !important; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
