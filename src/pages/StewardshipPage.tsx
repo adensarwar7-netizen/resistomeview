@@ -43,7 +43,7 @@ export function StewardshipPage() {
         eyebrow={isSimple ? 'Using medicines wisely' : 'Antibiotic stewardship'}
         title={isSimple ? 'Keeping antibiotics working for longer' : 'Preserve effectiveness through responsible use'}
         description={isSimple
-          ? 'How the WHO groups antibiotics, the habits that keep them working, and what the words on a laboratory report mean. This page teaches the ideas—it does not give medical advice.'
+          ? 'How the WHO groups antibiotics, the habits that keep them working, and what the words on a laboratory report mean. This page teaches the ideas; it does not give medical advice.'
           : 'Explore the WHO AWaRe framework, core stewardship principles, and the language used to interpret antimicrobial susceptibility.'}
         actions={<Badge tone="amber">{isSimple ? 'Education, not medical advice' : 'Education, not clinical advice'}</Badge>}
       />

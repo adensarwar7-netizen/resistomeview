@@ -64,7 +64,7 @@ export function OneHealthPage() {
       </div>
 
       <section data-rovi="onehealth-radar" className="card mb-8 p-5 sm:p-6">
-        <SectionHeading title={isSimple ? 'What each sector focuses on' : 'Comparative surveillance emphasis'} description={isSimple ? 'Teaching scores from 0 to 100 for comparing themes. They are invented for learning—not measured resistance levels.' : 'A simulated 0–100 index for comparing educational themes—not measured AMR prevalence.'} action={<Badge tone="amber">Simulated index</Badge>} />
+        <SectionHeading title={isSimple ? 'What each sector focuses on' : 'Comparative surveillance emphasis'} description={isSimple ? 'Teaching scores from 0 to 100 for comparing themes. They are invented for learning, not measured resistance levels.' : 'A simulated 0–100 index for comparing educational themes, not measured AMR prevalence.'} action={<Badge tone="amber">Simulated index</Badge>} />
         <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
           <div className="h-[330px] min-w-0" role="img" aria-label="Radar chart comparing simulated surveillance emphasis across sectors">
             <ResponsiveContainer width="100%" height="100%">

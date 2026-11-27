@@ -30,7 +30,7 @@ export function ReferencesPage() {
         title={isSimple ? 'Where this information comes from' : 'Transparent sources. Clear educational boundaries.'}
         description={isSimple
           ? 'ResistomeView is a teaching tool, not a clinical database. These are the sources behind its summaries, and a plain statement of what it can and cannot tell you. Numbers shown for teaching are labelled where they are invented.'
-          : 'ResistomeView is a curated teaching environment—not a clinical database. Its scientific summaries are informed by authoritative resources and its illustrative values are explicitly labeled.'}
+          : 'ResistomeView is a curated teaching environment, not a clinical database. Its scientific summaries are informed by authoritative resources and its illustrative values are explicitly labeled.'}
         actions={<Badge tone="teal"><ShieldCheck size={12} /> Educational use only</Badge>}
       />
 

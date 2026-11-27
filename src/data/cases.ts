@@ -6,7 +6,7 @@ export const caseStudies: CaseStudy[] = [
     number: '01',
     title: 'Beta-lactam resistance & ESBL mechanisms',
     subtitle: 'Connecting a resistance gene to a measurable clinical question',
-    organism: 'Klebsiella pneumoniae — representative clinical isolate',
+    organism: 'Klebsiella pneumoniae (representative clinical isolate)',
     geneIds: ['bla-ctx-m', 'bla-tem', 'bla-shv'],
     mechanismIds: ['enzymatic-inactivation'],
     antimicrobialClasses: ['Extended-spectrum cephalosporins', 'Penicillins'],

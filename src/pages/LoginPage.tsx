@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Dna, FolderOpen, Globe2, Mail, Microscope, ShieldCheck, UserRound } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { MolecularNetwork } from '../components/MolecularNetwork'
+import { Nova } from '../components/Nova'
 import { useAuth, roles } from '../context/AuthContext'
 import { isWorkspaceId } from '../lib/workspaceStorage'
 import type { Role } from '../types'
@@ -28,8 +29,12 @@ export function LoginPage() {
   const [formError, setFormError] = useState('')
   const [returnMode, setReturnMode] = useState(false)
   const [workspaceId, setWorkspaceId] = useState('')
+  const [demoRequested, setDemoRequested] = useState(false)
 
-  if (user) return <Navigate to="/dashboard" replace />
+  // This redirect wins over an imperative navigate from the same click, because login()
+  // re-renders this component with a user already set. The demo intent travels in state
+  // so the query parameter survives that render instead of being replaced.
+  if (user) return <Navigate to={demoRequested ? '/dashboard?demo=1' : '/dashboard'} replace />
 
   const destination = safeDestination((location.state as { from?: unknown } | null)?.from)
 
@@ -41,6 +46,18 @@ export function LoginPage() {
       return
     }
     navigate(destination, { replace: true })
+  }
+
+  // Demo Mode opens the ordinary guest workspace and asks the shell to show the
+  // chooser, so the tour always runs on the real screens and real local data.
+  const enterDemo = () => {
+    setFormError('')
+    setDemoRequested(true)
+    const result = login('Guest / Evaluator', 'guest@demo.local')
+    if (!result.ok) {
+      setDemoRequested(false)
+      setFormError(result.message ?? 'The demo workspace could not be opened.')
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -142,6 +159,20 @@ export function LoginPage() {
             </form>
 
             {formError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700">{formError}</p>}
+
+            <div className="mt-5 rounded-lg border border-teal-200 bg-[#FAF9F5] p-4">
+              <div className="flex gap-3">
+                <Nova state="greeting" size={42} animate={false} className="mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F766E]">Explore Demo</div>
+                  <p className="mt-1.5 text-[11px] leading-5 text-slate-600">Take a guided tour and discover how ResistomeView makes antimicrobial resistance and molecular mechanisms easier to explore.</p>
+                  <button type="button" className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-4 text-xs font-semibold text-white transition hover:bg-[#0d6560]" onClick={enterDemo}>
+                    Start the demo <ArrowRight size={15} />
+                  </button>
+                  <p className="mt-2 text-[10px] leading-4 text-slate-500">Opens a fresh local workspace in this browser. No account, no API key, no external requests.</p>
+                </div>
+              </div>
+            </div>
 
             <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
               <button type="button" onClick={() => { setReturnMode((value) => !value); setFormError('') }} className="flex w-full items-center gap-2 text-left text-xs font-semibold text-[#16324F]" aria-expanded={returnMode}><FolderOpen size={16} className="text-[#138A83]" /> Return to a saved local workspace</button>

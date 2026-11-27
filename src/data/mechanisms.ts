@@ -103,7 +103,7 @@ export const mechanisms: Mechanism[] = [
     diagram: 'biofilm',
     description: 'Cells in structured surface-associated communities can survive antimicrobial exposure through multiple community-level physiological changes.',
     significance: 'Biofilm-associated tolerance is not identical to inherited resistance. Persister cells, gradients, and matrix effects can increase survival without a stable MIC shift.',
-    markers: ['Community phenotype — no single defining gene'],
+    markers: ['Community phenotype: no single defining gene'],
     antimicrobialClasses: ['Multiple antimicrobial classes'],
     color: '#3D8B6D',
     classification: 'context-dependent',

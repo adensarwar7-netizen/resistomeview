@@ -1,9 +1,17 @@
-import { lazy } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell, RequireAuth } from './components/AppShell'
 import { useAuth } from './context/AuthContext'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { WelcomeScreen, welcomeSeen } from './components/WelcomeScreen'
+
+export const WELCOME_REPLAY_EVENT = 'rvw:welcome-replay'
+
+/** Replays the introductory welcome screen from anywhere in the application. */
+export function replayWelcome() {
+  window.dispatchEvent(new CustomEvent(WELCOME_REPLAY_EVENT))
+}
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const ExplorerPage = lazy(() => import('./pages/ExplorerPage').then((module) => ({ default: module.ExplorerPage })))
@@ -20,23 +28,34 @@ function RootRedirect() {
 }
 
 export default function App() {
+  const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen())
+
+  useEffect(() => {
+    const replay = () => setShowWelcome(true)
+    window.addEventListener(WELCOME_REPLAY_EVENT, replay)
+    return () => window.removeEventListener(WELCOME_REPLAY_EVENT, replay)
+  }, [])
+
   return (
-    <Routes>
-      <Route path="/" element={<RootRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<RequireAuth />}>
-        <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/explorer" element={<ExplorerPage />} />
-          <Route path="/explorer/case/:caseId" element={<CaseStudyPage />} />
-          <Route path="/genes" element={<GeneLibraryPage />} />
-          <Route path="/mechanisms" element={<MechanismsPage />} />
-          <Route path="/one-health" element={<OneHealthPage />} />
-          <Route path="/stewardship" element={<StewardshipPage />} />
-          <Route path="/references" element={<ReferencesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
+    <>
+      <Routes>
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/explorer" element={<ExplorerPage />} />
+            <Route path="/explorer/case/:caseId" element={<CaseStudyPage />} />
+            <Route path="/genes" element={<GeneLibraryPage />} />
+            <Route path="/mechanisms" element={<MechanismsPage />} />
+            <Route path="/one-health" element={<OneHealthPage />} />
+            <Route path="/stewardship" element={<StewardshipPage />} />
+            <Route path="/references" element={<ReferencesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Route>
-      </Route>
-    </Routes>
+      </Routes>
+      {showWelcome && <WelcomeScreen onDone={() => setShowWelcome(false)} />}
+    </>
   )
 }

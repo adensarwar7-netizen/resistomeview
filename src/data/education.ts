@@ -7,7 +7,7 @@ export const guideSections: GuideSection[] = [
       title: 'What is antimicrobial resistance?',
       intro: 'Antimicrobial resistance (AMR) occurs when bacteria, viruses, fungi, and some parasites change so that medicines no longer work as effectively against them.',
       points: [
-        'AMR is a property of microorganisms—not of the person or animal being treated.',
+        'AMR is a property of microorganisms, not of the person or animal being treated.',
         'Resistance can arise through genetic change or the acquisition of resistance determinants.',
         'An infection with a resistant microorganism can be harder to treat and may require different clinical decisions.',
       ],
@@ -51,7 +51,7 @@ export const guideSections: GuideSection[] = [
       points: [
         'People, animals, food, and ecosystems exchange microorganisms and environmental pressures.',
         'Shared surveillance can reveal patterns that a single sector might miss.',
-        'A connection is a reason to investigate—not automatic proof of transmission.',
+        'A connection is a reason to investigate, not automatic proof of transmission.',
       ],
     },
     ur: {
@@ -93,7 +93,7 @@ export const guideSections: GuideSection[] = [
       points: [
         'Follow qualified healthcare or veterinary advice; do not share or save leftover antibiotics.',
         'Vaccination, hygiene, sanitation, and infection prevention reduce the need for treatment.',
-        'Use surveillance findings to guide education and stewardship—not to make unsupported clinical claims.',
+        'Use surveillance findings to guide education and stewardship, not to make unsupported clinical claims.',
       ],
     },
     ur: {

@@ -1,0 +1,105 @@
+# Brand and Release Readiness
+
+Date: 2026-11-27. Author: Aden Sarwar. Scope: the brand experience, the two characters, the welcome screen, Demo Mode, the typography safeguard, and release readiness of ResistomeView.
+
+This report separates what was changed, what was verified by running the built application, and what is still outstanding. Nothing is listed as complete unless it was observed.
+
+## 1. Implemented changes
+
+| Area | Files | Change |
+| --- | --- | --- |
+| NOVA | `src/components/Nova.tsx` (new), `src/index.css` | Original organic microscopic explorer as inline SVG with nine reusable states: idle, greeting, looking, pointing, guiding, explaining, celebrating, resting, transitioning. Rounded translucent aqua and teal body, amber illuminated centre, restrained eyes, six drifting filaments, gentle float and glide motion. Recognisable at 18 px and at 132 px. No 3D engine, no new dependency, no external asset. |
+| ROVI | `src/components/Rovi.tsx` | Unchanged. ROVI keeps its existing robot design and every contextual assistance duty. It was not redesigned, merged, replaced, or removed, and no third mascot was introduced. |
+| Guidance engine | `src/lib/guidance.ts`, `src/components/RoviGuide.tsx` | Extended, not duplicated. Tours gained `character` (rovi or nova), `multiRoute`, and `demo`; steps gained an optional `route`. The provider gained pause, resume, replay, a progress bar, and a next-step preview. A multi-route tour navigates the real router to each step's route, so what gets highlighted is the genuine component on the genuine screen. `roviStateToNova` maps existing step states onto NOVA poses, so no existing step data was rewritten. `validateTours` now rejects a multi-route tour with a step that has no route. |
+| Welcome screen | `src/components/WelcomeScreen.tsx` (new), `src/App.tsx` | Sequence: scientific background, NOVA emerges and greets, then "ResistomeView", "One Health AMR & Molecular Mechanism Explorer", the original statement "Curiosity connects the smallest things to the biggest questions." attributed to RESISTOMEVIEW, a progress cue, then the app. Skippable at any moment, 3.6 s designed duration, once per browser session (`resistomeview.welcome-seen.v1` in session storage), replayable from the sidebar and via `replayWelcome()`. It renders over the already mounted application, so authentication, guest access, saved sessions, and workspace restoration are never gated by it. |
+| Demo Mode | `src/components/DemoMode.tsx` (new), `src/lib/guidance.ts`, `src/components/AppShell.tsx`, `src/pages/LoginPage.tsx` | "Explore Demo" entry points in the sidebar and on the login screen, with the required description. Three choices: Guided Tour (20 steps, about 2 to 3 minutes), Quick Tour (7 steps, about 45 to 60 seconds), Explore Independently (no tour). Also reachable through `?demo=1`, which is stripped from the URL once consumed. |
+| Coexistence | `src/components/RoviGuide.tsx` | `GuideMeButton` returns null while a NOVA tour is active, so the two guides never open competing bubbles. Only one dialogue surface is rendered at a time. NOVA leaves when the tour ends and ROVI is immediately available again. |
+| Palette | `src/index.css` and new surfaces only | Deep ocean teal `#0F766E`, soft aqua `#DDF4EF`, warm ivory `#FAF9F5`, deep ink navy `#172B3A`, muted amber `#E5A84B`, soft slate `#64748B` applied to the welcome screen, the demo chooser, and NOVA. Existing pages were not repainted, in line with the instruction that this is a refinement and not a redesign. |
+| Typography safeguard | `scripts/check-typography.mjs` (new), `package.json` | `npm run check:text`, chained into `npm test`. Three stages: characters, escape sequences, built bundle. |
+
+## 2. Runtime verification
+
+Verified against the production build served by `npm run preview` on `http://localhost:4173`, driven in a real browser. Console was checked afterwards: no messages, no errors, no warnings.
+
+| Check | Observed result |
+| --- | --- |
+| Welcome content | "RESISTOMEVIEW | One Health AMR & Molecular Mechanism Explorer | Curiosity connects the smallest things to the biggest questions. | RESISTOMEVIEW | Skip intro" |
+| NOVA on the welcome screen | Present, `role="img"`, aria-label "Nova welcomes you to ResistomeView.", eight animated elements |
+| Welcome progress cue | `role="progressbar"` present, labelled "Opening ResistomeView" |
+| Welcome focus and skip | Focus lands on "Skip intro"; it is the only control; the overlay itself also dismisses |
+| Once per session | Session flag `resistomeview.welcome-seen.v1` set to "1"; a reload in the same session does not repeat the intro |
+| Replay | `replayWelcome()` (sidebar "Replay welcome intro") reopens the identical screen |
+| Welcome auto-close | Closes on its own timer. Measured 5.0 s from mount to unmount while replayed over the chart-heavy dashboard, against a designed 3.9 s (3.6 s plus the 0.26 s exit). The difference is render time on that page, not an artificial delay. |
+| Login demo entry | "Start the demo" signs into the guest workspace, lands on `/dashboard`, and opens the Demo Mode chooser |
+| Chooser content | "EXPLORE DEMO | Take a guided tour of ResistomeView | Take a guided tour and discover how ResistomeView makes antimicrobial resistance and molecular mechanisms easier to explore." plus Guided Tour (about 2 to 3 minutes), Quick Tour (about 45 to 60 seconds), Explore Independently |
+| Explore Independently | Chooser closes, no tour starts |
+| Guided tour, real components | Highlight ring tracked real anchors in order: `home-question`, `home-entry-microbes`, `app-view-switch`, `case-summary` |
+| Guided tour, multi-route | Step 6 navigated the real router from `/dashboard` to `/explorer/case/esbl` and highlighted `case-summary` there |
+| Guided tour, presenter | NOVA, with state-specific labels such as "Nova is pointing at the highlighted area."; progress bar read 15% at step 3 of 20 |
+| Tour controls | Close guide, Previous, Next, Pause tour, Skip step, Replay tour, Exit tour all present in the bubble |
+| Pause and resume | Paused pill "Nova tour paused" reading "Tour paused at step 7 of 20" with Resume and Exit tour; Resume returns to the same step |
+| Exit | Tour closes, no dialogue left on screen |
+| Quick Tour | Opens as "Nova guide: Nova quick tour", header "STEP 1 OF 7" |
+| ROVI preserved | After a NOVA tour ends, the "Guide me" control returns and starts the existing ROVI tour "Rovi guide: Work through this case" with the ROVI character |
+| No competing helpers | `[data-rovi="app-guidance"]` absent during both NOVA tours, present again after exit |
+| Isolation | Demo runs on the local guest workspace; the chooser states that it makes no external requests, needs no API key, cannot read another workspace, and that simulated values are labelled |
+| Nested route refresh | `/` and `/explorer/case/esbl` both return HTTP 200 from the preview server |
+
+Two defects were found by this verification and fixed:
+
+1. `LoginPage` re-rendered with a user set immediately after `login()`, so its `<Navigate to="/dashboard">` guard replaced the intended `/dashboard?demo=1` navigation and the chooser never opened from the login card. The demo intent now travels in component state and the guard emits `/dashboard?demo=1` itself.
+2. The welcome close timer restarted on every parent re-render, because `onDone` is an inline arrow and `finish` depended on it. `finish` is now referentially stable, keeps `onDone` in a ref, and is guarded against running twice.
+
+## 3. Typography
+
+30 em dashes were replaced across `index.html`, `README.md`, `src/data/cases.ts`, `src/data/education.ts`, `src/data/mechanisms.ts`, and the Dashboard, CaseStudy, Mechanisms, OneHealth, References, and Stewardship pages. Each was replaced according to the sense of its sentence with a comma, colon, parentheses, semicolon, or full stop. Hyphens in scientific compounds and unspaced en dashes in numeric ranges were preserved.
+
+One instance survived the character scan and was found only by inspecting the built bundle: `src/data/glossary.ts` carried em dashes written as backslash-u escape sequences, which the bundler decoded into the shipped chunk. It now reads "Standardised phenotypic methods (broth dilution, gradient diffusion, or disc diffusion) that measure inhibition of a defined isolate under controlled conditions."
+
+The safeguard was extended because of that finding. `npm run check:text` now runs three stages and exits non-zero on any hit:
+
+1. Characters: em dash, horizontal bar, figure dash, and a spaced en dash used as a sentence break, across 65 UTF-8 text files.
+2. Escapes: the backslash-u form of each banned code point (2014, 2015 and 2012) written literally in source text, which is how the glossary instance hid from stage one.
+3. Bundle: every `.js`, `.css`, `.html`, `.json`, and `.svg` file in `dist`.
+
+Current result: `PASS`, `escape check: no em-dash escape sequences in source text`, `bundle check: dist scanned, no banned dashes`. The check reports its own scope and states that binary assets, images, and external services were not checked. `package-lock.json` is excluded because its prose belongs to third-party packages.
+
+## 4. Build, tests, dependencies
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Type check | `npx tsc -b` | Pass, no errors |
+| Unit tests | `npx vitest run` | 5 files, 55 tests passed |
+| Typography | `npm run check:text` | Pass, all three stages |
+| Production build | `npm run build` | Pass. Largest chunks `chartData` 399.66 kB (gzip 108.69 kB) and `index` 315.06 kB (gzip 97.90 kB) |
+| New dependencies | `package.json` | None. Runtime dependencies remain lucide-react, react, react-dom, react-router-dom, recharts |
+
+The main chunk grew from 290.39 kB to 315.06 kB because NOVA, the welcome screen, and the demo chooser are part of the initial bundle. A temporary vitest spec for the typography rule was removed: the project does not depend on `@types/node`, and a Node script keeps `src` free of node-only code.
+
+## 5. Accessibility
+
+Keyboard: every tour control is a real button (Previous, Next, Pause tour, Skip step, Replay tour, Exit tour, Close guide, Disable guidance); the paused pill exposes Resume and Exit tour; Escape closes an active tour; the welcome screen focuses Skip intro on open and closes on Escape; the demo chooser uses the shared `useDialogFocus` trap.
+
+Semantics: `role="dialog"` with a descriptive `aria-label` on the welcome screen, the demo chooser, the tour bubble, and the paused pill; `role="status"` with `aria-live="polite"` on step instructions; `role="progressbar"` on the welcome cue; NOVA is `role="img"` with a state-specific label and `focusable="false"`, so a screen reader hears what NOVA is doing rather than a decorative graphic.
+
+Motion: every NOVA and welcome animation is switched off by the in-app motion toggle through `[data-motion="off"]`, and the global `prefers-reduced-motion` block still applies. The welcome screen detects reduced motion itself, because it mounts outside the workspace context, and shortens to a static 1.2 s card with no animation classes. No animation blocks interaction and no dialogue overlaps.
+
+Not verified in a browser this session: the reduced-motion rendering path, the mobile viewport layout of the chooser and the tour bubble, and a visual screenshot. The in-app browser surface reported itself hidden, so `take_screenshot` could not produce an image and verification was structural (DOM level) instead. This is recorded rather than claimed as done.
+
+## 6. Demo Mode isolation
+
+The demo runs entirely in the browser on the existing local guest workspace. It requires no API key, issues no network request, and does not modify the bundled datasets in `src/data`. Demo activity is written to the same local workspace storage as any other session and is keyed by the local workspace identifier, so it cannot read another workspace and is not shared with authenticated private data. Simulated values shown during the tour, the MIC and breakpoint comparison and the One Health 0 to 100 index, keep their existing "simulated" labels, and references keep their verification status and provenance. No synthetic value is presented as an experimental result.
+
+## 7. Documentation
+
+`docs/DEPLOYMENT_READINESS.md`, `docs/DEMO_VIDEO_SCRIPT.md`, `docs/DEMO_VIDEO_STORYBOARD.md`, and `docs/README_MINIMISATION_NOTES.md` were added, and `README.md` was reduced to minimum necessary public disclosure (95 lines to 86). Internal phase reports were kept in `docs/` and none was deleted. Repository visibility was not changed, nothing was deployed or published, no demo video was generated, and no external media or AI generation service was used.
+
+Findings worth acting on from the deployment audit: `base` is not set in `vite.config.ts`, so a sub-path host such as GitHub Pages would serve broken asset URLs without either a `base` value or a different host; the app reads no environment variables at all; there are no `fetch` or XHR calls to remote hosts in `src`; and the only addresses in the bundle are demo placeholders. Nested routes need a SPA rewrite rule on every host except one that serves `index.html` for unknown paths by default.
+
+## 8. Outstanding and blocked
+
+1. Visual confirmation of NOVA and the welcome screen by screenshot, blocked by the hidden in-app browser surface. Structural verification was used instead.
+2. Reduced-motion walkthrough in a real browser, and a mobile viewport pass for the chooser and the tour bubble.
+3. The demo and deployment link in `README.md` is a placeholder until publication is approved. Publishing, deploying, and any change of repository visibility all require an explicit decision from the owner and were not performed.
+4. No hackathon rulebook was found in the repository, so README minimization followed general minimum-necessary disclosure. If the competition requires public source, that conflicts with the instruction to keep the repository private and needs the owner's decision.
+5. The welcome sequence measures about 5 s when replayed over the dashboard instead of the designed 3.9 s, because that page commits several chart renders while the intro is up. Shortening it would mean deferring chart work until the intro closes, which is a change to existing page behaviour and was not made without approval.

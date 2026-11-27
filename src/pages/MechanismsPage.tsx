@@ -52,8 +52,8 @@ export function MechanismsPage() {
         eyebrow={isSimple ? 'How resistance works' : 'Molecular mechanism visualizer'}
         title={isSimple ? 'How microbes survive an antibiotic' : 'See how resistance works at a high level'}
         description={isSimple
-          ? 'Pick a mechanism, then choose a numbered part of the picture to see what it does. Every picture is a simplified model for learning—not a laboratory protocol.'
-          : 'Choose a mechanism, select numbered diagram components, and reveal concise explanations. All diagrams are conceptual—not experimental protocols.'}
+          ? 'Pick a mechanism, then choose a numbered part of the picture to see what it does. Every picture is a simplified model for learning, not a laboratory protocol.'
+          : 'Choose a mechanism, select numbered diagram components, and reveal concise explanations. All diagrams are conceptual, not experimental protocols.'}
         actions={<button className="btn-secondary" onClick={() => setShowGuide(true)}><Info size={15} /> How to read</button>}
       />
 

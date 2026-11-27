@@ -18,6 +18,8 @@ export interface GuidanceStep {
   /** Performed only when the visitor explicitly chooses Next. */
   action?: GuidanceAction
   nextLabel?: string
+  /** Route this step belongs to. Multi-route tours navigate here when the step opens. */
+  route?: string
 }
 
 export interface GuidanceTour {
@@ -27,6 +29,12 @@ export interface GuidanceTour {
   title: string
   introduction: string
   steps: GuidanceStep[]
+  /** Presenter: ROVI is the in-app robot helper, NOVA leads the demo experience. */
+  character?: 'rovi' | 'nova'
+  /** The tour spans several routes, so a route change must not end it. */
+  multiRoute?: boolean
+  /** Started from Demo Mode only, never offered as a per-page tour. */
+  demo?: boolean
 }
 
 export const guidanceTours: GuidanceTour[] = [
@@ -335,12 +343,233 @@ export const guidanceTours: GuidanceTour[] = [
       },
     ],
   },
+  {
+    id: 'demo-guided',
+    route: '/dashboard',
+    title: 'Nova guided tour',
+    introduction: 'A guided walk through the real application, led by Nova.',
+    character: 'nova',
+    multiRoute: true,
+    demo: true,
+    steps: [
+      {
+        id: 'demo-welcome',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'Hello, I am Nova. I explore the small things that shape big questions about resistance.',
+        detail: 'ResistomeView connects antimicrobial resistance, molecular mechanisms, and One Health in one educational workspace.',
+        rovi: 'greeting',
+      },
+      {
+        id: 'demo-purpose',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'Everything you see is teaching material with its sources attached, not a clinical decision tool.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-entry-microbes',
+        target: 'home-entry-microbes',
+        route: '/dashboard',
+        instruction: 'Start from a question. Discover Microbes opens real educational case studies.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-entry-resistance',
+        target: 'home-entry-resistance',
+        route: '/dashboard',
+        instruction: 'Explore Resistance opens the gene library, written in plain language first.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-view-switch',
+        target: 'app-view-switch',
+        route: '/dashboard',
+        instruction: 'Two levels of detail live on every screen. Switch to Scientific whenever you want the deeper layer.',
+        detail: 'Your choice is remembered for this workspace only.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-case-summary',
+        target: 'case-summary',
+        route: '/explorer/case/esbl',
+        instruction: 'This is a real case in the application: ESBL mediated beta-lactam resistance.',
+        detail: 'Read the summary, then open the parts that interest you. Nothing here is locked.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'demo-case-explanation',
+        target: 'case-explanation',
+        route: '/explorer/case/esbl',
+        instruction: 'The explanation panel translates the same finding into plain language and into scientific detail.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-case-mismatch',
+        target: 'case-mismatch',
+        route: '/explorer/case/esbl',
+        instruction: 'This panel is the honest one: it shows where a gene, its expression, and a measured result can disagree.',
+        rovi: 'observing',
+      },
+      {
+        id: 'demo-genes-results',
+        target: 'genes-results',
+        route: '/genes',
+        instruction: 'The gene library lists resistance markers with the mechanism each one may encode.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-genes-evidence',
+        target: 'genes-evidence',
+        route: '/genes',
+        instruction: 'Detecting a gene shows potential. It does not by itself prove a resistant phenotype in a patient.',
+        detail: 'That distinction is repeated wherever markers are listed, on purpose.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-mechanism-list',
+        target: 'mechanism-list',
+        route: '/mechanisms',
+        instruction: 'Choose a mechanism, for example enzymatic inactivation, an efflux pump, or a modified target site.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'demo-mechanism-diagram',
+        target: 'mechanism-diagram',
+        route: '/mechanisms',
+        instruction: 'The diagram is the same one used across the application. Select a numbered part to read what it does.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-mechanism-steps',
+        target: 'mechanism-steps',
+        route: '/mechanisms',
+        instruction: 'Step through the sequence at your own pace. The steps describe a mechanism, not a treatment.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-onehealth-map',
+        target: 'onehealth-map',
+        route: '/one-health',
+        instruction: 'One Health connects people, animals, and the environment. Choose a sector to see what is monitored there.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'demo-onehealth-detail',
+        target: 'onehealth-detail',
+        route: '/one-health',
+        instruction: 'Shared detections describe a connected resistome. They are illustrative links, not proven transmission.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-onehealth-radar',
+        target: 'onehealth-radar',
+        route: '/one-health',
+        instruction: 'This chart compares teaching themes between sectors. The index is simulated for learning, not measured.',
+        rovi: 'observing',
+      },
+      {
+        id: 'demo-mic',
+        target: 'stewardship-mic',
+        route: '/stewardship',
+        instruction: 'Here an MIC and its breakpoint are shown together, so the words susceptible and resistant have a basis.',
+        detail: 'Breakpoints are organism and drug specific. This explorer is a teaching simulation.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-references-list',
+        target: 'references-list',
+        route: '/references',
+        instruction: 'Every claim can be traced. Open a reference to see what supports it and when it was checked.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'demo-references-about',
+        target: 'references-about',
+        route: '/references',
+        instruction: 'This section states plainly what ResistomeView is, and what it is not.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-complete',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'You have explored the connections between resistance, molecular mechanisms, and One Health. The next discovery is yours.',
+        detail: 'Continue on your own, or replay this tour from Demo Mode at any time.',
+        rovi: 'celebrating',
+        nextLabel: 'Finish',
+      },
+    ],
+  },
+  {
+    id: 'demo-quick',
+    route: '/dashboard',
+    title: 'Nova quick tour',
+    introduction: 'The shortest useful path through ResistomeView.',
+    character: 'nova',
+    multiRoute: true,
+    demo: true,
+    steps: [
+      {
+        id: 'quick-welcome',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'I am Nova. Four entry points cover the whole application, and you can start anywhere.',
+        rovi: 'greeting',
+      },
+      {
+        id: 'quick-case',
+        target: 'case-summary',
+        route: '/explorer/case/esbl',
+        instruction: 'A case study ties a resistance finding to its genes, mechanisms, and context.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'quick-mechanism',
+        target: 'mechanism-diagram',
+        route: '/mechanisms',
+        instruction: 'Mechanisms are drawn as interactive diagrams you can step through.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-onehealth',
+        target: 'onehealth-map',
+        route: '/one-health',
+        instruction: 'One Health links human, animal, and environmental surveillance. Links here are illustrative.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'quick-mic',
+        target: 'stewardship-mic',
+        route: '/stewardship',
+        instruction: 'A simulated MIC explorer shows how a laboratory result is interpreted.',
+        rovi: 'observing',
+      },
+      {
+        id: 'quick-references',
+        target: 'references-list',
+        route: '/references',
+        instruction: 'Sources are listed with their verification status, so claims stay traceable.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-complete',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'That is the short version. Explore anything again, or take the full guided tour.',
+        rovi: 'celebrating',
+        nextLabel: 'Finish',
+      },
+    ],
+  },
 ]
 
 /** Returns the tour offered for a location, or null when the route has none. */
 export function tourForPathname(pathname: string): GuidanceTour | null {
   let best: GuidanceTour | null = null
   for (const tour of guidanceTours) {
+    // Demo tours belong to Demo Mode and are never offered as a per-page tour.
+    if (tour.demo) continue
     if (!pathname.startsWith(tour.route)) continue
     if (!best || tour.route.length > best.route.length) best = tour
   }
@@ -357,12 +586,14 @@ export function validateTours(tours: GuidanceTour[]): string[] {
   const stepIds = new Set<string>()
   for (const tour of tours) {
     if (!tour.id || !tour.route.startsWith('/') || tour.steps.length === 0) problems.push(`Tour ${tour.id} is incomplete`)
+    if (tour.multiRoute && tour.steps.some((step) => !step.route)) problems.push(`Tour ${tour.id} spans routes but has a step without one`)
     for (const step of tour.steps) {
       const key = `${tour.id}:${step.id}`
       if (stepIds.has(key)) problems.push(`Duplicate step ${key}`)
       stepIds.add(key)
       if (!step.target) problems.push(`Step ${key} has no target`)
       if (!step.instruction) problems.push(`Step ${key} has no instruction`)
+      if (step.route !== undefined && !step.route.startsWith('/')) problems.push(`Step ${key} has an invalid route`)
       if (step.action?.type === 'navigate' && !step.action.to?.startsWith('/')) problems.push(`Step ${key} has an invalid navigation target`)
     }
   }

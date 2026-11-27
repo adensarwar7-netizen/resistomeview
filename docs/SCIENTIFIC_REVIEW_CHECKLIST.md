@@ -1,12 +1,12 @@
-# ResistomeView — Independent Scientific Review Checklist
+# ResistomeView: Independent Scientific Review Checklist
 
 Prepared 2026-11-27 for a microbiology or bioinformatics academic reviewer. This checklist is **not** evidence of review. No professor, reviewer, or institution has approved this content.
 
 **Status legend**
 
-- **Verified against source** — the development process compared the claim with the linked public source on 2026-11-27 (CARD ontology record, WHO page, EUCAST table, or peer-reviewed article). This is a source check by the developer, not independent validation.
-- **Requires expert review** — the claim is plausible and referenced but depends on nuance, variant-level evidence, or terminology that needs expert judgement.
-- **Requires correction** — a known error that must be fixed before educational use.
+- **Verified against source**: the development process compared the claim with the linked public source on 2026-11-27 (CARD ontology record, WHO page, EUCAST table, or peer-reviewed article). This is a source check by the developer, not independent validation.
+- **Requires expert review**: the claim is plausible and referenced but depends on nuance, variant-level evidence, or terminology that needs expert judgement.
+- **Requires correction**: a known error that must be fixed before educational use.
 
 Current status: 0 items marked "Requires correction". One item (mecA/ceftaroline) was corrected during Phase 2 and is marked verified with a request to confirm the wording. Section J (Phase 3A plain-language glossary, added 2026-11-27) is entirely unreviewed: every row is marked "Requires expert review" and the glossary carries no per-term references.
 
@@ -28,7 +28,7 @@ Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_
 | A8 | vanA identity | VanA ligase in a multi-enzyme pathway producing D-Ala-D-Lac precursors; VanH supplies D-lactate, VanX removes D-Ala-D-Ala | card-vana, card-vana-cluster | Confirm accessory-enzyme roles and that "does not remodel existing termini by itself" is accurate | Requires expert review |
 | A9 | tetA identity | Tetracycline efflux transporter (major facilitator superfamily); spectrum varies among variants | card-teta | Confirm MFS assignment and variant caveat | Verified against source |
 | A10 | sul1 identity | Sulfonamide-insensitive DHPS allowing folate synthesis to continue | card-sul1 | Confirm DHPS naming and function | Verified against source |
-| A11 | acrB identity | Transporter component of the AcrAB–TolC RND efflux system; often chromosomal/intrinsic | card-acrb, card-acrab-tolc | Confirm the intrinsic/acquired framing for teaching | Verified against source |
+| A11 | acrB identity | Transporter component of the AcrAB-TolC RND efflux system; often chromosomal/intrinsic | card-acrb, card-acrab-tolc | Confirm the intrinsic/acquired framing for teaching | Verified against source |
 | A12 | Gene nomenclature | Identifiers shown as blaCTX-M, blaTEM, blaSHV, mecA, vanA, tetA, sul1, acrB | ncbi-gene, card ontology records | Are capitalization/italics conventions acceptable for this educational context? | Requires expert review |
 
 ## B. Molecular mechanism explanations
@@ -46,8 +46,8 @@ Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_
 
 | # | Claim / feature | Current application explanation | Supporting reference | Question requiring expert judgement | Status |
 |---|---|---|---|---|---|
-| C1 | ESBL case organism | "Klebsiella pneumoniae — representative clinical isolate" (conceptual) | card-ctx-m, mechanisms-review | Is the representative-organism framing clear enough that it is not patient data? | Verified against source |
-| C2 | Efflux case organism | "Representative Gram-negative bacteria, including E. coli" | card-acrb, card-acrab-tolc | Confirm AcrAB–TolC relevance phrasing | Verified against source |
+| C1 | ESBL case organism | "Klebsiella pneumoniae, representative clinical isolate" (conceptual) | card-ctx-m, mechanisms-review | Is the representative-organism framing clear enough that it is not patient data? | Verified against source |
+| C2 | Efflux case organism | "Representative Gram-negative bacteria, including E. coli" | card-acrb, card-acrab-tolc | Confirm AcrAB-TolC relevance phrasing | Verified against source |
 | C3 | Environmental case | "Conceptual environmental bacterial communities"; no host attribution | one-health, card-sul1 | Are host/viability caveats sufficient? | Requires expert review |
 | C4 | Staphylococcal mecA context | mecA significance depends on host and genomic context | card-meca | Should the app mention specific species limits more explicitly? | Requires expert review |
 | C5 | Enterococcal/staphylococcal vanA context | High-priority marker; accessory genes, species, and phenotype required | card-vana, card-vana-cluster | Confirm the wording does not imply vanA alone equals VRE | Requires expert review |
@@ -68,7 +68,7 @@ Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_
 |---|---|---|---|---|---|
 | E1 | Simulated MIC values | Invented values on a log₂ scale, explicitly labelled "invented for teaching"; not EUCAST/CLSI | eucast, eucast-mic | Confirm that the labelling is unambiguous in every view | Verified against source |
 | E2 | Breakpoint terminology | "Illustrative breakpoint"; AWaRe category does not determine breakpoint or phenotype | eucast, aware-2025 | Confirm the distinction between breakpoint, category, and phenotype | Requires expert review |
-| E3 | MIC scale | 0.25–32 mg/L doubling series | eucast-mic | Is the scale range pedagogically representative? | Requires expert review |
+| E3 | MIC scale | 0.25 to 32 mg/L doubling series | eucast-mic | Is the scale range pedagogically representative? | Requires expert review |
 | E4 | No treatment advice | No dosing, prescribing, or patient-specific recommendation anywhere | eucast, aware-2025 | Full-text review for any inadvertent recommendation | Requires expert review |
 
 ## F. One Health scientific claims
@@ -108,12 +108,12 @@ Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_
 |---|---|---|---|---|---|
 | I1 | Educational-use boundary | Not a clinical database; no diagnosis, susceptibility reporting, prescribing, or professional replacement | aware-2025, eucast, who-amr | Review disclaimer completeness | Verified against source |
 | I2 | Presence caveat | Gene presence alone does not establish phenotypic resistance | card-2023, mechanisms-review | Confirm consistency in all modules | Requires expert review |
-| I3 | Non-operational content | No protocols for engineering resistance or optimising resistant organisms | — | Confirm no operational detail slipped into examples | Requires expert review |
-| I4 | Bilingual content | English and Urdu guide sections | — | Urdu scientific terminology requires a language reviewer | Requires expert review |
+| I3 | Non-operational content | No protocols for engineering resistance or optimising resistant organisms | - | Confirm no operational detail slipped into examples | Requires expert review |
+| I4 | Bilingual content | English and Urdu guide sections | - | Urdu scientific terminology requires a language reviewer | Requires expert review |
 
 ## J. Phase 3A plain-language glossary (added 2026-11-27, entirely unreviewed)
 
-Fifteen terms were added in `src/data/glossary.ts` for the Simple View `TermHint` panels. Each entry pairs a familiar-language label with the correct scientific term, a short example, and a "deeper" qualification. **None of this wording has been reviewed by a domain expert**, and — unlike gene, mechanism, and case records — glossary entries carry no `EvidenceMetadata` and therefore no claim-level reference links.
+Fifteen terms were added in `src/data/glossary.ts` for the Simple View `TermHint` panels. Each entry pairs a familiar-language label with the correct scientific term, a short example, and a "deeper" qualification. **None of this wording has been reviewed by a domain expert**, and, unlike gene, mechanism, and case records, glossary entries carry no `EvidenceMetadata` and therefore no claim-level reference links.
 
 | # | Term (`id`) | Plain label → scientific term | Accuracy-bearing claim to check | Supporting reference | Question requiring expert judgement | Status |
 |---|---|---|---|---|---|---|
@@ -132,7 +132,7 @@ Fifteen terms were added in `src/data/glossary.ts` for the Simple View `TermHint
 | J13 | `surveillance` | "Tracking patterns over time" → AMR surveillance | Continuous, method-standardised collection with feedback; teaching indices are not measured prevalence | glass | Confirm the definition and the comparability caveat | Requires expert review |
 | J14 | `resistome` | "The full set of resistance genes" → Resistome | Ensemble of determinants, precursors, and mobile elements; abundance shaped by method and database | card-2023 | Is "complete collection" too absolute for a sampling- and database-dependent measure? | Requires expert review |
 | J15 | `susceptibility-testing` | "Laboratory testing of a medicine" → Antimicrobial susceptibility testing | Broth dilution, gradient diffusion, disc diffusion; results apply only to that isolate, agent, method, and dosing context; uses the "susceptible, susceptible with increased exposure, resistant" categories | eucast | Confirm the category names match the interpretive standard the app cites | Requires expert review |
-| J16 | Glossary provenance | No per-term references | Glossary entries have no `referenceIds` or `limitations` fields, so no claim-level citation is shown next to a `TermHint` | — | Should glossary terms carry claim-level references like genes and mechanisms, or is the surrounding module evidence sufficient? | Requires expert review |
+| J16 | Glossary provenance | No per-term references | Glossary entries have no `referenceIds` or `limitations` fields, so no claim-level citation is shown next to a `TermHint` | - | Should glossary terms carry claim-level references like genes and mechanisms, or is the surrounding module evidence sufficient? | Requires expert review |
 
 ---
 

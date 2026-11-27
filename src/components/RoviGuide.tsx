@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BellOff, ChevronLeft, ChevronRight, SkipForward, X } from 'lucide-react'
+import { BellOff, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
 import { Rovi } from './Rovi'
+import { Nova, roviStateToNova } from './Nova'
 import { tourById, tourForPathname, type GuidanceTour } from '../lib/guidance'
 import { useExperience } from '../context/useExperience'
 
@@ -13,9 +14,13 @@ interface GuidanceContextValue {
   stepIndex: number
   stepCount: number
   guidanceEnabled: boolean
+  paused: boolean
   start: (tourId?: string) => void
   next: () => void
   previous: () => void
+  pause: () => void
+  resume: () => void
+  replay: () => void
   skip: () => void
   close: () => void
   disable: () => void
@@ -25,7 +30,7 @@ const GuidanceContext = createContext<GuidanceContextValue | null>(null)
 
 const MARGIN = 12
 const GAP = 16
-const ROVI_WIDTH = 78
+const CHARACTER_WIDTH = 78
 
 interface Placement {
   top: number
@@ -38,6 +43,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const { guidanceEnabled, setGuidanceEnabled, animate } = useExperience()
   const [tourId, setTourId] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
   const [rect, setRect] = useState<DOMRect | null>(null)
   const [bubble, setBubble] = useState({ width: 330, height: 170 })
   const [viewport, setViewport] = useState(() => ({
@@ -56,11 +62,13 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     setTourId(null)
     setStepIndex(0)
     setRect(null)
+    setPaused(false)
   }, [])
 
   // Leaving the route a tour belongs to ends that tour rather than trapping the visitor.
+  // A multi-route demo tour is meant to travel, so it is exempt.
   useEffect(() => {
-    if (active && !location.pathname.startsWith(active.route)) close()
+    if (active && !active.multiRoute && !location.pathname.startsWith(active.route)) close()
   }, [active, location.pathname, close])
 
   const start = useCallback((id?: string) => {
@@ -68,7 +76,16 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     if (!tour || tour.steps.length === 0) return
     setTourId(tour.id)
     setStepIndex(0)
+    setPaused(false)
   }, [location.pathname])
+
+  // A multi-route tour walks through the real application: reaching a step that belongs
+  // to another screen navigates there, so what gets highlighted is the genuine component.
+  useEffect(() => {
+    if (!active?.multiRoute || !step?.route || paused) return
+    if (location.pathname === step.route) return
+    navigate(step.route)
+  }, [active, step, paused, location.pathname, navigate])
 
   const advance = useCallback((direction: 1 | -1) => {
     if (!active) return
@@ -125,7 +142,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   // then settle the measurement. Decided in one pass: a partially visible element
   // looks like it has room below when it does not.
   useEffect(() => {
-    if (!step) return
+    if (!step || paused) return
     const element = document.querySelector(`[data-rovi="${step.target}"]`)
     if (element) {
       const box = element.getBoundingClientRect()
@@ -141,11 +158,11 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     }
     const timer = window.setTimeout(measure, animate ? 400 : 80)
     return () => window.clearTimeout(timer)
-  }, [step, measure, animate, location.pathname, bubble.height])
+  }, [step, measure, animate, paused, location.pathname, bubble.height])
 
   // Skip gracefully when a target does not exist on this screen.
   useEffect(() => {
-    if (!active || !step || !step.target) return
+    if (!active || !step || !step.target || paused) return
     if (document.querySelector(`[data-rovi="${step.target}"]`)) return
     const timer = window.setTimeout(() => {
       if (document.querySelector(`[data-rovi="${step.target}"]`)) {
@@ -156,7 +173,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       else setStepIndex(stepIndex + 1)
     }, 500)
     return () => window.clearTimeout(timer)
-  }, [active, step, stepIndex, measure, close, location.pathname])
+  }, [active, step, stepIndex, measure, close, paused, location.pathname])
 
   useEffect(() => {
     if (!bubbleRef.current) return
@@ -184,24 +201,33 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     stepIndex,
     stepCount,
     guidanceEnabled,
+    paused,
     start,
     next: () => advance(1),
     previous: () => advance(-1),
+    pause: () => setPaused(true),
+    resume: () => setPaused(false),
+    replay: () => {
+      if (active) start(active.id)
+    },
     skip: close,
     close,
     disable: () => {
       setGuidanceEnabled(false)
       close()
     },
-  }), [offered, active, stepIndex, stepCount, guidanceEnabled, start, advance, close, setGuidanceEnabled])
+  }), [offered, active, stepIndex, stepCount, guidanceEnabled, paused, start, advance, close, setGuidanceEnabled])
 
+  const character = active?.character ?? 'rovi'
+  const guideName = character === 'nova' ? 'Nova' : 'Rovi'
+  const nextStep = active?.steps[stepIndex + 1]
   const sideBySide = viewport.width >= 900
-  const wide = sideBySide ? ROVI_WIDTH + 14 : 0
+  const wide = sideBySide ? CHARACTER_WIDTH + 14 : 0
 
   let top = viewport.height - bubble.height - MARGIN
   let left = Math.max(MARGIN, (viewport.width - bubble.width) / 2)
-  let roviTop = top - 12
-  let roviLeft = left - wide
+  let charTop = top - 12
+  let charLeft = left - wide
   let mirror = false
 
   if (rect && active) {
@@ -238,9 +264,8 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       left = clampLeft(placed.left)
     }
     mirror = !roomOnLeft
-    mirror = !roomOnLeft
-    roviLeft = roomOnLeft ? rect.left - wide : Math.min(rect.right + 10, viewport.width - ROVI_WIDTH - MARGIN)
-    roviTop = Math.min(Math.max(MARGIN, rect.top + rect.height / 2 - (ROVI_WIDTH * 1.25) / 2), viewport.height - ROVI_WIDTH * 1.25 - MARGIN)
+    charLeft = roomOnLeft ? rect.left - wide : Math.min(rect.right + 10, viewport.width - CHARACTER_WIDTH - MARGIN)
+    charTop = Math.min(Math.max(MARGIN, rect.top + rect.height / 2 - (CHARACTER_WIDTH * 1.25) / 2), viewport.height - CHARACTER_WIDTH * 1.25 - MARGIN)
   }
 
   // A section taller than the viewport gets a ring around its visible portion only.
@@ -253,33 +278,58 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   return (
     <GuidanceContext.Provider value={value}>
       {children}
-      {active && step && typeof document !== 'undefined' && createPortal(
+      {active && step && paused && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-x-0 bottom-4 z-[71] flex justify-center px-3">
+          <div role="dialog" aria-label={`${guideName} tour paused`} className="rovi-bubble flex items-center gap-3 py-2.5 pl-3 pr-2">
+            {character === 'nova'
+              ? <Nova state="resting" size={30} animate={false} />
+              : <Rovi state="resting" size={30} animate={false} />}
+            <span className="text-[11px] font-semibold text-[#16324F]">Tour paused at step {stepIndex + 1} of {stepCount}</span>
+            <button type="button" onClick={() => setPaused(false)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#0F766E] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0d6560]">
+              <Play size={12} /> Resume
+            </button>
+            <button type="button" onClick={close} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-slate-500 transition hover:text-[#16324F]">
+              <X size={12} /> Exit tour
+            </button>
+          </div>
+        </div>,
+        document.body,
+      )}
+      {active && step && !paused && typeof document !== 'undefined' && createPortal(
         <div className="rovi-layer" aria-hidden={false}>
           {ring && <div aria-hidden="true" className="rovi-highlight" style={ring} />}
           {sideBySide && (
-            <div aria-hidden="true" className="pointer-events-none fixed z-[70]" style={{ top: roviTop, left: roviLeft, transform: mirror ? 'scaleX(-1)' : undefined }}>
-              <Rovi state={step.rovi} size={ROVI_WIDTH} animate={animate} />
+            <div aria-hidden="true" className="pointer-events-none fixed z-[70]" style={{ top: charTop, left: charLeft, transform: mirror ? 'scaleX(-1)' : undefined }}>
+              {character === 'nova'
+                ? <Nova state={roviStateToNova[step.rovi]} size={CHARACTER_WIDTH} animate={animate} />
+                : <Rovi state={step.rovi} size={CHARACTER_WIDTH} animate={animate} />}
             </div>
           )}
           <div
             ref={bubbleRef}
             role="dialog"
-            aria-label={`Rovi guide: ${active.title}`}
+            aria-label={`${guideName} guide: ${active.title}`}
             tabIndex={-1}
             className="rovi-bubble fixed z-[71]"
             style={{ top, left, width: 330, maxWidth: `calc(100vw - ${MARGIN * 2}px)` }}
           >
+            <div className="mb-2.5 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+              <div className="h-1 rounded-full bg-[#0F766E] transition-[width] duration-300" style={{ width: `${(stepIndex + 1) / stepCount * 100}%` }} />
+            </div>
             <div className="flex items-start gap-3">
-              {!sideBySide && <Rovi state={step.rovi} size={40} animate={animate} className="shrink-0" />}
+              {!sideBySide && (character === 'nova'
+                ? <Nova state={roviStateToNova[step.rovi]} size={40} animate={animate} className="shrink-0" />
+                : <Rovi state={step.rovi} size={40} animate={animate} className="shrink-0" />)}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6686A5]">Rovi · step {stepIndex + 1} of {stepCount}</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6686A5]">{guideName} · step {stepIndex + 1} of {stepCount}</span>
                   <button type="button" onClick={close} className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#16324F]" aria-label="Close guide">
                     <X size={14} />
                   </button>
                 </div>
                 <p role="status" aria-live="polite" className="mt-1.5 text-xs font-medium leading-5 text-[#16324F]">{step.instruction}</p>
                 {step.detail && <p className="mt-1.5 text-[11px] leading-5 text-slate-500">{step.detail}</p>}
+                {nextStep && <p className="mt-1.5 text-[10px] leading-4 text-slate-400">Next: {nextStep.instruction.length > 72 ? `${nextStep.instruction.slice(0, 72).trimEnd()}...` : nextStep.instruction}</p>}
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
@@ -289,12 +339,23 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
               <button type="button" onClick={() => advance(1)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#138A83] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0F746E]">
                 {step.nextLabel ?? 'Next'} <ChevronRight size={13} />
               </button>
-              <button type="button" onClick={close} className="ml-auto inline-flex h-8 items-center gap-1 text-[11px] font-semibold text-slate-500 transition hover:text-[#16324F]">
-                <SkipForward size={12} /> Skip
+              <button type="button" onClick={() => setPaused(true)} aria-label="Pause tour" title="Pause tour" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#138A83]/40 hover:text-[#16324F]">
+                <Pause size={13} />
               </button>
-              <button type="button" onClick={() => { setGuidanceEnabled(false); close() }} aria-label="Disable guidance" title="Disable guidance" className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-semibold text-slate-400 transition hover:text-[#C94C4C] sm:w-auto sm:gap-1 sm:px-1">
-                <BellOff size={12} /> <span className="hidden sm:inline">Disable guidance</span>
+              <button type="button" onClick={() => advance(1)} className="ml-auto inline-flex h-6 items-center gap-1 text-[10px] font-semibold text-slate-400 transition hover:text-[#16324F]">
+                <SkipForward size={11} /> Skip step
               </button>
+              <button type="button" onClick={() => start(active.id)} aria-label="Replay tour" title="Replay tour" className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#16324F]">
+                <RotateCcw size={12} />
+              </button>
+              <button type="button" onClick={close} className="inline-flex h-6 items-center text-[10px] font-semibold text-slate-400 transition hover:text-[#C94C4C]">
+                Exit tour
+              </button>
+              {character === 'rovi' && (
+                <button type="button" onClick={() => { setGuidanceEnabled(false); close() }} aria-label="Disable guidance" title="Disable guidance" className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#C94C4C] sm:w-auto sm:gap-1 sm:px-1">
+                  <BellOff size={11} /> <span className="hidden text-[10px] font-semibold sm:inline">Disable guidance</span>
+                </button>
+              )}
             </div>
           </div>
         </div>,
@@ -312,8 +373,9 @@ export function useGuidance() {
 
 /** Compact control that starts the tour for the current screen. */
 export function GuideMeButton({ label = 'Guide me', className = '' }: { label?: string; className?: string }) {
-  const { offered, start, guidanceEnabled } = useGuidance()
-  if (!guidanceEnabled || !offered) return null
+  const { offered, start, guidanceEnabled, active } = useGuidance()
+  // ROVI steps aside while NOVA is leading a demo tour, so the two never talk at once.
+  if (!guidanceEnabled || !offered || active?.character === 'nova') return null
   return (
     <button
       type="button"

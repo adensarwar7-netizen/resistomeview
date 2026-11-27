@@ -1,4 +1,4 @@
-# ResistomeView — Phase 2 Validation Report
+# ResistomeView: Phase 2 Validation Report
 
 **Validation date:** 2026-11-27
 **Baseline commit:** `73dc2f5 chore: establish ResistomeView application baseline`
@@ -26,8 +26,8 @@ This report separates what was executed from what was not. Nothing below should 
 | References & about | `/references` | Functional after fix | Deep-link search was broken and was corrected during this phase |
 | Unknown routes | `*` | Functional | 404 page renders |
 | Bookmarks / notes / analyses / history | Workspace panel | Functional | Persisted per workspace key |
-| Import / export | — | **Not implemented** | No UI or code path exists; reported as missing, not tested |
-| Lint check | — | **Not configured** | No lint script or lint dependency in `package.json` |
+| Import / export | - | **Not implemented** | No UI or code path exists; reported as missing, not tested |
+| Lint check | - | **Not configured** | No lint script or lint dependency in `package.json` |
 
 ---
 
@@ -98,55 +98,55 @@ Severity: **S1** blocking, **S2** major, **S3** minor.
 
 | Test ID | Feature | Expected | Actual | Status | Severity |
 |---|---|---|---|---|---|
-| LOG-01 | Fresh guest demo | Opens a new workspace and dashboard | Workspace created, dashboard rendered | Pass | — |
-| LOG-02 | Role selection + demo email | Accepts valid demo email, never transmits it | Local-only session; no network call | Pass | — |
-| LOG-03 | Restore by saved identifier | Correct workspace restored; invalid ID rejected | Restored prior workspace; invalid ID shows error | Pass | — |
-| NAV-01 | Sidebar routes (7) | All render without error | All rendered; headings correct | Pass | — |
-| NAV-02 | Direct case URL | Loads that case, no previous-case data | Environmental case showed sul1/acrB, no blaCTX-M | Pass | — |
-| NAV-03 | Unknown route | 404 page | "This research path does not exist" | Pass | — |
-| GEN-01 | Gene search deep link `?search=mecA` | 1 of 8 shown, input prefilled | 1 of 8 shown; mecA row | Pass | — |
-| GEN-02 | Category/family filters | Correct subsets; URL sync | Asserted in unit tests and runtime | Pass | — |
-| GEN-03 | Gene drawer | Opens with record details, Escape closes | Opens; focus managed | Pass | — |
-| GEN-04 | No-match search | Empty state with reset | Rendered | Pass | — |
-| MECH-01 | Six mechanisms render | 6 diagrams, 3 steps each | 6 mechanism cards; data test asserts 3 steps | Pass | — |
-| CAS-01 | Case index | 3 cases listed | 3 titles present | Pass | — |
-| CAS-02 | Case switching stale data | No previous-case genes | No stale gene shown | Pass | — |
-| CAS-03 | Case internal links | Gene/mechanism/reference IDs resolve | Asserted by automated test | Pass | — |
+| LOG-01 | Fresh guest demo | Opens a new workspace and dashboard | Workspace created, dashboard rendered | Pass | - |
+| LOG-02 | Role selection + demo email | Accepts valid demo email, never transmits it | Local-only session; no network call | Pass | - |
+| LOG-03 | Restore by saved identifier | Correct workspace restored; invalid ID rejected | Restored prior workspace; invalid ID shows error | Pass | - |
+| NAV-01 | Sidebar routes (7) | All render without error | All rendered; headings correct | Pass | - |
+| NAV-02 | Direct case URL | Loads that case, no previous-case data | Environmental case showed sul1/acrB, no blaCTX-M | Pass | - |
+| NAV-03 | Unknown route | 404 page | "This research path does not exist" | Pass | - |
+| GEN-01 | Gene search deep link `?search=mecA` | 1 of 8 shown, input prefilled | 1 of 8 shown; mecA row | Pass | - |
+| GEN-02 | Category/family filters | Correct subsets; URL sync | Asserted in unit tests and runtime | Pass | - |
+| GEN-03 | Gene drawer | Opens with record details, Escape closes | Opens; focus managed | Pass | - |
+| GEN-04 | No-match search | Empty state with reset | Rendered | Pass | - |
+| MECH-01 | Six mechanisms render | 6 diagrams, 3 steps each | 6 mechanism cards; data test asserts 3 steps | Pass | - |
+| CAS-01 | Case index | 3 cases listed | 3 titles present | Pass | - |
+| CAS-02 | Case switching stale data | No previous-case genes | No stale gene shown | Pass | - |
+| CAS-03 | Case internal links | Gene/mechanism/reference IDs resolve | Asserted by automated test | Pass | - |
 | REF-01 | References deep link `?search=AWaRe` | Input prefilled; 3 matching sources | **Before fix:** 27 of 27 shown, input empty | **Fail → Pass after fix** | S2 |
-| REF-02 | Reference search typing | URL and list update; case-insensitive | `0 of 27` for `zzz`; URL `?search=zzz` | Pass | — |
-| REF-03 | Reference empty state | Clear-search action resets | Empty state shown; clear removed parameter | Pass | — |
-| REF-04 | Search input clamp | Max 120 characters | Slice enforced in page and predicate | Pass | — |
-| REF-05 | Unknown URL filters (genes) | Invalid category/family removed | Unit/login behavior verified previously | Pass | — |
-| CHT-01 | Dashboard charts render | 6 Recharts surfaces | 6 present | Pass | — |
-| CHT-02 | Bar tooltip | Tooltip shows correct family/count | "VanA ligase — Library entries: 1 gene" | Pass | — |
-| CHT-03 | Bar totals | Sum of families = 8 genes | Asserted | Pass | — |
-| CHT-04 | Mechanism distribution | Values equal marker arrays | Asserted | Pass | — |
-| CHT-05 | Radar series | 3 sectors × 5 aligned dimensions, 0–100 | Asserted; 3 radar polygons rendered | Pass | — |
-| CHT-06 | Family labels | No empty labels; PBP2a suffix stripped | Asserted | Pass | — |
-| MIC-01 | Simulated MIC labelling | Every result marked simulated; no dosing language | Asserted; UI disclaimer present | Pass | — |
-| MIC-02 | MIC positions on log₂ scale | MIC/breakpoint values exist on scale | Asserted | Pass | — |
-| WS-01 | Workspace create | New `rvw-` ID, index and data written | Pass | Pass | — |
-| WS-02 | Workspace reload persistence | Bookmarks/notes survive reload | Verified previously and in storage tests | Pass | — |
-| WS-03 | Guest A/B/C separation | Each sees only own records | A and B independent; C clean; restore-by-ID correct | Pass | — |
-| WS-04 | Clear Guest B only | A and C untouched | A and C unchanged | Pass | — |
-| WS-05 | Corrupted record | Safe error; no destructive overwrite | Error banner shown; raw value unchanged | Pass | — |
-| WS-06 | Oversized record (>1 MB) | Rejected as invalid | Asserted | Pass | — |
-| WS-07 | Duplicate/mismatched index ID | Dropped, not trusted | Asserted | Pass | — |
-| WS-08 | Storage quota/wp failure | Clear failure; in-memory data retained | Asserted with throwing store | Pass | — |
-| WS-09 | Multi-tab simultaneous use | No lost updates across tabs | **Not executed** | Not tested at Phase 2. Retested in Phase 3A (2026-11-27): a lost update was reproduced and fixed — see `PHASE_3A_UX_REPORT.md` §10.7 | S3 |
-| WS-10 | Import/export | Round-trip without cross-workspace merge | **Feature absent** | Not applicable | — |
-| SEC-01 | Input length limits | Query ≤ 120; note ≤ 4000; records bounded | Asserted in schema validation | Pass | — |
-| SEC-02 | External links | New tab, `noopener noreferrer` | Present in References page | Pass | — |
-| SEC-03 | Script injection | React escaping; no `dangerouslySetInnerHTML` | No unsafe HTML found | Pass | — |
-| TST-01 | Unit test suite | All tests pass | 44/44 | Pass | — |
-| TST-02 | TypeScript strict check | No errors | `tsc -b` clean | Pass | — |
-| TST-03 | Production build | Successful | Built in 9.44 s | Pass | — |
+| REF-02 | Reference search typing | URL and list update; case-insensitive | `0 of 27` for `zzz`; URL `?search=zzz` | Pass | - |
+| REF-03 | Reference empty state | Clear-search action resets | Empty state shown; clear removed parameter | Pass | - |
+| REF-04 | Search input clamp | Max 120 characters | Slice enforced in page and predicate | Pass | - |
+| REF-05 | Unknown URL filters (genes) | Invalid category/family removed | Unit/login behavior verified previously | Pass | - |
+| CHT-01 | Dashboard charts render | 6 Recharts surfaces | 6 present | Pass | - |
+| CHT-02 | Bar tooltip | Tooltip shows correct family/count | "VanA ligase, Library entries: 1 gene" | Pass | - |
+| CHT-03 | Bar totals | Sum of families = 8 genes | Asserted | Pass | - |
+| CHT-04 | Mechanism distribution | Values equal marker arrays | Asserted | Pass | - |
+| CHT-05 | Radar series | 3 sectors × 5 aligned dimensions, 0 to 100 | Asserted; 3 radar polygons rendered | Pass | - |
+| CHT-06 | Family labels | No empty labels; PBP2a suffix stripped | Asserted | Pass | - |
+| MIC-01 | Simulated MIC labelling | Every result marked simulated; no dosing language | Asserted; UI disclaimer present | Pass | - |
+| MIC-02 | MIC positions on log₂ scale | MIC/breakpoint values exist on scale | Asserted | Pass | - |
+| WS-01 | Workspace create | New `rvw-` ID, index and data written | Pass | Pass | - |
+| WS-02 | Workspace reload persistence | Bookmarks/notes survive reload | Verified previously and in storage tests | Pass | - |
+| WS-03 | Guest A/B/C separation | Each sees only own records | A and B independent; C clean; restore-by-ID correct | Pass | - |
+| WS-04 | Clear Guest B only | A and C untouched | A and C unchanged | Pass | - |
+| WS-05 | Corrupted record | Safe error; no destructive overwrite | Error banner shown; raw value unchanged | Pass | - |
+| WS-06 | Oversized record (>1 MB) | Rejected as invalid | Asserted | Pass | - |
+| WS-07 | Duplicate/mismatched index ID | Dropped, not trusted | Asserted | Pass | - |
+| WS-08 | Storage quota/wp failure | Clear failure; in-memory data retained | Asserted with throwing store | Pass | - |
+| WS-09 | Multi-tab simultaneous use | No lost updates across tabs | **Not executed** | Not tested at Phase 2. Retested in Phase 3A (2026-11-27): a lost update was reproduced and fixed; see `PHASE_3A_UX_REPORT.md` §10.7 | S3 |
+| WS-10 | Import/export | Round-trip without cross-workspace merge | **Feature absent** | Not applicable | - |
+| SEC-01 | Input length limits | Query ≤ 120; note ≤ 4000; records bounded | Asserted in schema validation | Pass | - |
+| SEC-02 | External links | New tab, `noopener noreferrer` | Present in References page | Pass | - |
+| SEC-03 | Script injection | React escaping; no `dangerouslySetInnerHTML` | No unsafe HTML found | Pass | - |
+| TST-01 | Unit test suite | All tests pass | 44/44 | Pass | - |
+| TST-02 | TypeScript strict check | No errors | `tsc -b` clean | Pass | - |
+| TST-03 | Production build | Successful | Built in 9.44 s | Pass | - |
 | TST-04 | Lint | Existing lint passes | No lint configuration present | Not applicable | S3 |
-| TST-05 | Dependency audit | No known vulnerabilities | 0 vulnerabilities | Pass | — |
-| PERF-01 | Initial dev load | Responsive | DCL ~181 ms; heap ~28 MB; 576 DOM nodes | Pass | — |
-| PERF-02 | Console | No errors/warnings during sweep | No messages found | Pass | — |
+| TST-05 | Dependency audit | No known vulnerabilities | 0 vulnerabilities | Pass | - |
+| PERF-01 | Initial dev load | Responsive | DCL ~181 ms; heap ~28 MB; 576 DOM nodes | Pass | - |
+| PERF-02 | Console | No errors/warnings during sweep | No messages found | Pass | - |
 
-### 5.2 Bug detail — REF-01
+### 5.2 Bug detail: REF-01
 
 The References page kept its search in local component state and never read the `?search=` parameter, unlike the gene library. Navigating to `/references?search=AWaRe` displayed all 27 sources with an empty input. Corrective action: search state now derives from `useSearchParams`, updates the URL with `replace`, and uses the same shared predicate module as the gene library. Verified in the running app: input `AWaRe`, `3 of 27 sources`, three AWaRe-related WHO records.
 
@@ -185,7 +185,7 @@ The References page kept its search in local component state and never read the 
 | Gene family bar counts | `genes` (8) | Counts sum to 8 | Pass |
 | Family short labels | `familyDistribution` | Non-empty; no `/ PBP2a` suffix | Pass |
 | Mechanism distribution | `mechanisms[].markers` | Per-mechanism counts match arrays; hex colors valid | Pass |
-| Radar dimensions | `healthSectors[].emphasis` | Equal dimensions and labels; values 0–100; unique series names | Pass |
+| Radar dimensions | `healthSectors[].emphasis` | Equal dimensions and labels; values 0 to 100; unique series names | Pass |
 | Sector comparison | 3 sectors | 3 series rendered; no collisions | Pass |
 | Dashboard metrics | Bundled arrays | "8 representative genes", 6 mechanisms, 3 cases | Pass |
 | Gene search filter | Query/category/family | Substring over name/family/category/classes/function; AND semantics | Pass |
@@ -199,7 +199,7 @@ No arbitrary values were added to complete charts. Charts are derived directly f
 
 ## 8. Import / export results
 
-**Not implemented.** No import control, export control, file parsing, or serialisation path exists. Workspace data lives only in `localStorage`/`sessionStorage` under namespaced keys. Consequently there is no import test result to report and no risk of silent cross-workspace merge — but also no portable backup. This is recorded as a missing feature rather than a passed test.
+**Not implemented.** No import control, export control, file parsing, or serialisation path exists. Workspace data lives only in `localStorage`/`sessionStorage` under namespaced keys. Consequently there is no import test result to report and no risk of silent cross-workspace merge, but also no portable backup. This is recorded as a missing feature rather than a passed test.
 
 ---
 
@@ -208,7 +208,7 @@ No arbitrary values were added to complete charts. Charts are derived directly f
 Measured on the Vite dev build in one Chromium tab, no CPU throttling (not a lab benchmark):
 
 - DOM content loaded ~181 ms; JS heap ~28 MB; ~576 DOM nodes.
-- Production bundle: main entry 263.90 kB (83.60 kB gzip); lazy Recharts chart chunk 399.66 kB (108.69 kB gzip); other routes 8–49 kB each.
+- Production bundle: main entry 263.90 kB (83.60 kB gzip); lazy Recharts chart chunk 399.66 kB (108.69 kB gzip); other routes 8 to 49 kB each.
 - No console errors or warnings during a full route sweep and chart interactions.
 - Storage writes are small JSON documents (capped at 1 MB on read); no blocking loops found.
 
@@ -244,7 +244,7 @@ No functional regression was introduced by these fixes; the route sweep and test
 ## 12. Outstanding issues
 
 1. **Independent scientific review not performed.** No microbiologist has reviewed the content. The checklist is prepared for that purpose.
-2. **Multi-tab concurrency untested.** Last-write-wins storage may lose concurrent edits. *(Confirmed in Phase 3A: edits were lost, and fixed by re-hydrating on the `storage` event — see `PHASE_3A_UX_REPORT.md` §10.7. Two genuinely simultaneous tabs were still not exercised.)*
+2. **Multi-tab concurrency untested.** Last-write-wins storage may lose concurrent edits. *(Confirmed in Phase 3A: edits were lost, and fixed by re-hydrating on the `storage` event; see `PHASE_3A_UX_REPORT.md` §10.7. Two genuinely simultaneous tabs were still not exercised.)*
 3. **No lint configuration.** There is no ESLint (or other) setup; only TypeScript checking is available.
 4. **No automated browser tests committed.** UI checks were executed manually through automation but are not part of the repository test suite; regressions in navigation/focus could go unnoticed.
 5. **Import/export absent.** Users cannot back up or transfer a workspace.

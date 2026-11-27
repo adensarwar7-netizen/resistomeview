@@ -70,7 +70,7 @@ export function CaseStudyPage() {
         <LearningFlow
           activityId={`case:${caseStudy.id}`}
           title="Work through this case"
-          description="Seven short stops, in order. Jump ahead, go back, or skip at any point — nothing is locked."
+          description="Seven short stops, in order. Jump ahead, go back, or skip at any point. Nothing is locked."
           steps={caseSteps}
           onComplete={
             <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-teal-200 bg-teal-50/60 p-3">

@@ -22,11 +22,13 @@ import {
 import { Logo } from './Logo'
 import { ErrorBoundary } from './ErrorBoundary'
 import { GuideMeButton, GuidanceProvider } from './RoviGuide'
+import { DemoLauncher, openDemoMode } from './DemoMode'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
 import { WorkspacePanel } from './WorkspacePanel'
 import { useDialogFocus } from './UI'
+import { replayWelcome } from '../App'
 
 interface NavItem {
   path: string
@@ -170,6 +172,26 @@ export function AppShell() {
             </button>
           </div>
         )}
+        {(!collapsed || mobile) && (
+          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-3">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Nova demo</div>
+            <p className="mt-1.5 text-[11px] leading-5 text-slate-300">Nova leads a guided tour of the real screens, or you can explore on your own.</p>
+            <button
+              type="button"
+              onClick={openDemoMode}
+              className="mt-2.5 w-full rounded-md bg-[#0F766E] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0d6560]"
+            >
+              Explore Demo
+            </button>
+            <button
+              type="button"
+              onClick={replayWelcome}
+              className="mt-1.5 w-full rounded-md border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-teal-200 transition hover:bg-white/10"
+            >
+              Replay welcome intro
+            </button>
+          </div>
+        )}
       </div>
       <div className={`border-t border-white/10 ${collapsed && !mobile ? 'p-3' : 'p-5'}`}>
         <div className={`flex items-center gap-2 text-[10px] font-medium text-slate-400 ${collapsed && !mobile ? 'justify-center' : ''}`}>
@@ -245,6 +267,7 @@ export function AppShell() {
           </main>
         </div>
         <WorkspacePanel open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} />
+        <DemoLauncher />
       </div>
     </GuidanceProvider>
   )

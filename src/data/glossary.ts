@@ -140,7 +140,7 @@ export const glossary: GlossaryTerm[] = [
     label: 'Laboratory testing of a medicine',
     term: 'Antimicrobial susceptibility testing (AST)',
     plain: 'Laboratory tests that check whether a specific medicine works against a specific microbe.',
-    scientific: 'Standardised phenotypic methods \u2014 broth dilution, gradient diffusion, or disc diffusion \u2014 that measure inhibition of a defined isolate under controlled conditions.',
+    scientific: 'Standardised phenotypic methods (broth dilution, gradient diffusion, or disc diffusion) that measure inhibition of a defined isolate under controlled conditions.',
     example: 'A laboratory reports an isolate as susceptible, susceptible with increased exposure, or resistant for a given agent.',
     deeper: 'Results apply to that isolate, agent, method, and dosing context. They cannot be generalised to other patients, organisms, or settings.',
   },

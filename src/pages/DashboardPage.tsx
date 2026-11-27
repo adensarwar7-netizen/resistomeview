@@ -169,7 +169,7 @@ export function DashboardPage() {
           <div className="eyebrow mb-2.5">{user?.role === 'Guest / Evaluator' || !user ? 'Welcome' : `Welcome back, ${user.role.toLowerCase()}`}</div>
           <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#16324F] sm:text-[32px]">What would you like to explore today?</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-            Choose one starting point. Every topic keeps its scientific detail available — switch to Scientific view, or open a detail panel, whenever you want identifiers, numbers, and references.
+            Choose one starting point. Every topic keeps its scientific detail available: switch to Scientific view, or open a detail panel, whenever you want identifiers, numbers, and references.
           </p>
         </div>
         {guidanceEnabled && offered && (
