@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowRight, Dna, Info, Library, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
+import { useExperience } from '../context/useExperience'
 import { Drawer, EmptyState } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
 import { genes, geneCategories, geneFamilies } from '../data/genes'
@@ -36,18 +37,21 @@ export function GeneLibraryPage() {
   const filteredGenes = genes.filter((gene) => matchesGeneFilters(gene, { query, category, family }))
 
   const reset = () => setSearchParams({}, { replace: true })
+  const { isSimple } = useExperience()
 
   return (
     <div>
       <PageHeader
-        eyebrow="Molecular gene library"
-        title="A reference library with interpretation boundaries"
-        description="Search representative resistance determinants by identifier, mechanism, family, or antimicrobial class. Select any gene for a structured educational summary."
+        eyebrow={isSimple ? 'Explore resistance' : 'Molecular gene library'}
+        title={isSimple ? 'Genes linked to medicine resistance' : 'A reference library with interpretation boundaries'}
+        description={isSimple
+          ? 'Each entry explains what the gene does, which medicines it affects, and how far the evidence goes. Identifiers, datasets, and references are one click away.'
+          : 'Search representative resistance determinants by identifier, mechanism, family, or antimicrobial class. Select any gene for a structured educational summary.'}
         actions={<Badge tone="teal"><Library size={12} /> {genes.length} curated entries</Badge>}
       />
 
-      <div className="mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_220px]">
-        <div className="relative">
+      <div data-rovi="genes-filters" className="mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_220px]">
+        <div data-rovi="genes-search" className="relative">
           <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input value={query} maxLength={120} onChange={(event) => updateFilter('search', event.target.value.slice(0, 120))} placeholder="Search blaCTX-M, efflux, tetracyclines…" className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 text-sm text-[#16324F] placeholder:text-slate-400 focus:border-[#138A83]" aria-label="Search gene library" />
           {query && <button onClick={() => updateFilter('search', '')} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="Clear gene search"><X size={15} /></button>}
@@ -59,15 +63,15 @@ export function GeneLibraryPage() {
         <select value={family} onChange={(event) => updateFilter('family', event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-700 focus:border-[#138A83]" aria-label="Filter genes by family"><option>All families</option>{geneFamilies.map((item) => <option key={item}>{item}</option>)}</select>
       </div>
 
-      <div className="mb-5 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+      <div data-rovi="genes-evidence" className="mb-5 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
         <Info size={18} className="mt-0.5 shrink-0 text-[#6686A5]" />
-        <div><h2 className="text-xs font-semibold text-[#16324F]">Three different kinds of evidence</h2><p className="mt-1 text-xs leading-5 text-slate-600"><strong>Presence</strong> asks whether a determinant is detected. <strong>Expression</strong> asks whether it is active. <strong>Phenotype</strong> asks what the organism does under defined laboratory conditions. One does not automatically prove the next.</p></div>
+        <div><h2 className="text-xs font-semibold text-[#16324F]">{isSimple ? 'Three different kinds of finding' : 'Three different kinds of evidence'}</h2><p className="mt-1 text-xs leading-5 text-slate-600"><strong>Presence</strong> asks whether a determinant is detected. <strong>Expression</strong> asks whether it is active. <strong>Phenotype</strong> asks what the organism does under defined laboratory conditions. One does not automatically prove the next.</p></div>
       </div>
 
       {filteredGenes.length === 0 ? (
         <EmptyState title="No genes match these filters" description="Try a different identifier, clear the family filter, or reset the library view." action={<button className="btn-secondary" onClick={reset}>Reset library</button>} />
       ) : (
-        <section className="card overflow-hidden">
+        <section data-rovi="genes-results" className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5"><div className="text-xs font-semibold text-[#16324F]">Reference entries</div><div className="text-[11px] text-slate-500" aria-live="polite">{filteredGenes.length} of {genes.length} shown</div></div>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] border-collapse text-left">

@@ -9,6 +9,7 @@ import { caseStudies } from '../data/cases'
 import { guideSections } from '../data/education'
 import { healthSectors } from '../data/oneHealth'
 import { matchesReferenceQuery } from '../lib/filtering'
+import { useExperience } from '../context/useExperience'
 
 export function ReferencesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -20,24 +21,27 @@ export function ReferencesPage() {
     setSearchParams(next, { replace: true })
   }
   const filtered = references.filter((reference) => matchesReferenceQuery(reference, query))
+  const { isSimple } = useExperience()
 
   return (
     <div>
       <PageHeader
-        eyebrow="References & About"
-        title="Transparent sources. Clear educational boundaries."
-        description="ResistomeView is a curated teaching environment—not a clinical database. Its scientific summaries are informed by authoritative resources and its illustrative values are explicitly labeled."
+        eyebrow={isSimple ? 'Sources and about this app' : 'References & About'}
+        title={isSimple ? 'Where this information comes from' : 'Transparent sources. Clear educational boundaries.'}
+        description={isSimple
+          ? 'ResistomeView is a teaching tool, not a clinical database. These are the sources behind its summaries, and a plain statement of what it can and cannot tell you. Numbers shown for teaching are labelled where they are invented.'
+          : 'ResistomeView is a curated teaching environment—not a clinical database. Its scientific summaries are informed by authoritative resources and its illustrative values are explicitly labeled.'}
         actions={<Badge tone="teal"><ShieldCheck size={12} /> Educational use only</Badge>}
       />
 
-      <section className="mb-8 grid gap-4 md:grid-cols-3">
+      <section data-rovi="references-about" className="mb-8 grid gap-4 md:grid-cols-3">
         <article className="card p-5"><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-[#138A83]"><BookOpen size={19} /></div><h2 className="text-sm font-semibold text-[#16324F]">Curated, not exhaustive</h2><p className="mt-2 text-xs leading-6 text-slate-600">The library and mechanisms are representative teaching selections. They are not a complete catalog of resistance determinants or phenotypes.</p></article>
         <article className="card p-5"><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#6686A5]"><Database size={19} /></div><h2 className="text-sm font-semibold text-[#16324F]">Local by design</h2><p className="mt-2 text-xs leading-6 text-slate-600">Core content and interactions use bundled TypeScript datasets. Reference links require internet access only when a user chooses to open them.</p></article>
         <article className="card p-5"><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-[#A77522]"><FileText size={19} /></div><h2 className="text-sm font-semibold text-[#16324F]">No operational protocols</h2><p className="mt-2 text-xs leading-6 text-slate-600">Examples remain high-level and non-operational. The application does not provide instructions for engineering resistance or optimizing resistant organisms.</p></article>
       </section>
 
       <section className="card mb-8 overflow-hidden">
-        <div className="border-b border-slate-200 p-5 sm:p-6"><div className="eyebrow mb-2">Dataset inventory</div><h2 className="text-lg font-semibold text-[#16324F]">What is bundled in this workspace</h2></div>
+        <div className="border-b border-slate-200 p-5 sm:p-6"><div className="eyebrow mb-2">{isSimple ? 'What is inside this app' : 'Dataset inventory'}</div><h2 className="text-lg font-semibold text-[#16324F]">{isSimple ? 'What this app contains' : 'What is bundled in this workspace'}</h2></div>
         <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-3 lg:grid-cols-6">
           {[
             { label: 'Gene entries', value: genes.length },
@@ -54,8 +58,8 @@ export function ReferencesPage() {
         </div>
       </section>
 
-      <section>
-        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><div className="eyebrow mb-2">Authoritative learning resources</div><h2 className="text-lg font-semibold text-[#16324F]">References</h2><p className="mt-1 text-xs leading-5 text-slate-500">{filtered.length} of {references.length} sources · review dates and limitations are listed per record · external links open in a new tab</p></div><div className="relative w-full sm:w-72"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value.slice(0, 120))} maxLength={120} placeholder="Search sources or topics…" className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs text-[#16324F] focus:border-[#138A83]" aria-label="Search references" /></div></div>
+      <section data-rovi="references-list">
+        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><div className="eyebrow mb-2">{isSimple ? 'Where to learn more' : 'Authoritative learning resources'}</div><h2 className="text-lg font-semibold text-[#16324F]">References</h2><p className="mt-1 text-xs leading-5 text-slate-500">{filtered.length} of {references.length} sources · review dates and limitations are listed per record · external links open in a new tab</p></div><div data-rovi="references-search" className="relative w-full sm:w-72"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value.slice(0, 120))} maxLength={120} placeholder="Search sources or topics…" className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs text-[#16324F] focus:border-[#138A83]" aria-label="Search references" /></div></div>
         {filtered.length === 0 ? <EmptyState title="No matching references" description="Try searching for WHO, CARD, MIC, One Health, or mechanisms." action={<button className="btn-secondary" onClick={() => setQuery('')}>Clear search</button>} /> : <div className="grid gap-4 md:grid-cols-2">{filtered.map((reference) => (
           <a key={reference.id} href={reference.url} target="_blank" rel="noreferrer noopener" className="card group flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-[#138A83]/35 hover:shadow-md">
             <div className="flex items-start justify-between gap-4"><div className="min-w-0"><div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6686A5]">{reference.organization}</div><h3 className="mt-2 text-sm font-semibold leading-6 text-[#16324F] group-hover:text-[#138A83]">{reference.title}</h3></div><ExternalLink size={16} className="mt-1 shrink-0 text-slate-400 group-hover:text-[#138A83]" /></div>

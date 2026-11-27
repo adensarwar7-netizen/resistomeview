@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { WorkspaceAnalysis, WorkspaceBookmark, WorkspaceData, WorkspaceHistoryEntry, WorkspaceNote, WorkspacePreferences } from '../types'
 import { useAuth } from './AuthContext'
-import { clearWorkspace, createDefaultWorkspaceData, createLocalId, loadWorkspace, writeWorkspace } from '../lib/workspaceStorage'
+import { clearWorkspace, createDefaultWorkspaceData, createLocalId, loadWorkspace, workspaceKey, writeWorkspace } from '../lib/workspaceStorage'
 
 type AnalysisInput = Omit<WorkspaceAnalysis, 'id' | 'createdAt' | 'updatedAt'>
 
@@ -17,6 +17,7 @@ interface WorkspaceContextValue {
   addAnalysis: (input: AnalysisInput) => string | null
   deleteAnalysis: (id: string) => void
   recordHistory: (path: string, label: string) => void
+  setProgress: (activityId: string, step: number) => void
   resetWorkspace: () => void
 }
 
@@ -49,6 +50,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setStorageError(result.message)
     }
   }, [user])
+
+  // Another tab can save while this one still holds the snapshot it loaded at startup.
+  // Without re-reading, this tab's next commit writes that stale snapshot back and
+  // silently destroys the other tab's notes, bookmarks, and analyses.
+  useEffect(() => {
+    if (!user || status !== 'ready') return
+    const key = workspaceKey(user.workspaceId)
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== key) return
+      const result = loadWorkspace(user.workspaceId)
+      if (result.status !== 'ready') return
+      dataRef.current = result.data
+      setData(result.data)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [user, status])
 
   const commit = useCallback((update: (current: WorkspaceData) => WorkspaceData) => {
     if (!user || status !== 'ready') return
@@ -117,6 +135,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     commit((current) => ({ ...current, history: [entry, ...current.history].slice(0, 30) }))
   }, [commit, status])
 
+  const setProgress = useCallback((activityId: string, step: number) => {
+    const key = activityId.trim().slice(0, 64)
+    if (!key || !Number.isInteger(step) || step < 0 || step > 50) return
+    commit((current) => {
+      const next = { ...current.progress, [key]: step }
+      const entries = Object.entries(next)
+      const capped = entries.length > 40 ? Object.fromEntries(entries.slice(entries.length - 40)) : next
+      return { ...current, progress: capped }
+    })
+  }, [commit])
+
   const resetWorkspace = useCallback(() => {
     if (!user) return
     const reset = createDefaultWorkspaceData()
@@ -138,8 +167,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     addAnalysis,
     deleteAnalysis,
     recordHistory,
+    setProgress,
     resetWorkspace,
-  }), [data, status, storageError, setPreference, toggleBookmark, addNote, deleteNote, addAnalysis, deleteAnalysis, recordHistory, resetWorkspace])
+  }), [data, status, storageError, setPreference, toggleBookmark, addNote, deleteNote, addAnalysis, deleteAnalysis, recordHistory, setProgress, resetWorkspace])
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }

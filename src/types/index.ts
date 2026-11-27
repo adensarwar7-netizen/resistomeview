@@ -125,6 +125,8 @@ export interface SimulatedMicResult {
   interpretation: string
 }
 
+export type ViewMode = 'simple' | 'scientific'
+
 export interface WorkspacePreferences {
   language: Language
   sidebarCollapsed: boolean
@@ -132,7 +134,13 @@ export interface WorkspacePreferences {
   activeStep: number
   sectorId: string
   micResultId: string
+  viewMode: ViewMode
+  guidanceEnabled: boolean
+  motionEnabled: boolean
 }
+
+/** Per-activity learning progress, keyed by activity identifier. */
+export type WorkspaceProgress = Record<string, number>
 
 export interface WorkspaceBookmark {
   type: 'case' | 'gene'
@@ -173,5 +181,6 @@ export interface WorkspaceData {
   notes: WorkspaceNote[]
   analyses: WorkspaceAnalysis[]
   history: WorkspaceHistoryEntry[]
+  progress: WorkspaceProgress
   updatedAt: string
 }

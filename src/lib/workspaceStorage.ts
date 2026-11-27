@@ -1,4 +1,4 @@
-import type { DemoUser, Role, WorkspaceData } from '../types'
+import type { DemoUser, Role, ViewMode, WorkspaceData, WorkspacePreferences, WorkspaceProgress } from '../types'
 
 export interface WorkspaceIdentity {
   workspaceId: string
@@ -40,7 +40,7 @@ export function isWorkspaceId(value: unknown): value is string {
   return typeof value === 'string' && /^rvw-[A-Za-z0-9_-]{8,80}$/.test(value)
 }
 
-function workspaceKey(workspaceId: string) {
+export function workspaceKey(workspaceId: string) {
   return `${WORKSPACE_PREFIX}${workspaceId}`
 }
 
@@ -54,11 +54,15 @@ export function createDefaultWorkspaceData(now = new Date().toISOString()): Work
       activeStep: 0,
       sectorId: 'human',
       micResultId: 'access',
+      viewMode: 'simple',
+      guidanceEnabled: true,
+      motionEnabled: true,
     },
     bookmarks: [],
     notes: [],
     analyses: [],
     history: [],
+    progress: {},
     updatedAt: now,
   }
 }
@@ -71,19 +75,58 @@ function isString(value: unknown, maxLength = 5000): value is string {
   return typeof value === 'string' && value.length <= maxLength
 }
 
+/**
+ * Fields introduced after schema version 1 are default-filled rather than rejected,
+ * so workspaces saved by earlier releases still load.
+ */
+function normalizePreferences(raw: Record<string, unknown>): WorkspacePreferences | null {
+  if ((raw.language !== 'en' && raw.language !== 'ur')
+    || typeof raw.sidebarCollapsed !== 'boolean'
+    || !isString(raw.mechanismId, 120)
+    || !Number.isInteger(raw.activeStep)
+    || Number(raw.activeStep) < 0
+    || Number(raw.activeStep) > 2
+    || !isString(raw.sectorId, 80)
+    || !isString(raw.micResultId, 80)) return null
+
+  if (raw.viewMode !== undefined && raw.viewMode !== 'simple' && raw.viewMode !== 'scientific') return null
+  if (raw.guidanceEnabled !== undefined && typeof raw.guidanceEnabled !== 'boolean') return null
+  if (raw.motionEnabled !== undefined && typeof raw.motionEnabled !== 'boolean') return null
+
+  return {
+    language: raw.language,
+    sidebarCollapsed: raw.sidebarCollapsed,
+    mechanismId: raw.mechanismId,
+    activeStep: Number(raw.activeStep),
+    sectorId: raw.sectorId,
+    micResultId: raw.micResultId,
+    viewMode: (raw.viewMode ?? 'simple') as ViewMode,
+    guidanceEnabled: raw.guidanceEnabled ?? true,
+    motionEnabled: raw.motionEnabled ?? true,
+  }
+}
+
+function normalizeProgress(raw: unknown): WorkspaceProgress | null {
+  if (raw === undefined) return {}
+  if (!isRecord(raw)) return null
+  const entries = Object.entries(raw)
+  if (entries.length > 40) return null
+  const progress: WorkspaceProgress = {}
+  for (const [key, value] of entries) {
+    if (key.length > 64 || !Number.isInteger(value) || Number(value) < 0 || Number(value) > 50) return null
+    progress[key] = Number(value)
+  }
+  return progress
+}
+
 function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
   if (!isRecord(value) || value.schemaVersion !== 1 || !isString(value.updatedAt, 40)) return null
   if (!isRecord(value.preferences)) return null
 
-  const preferences = value.preferences
-  if ((preferences.language !== 'en' && preferences.language !== 'ur')
-    || typeof preferences.sidebarCollapsed !== 'boolean'
-    || !isString(preferences.mechanismId, 120)
-    || !Number.isInteger(preferences.activeStep)
-    || Number(preferences.activeStep) < 0
-    || Number(preferences.activeStep) > 2
-    || !isString(preferences.sectorId, 80)
-    || !isString(preferences.micResultId, 80)) return null
+  const preferences = normalizePreferences(value.preferences)
+  if (!preferences) return null
+  const progress = normalizeProgress(value.progress)
+  if (!progress) return null
 
   if (!Array.isArray(value.bookmarks) || value.bookmarks.length > 100) return null
   const bookmarksValid = value.bookmarks.every((bookmark) => isRecord(bookmark)
@@ -125,18 +168,12 @@ function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
 
   return {
     schemaVersion: 1,
-    preferences: {
-      language: preferences.language,
-      sidebarCollapsed: preferences.sidebarCollapsed,
-      mechanismId: preferences.mechanismId,
-      activeStep: Number(preferences.activeStep),
-      sectorId: preferences.sectorId,
-      micResultId: preferences.micResultId,
-    },
+    preferences,
     bookmarks: value.bookmarks as WorkspaceData['bookmarks'],
     notes: value.notes as WorkspaceData['notes'],
     analyses: value.analyses as WorkspaceData['analyses'],
     history: value.history as WorkspaceData['history'],
+    progress,
     updatedAt: value.updatedAt,
   }
 }

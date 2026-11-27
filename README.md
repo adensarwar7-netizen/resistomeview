@@ -3,7 +3,7 @@
 An educational React application for exploring antimicrobial resistance (AMR) determinants, molecular mechanisms, One Health context, and stewardship concepts. It is a **teaching environment**, not a clinical database, diagnostic tool, or prescribing aid.
 
 **Author:** Aden Sarwar
-**Status:** Phase 2 functional validation complete (2026-11-27); independent scientific review pending.
+**Status:** Phase 2 functional validation complete (2026-11-27); Phase 3A user-experience transformation implemented (2026-11-27); independent scientific review pending.
 
 ---
 
@@ -78,6 +78,18 @@ Verified on 2026-11-27:
 Outstanding (documented, not hidden): independent expert review, true multi-tab concurrency testing, absence of lint configuration and committed browser/E2E tests, missing import/export, and the repository has not been pushed to a remote.
 
 Full report: [`docs/PHASE_2_VALIDATION_REPORT.md`](docs/PHASE_2_VALIDATION_REPORT.md).
+
+## Phase 3A user experience
+
+ResistomeView now presents every screen at two information levels over one shared dataset:
+
+- **Simple View (default)** — plain-language headings, four task entry points on the landing page ("What would you like to explore today?"), progress indicators, and a guided sequential activity on each case page.
+- **Scientific View** — the full Phase 2 presentation: identifiers, families, numeric datasets, charts, metadata, evidence classification, and references inline. Switch with the `Simple | Scientific` control in the header; the choice is remembered per local workspace.
+- **Disclosure** — technical layers stay reachable from Simple View behind labelled controls ("Advanced analysis", "Check scientific references"). Warnings, interpretation limits, and the presence ≠ expression ≠ phenotype distinctions remain visible at both levels.
+- **Rovi** — an original inline-SVG research companion with nine states and a deterministic, offline guidance engine (`src/lib/guidance.ts`). Tours are keyed to routes and `data-rovi` component identifiers, position themselves from measured element rectangles, never auto-trigger an action, and can be skipped, closed, or disabled per workspace. No audio, no external assistant service, no API calls.
+- **Motion control** — an in-app toggle combined with the OS `prefers-reduced-motion` preference disables all non-essential animation; no continuous idle animation loops are used.
+
+No dataset, route, schema field, or scientific section was removed. `schemaVersion` remains `1`; workspaces saved before Phase 3A load unchanged and are default-filled. Tests: 55 passing (`npm test`). Details and outstanding items: [`docs/PHASE_3A_UX_REPORT.md`](docs/PHASE_3A_UX_REPORT.md).
 
 ## Educational disclaimer
 

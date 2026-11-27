@@ -133,7 +133,7 @@ Severity: **S1** blocking, **S2** major, **S3** minor.
 | WS-06 | Oversized record (>1 MB) | Rejected as invalid | Asserted | Pass | — |
 | WS-07 | Duplicate/mismatched index ID | Dropped, not trusted | Asserted | Pass | — |
 | WS-08 | Storage quota/wp failure | Clear failure; in-memory data retained | Asserted with throwing store | Pass | — |
-| WS-09 | Multi-tab simultaneous use | No lost updates across tabs | **Not executed** | Not tested | S3 |
+| WS-09 | Multi-tab simultaneous use | No lost updates across tabs | **Not executed** | Not tested at Phase 2. Retested in Phase 3A (2026-11-27): a lost update was reproduced and fixed — see `PHASE_3A_UX_REPORT.md` §10.7 | S3 |
 | WS-10 | Import/export | Round-trip without cross-workspace merge | **Feature absent** | Not applicable | — |
 | SEC-01 | Input length limits | Query ≤ 120; note ≤ 4000; records bounded | Asserted in schema validation | Pass | — |
 | SEC-02 | External links | New tab, `noopener noreferrer` | Present in References page | Pass | — |
@@ -167,7 +167,7 @@ The References page kept its search in local component state and never read the 
 | Sign-out and return | Session ends; saved workspace recoverable by ID | Session expiry led back to login; fresh guest created a new workspace; return-by-ID restores |
 | Corrupted Guest B record | Safe error path; no silent reset | Safe banner; record unchanged until deliberately restored for testing |
 | Duplicate identifiers | Not silently merged | Random UUID IDs; index entries with mismatched key/ID dropped |
-| Multi-tab | No lost updates | **Not executed** |
+| Multi-tab | No lost updates | **Not executed** (retested and fixed in Phase 3A §10.7) |
 
 **Limitations (stated, not mitigated away):**
 
@@ -244,7 +244,7 @@ No functional regression was introduced by these fixes; the route sweep and test
 ## 12. Outstanding issues
 
 1. **Independent scientific review not performed.** No microbiologist has reviewed the content. The checklist is prepared for that purpose.
-2. **Multi-tab concurrency untested.** Last-write-wins storage may lose concurrent edits.
+2. **Multi-tab concurrency untested.** Last-write-wins storage may lose concurrent edits. *(Confirmed in Phase 3A: edits were lost, and fixed by re-hydrating on the `storage` event — see `PHASE_3A_UX_REPORT.md` §10.7. Two genuinely simultaneous tabs were still not exercised.)*
 3. **No lint configuration.** There is no ESLint (or other) setup; only TypeScript checking is available.
 4. **No automated browser tests committed.** UI checks were executed manually through automation but are not part of the repository test suite; regressions in navigation/focus could go unnoticed.
 5. **Import/export absent.** Users cannot back up or transfer a workspace.

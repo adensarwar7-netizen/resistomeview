@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, BookOpen, Dna, Info, Microscope, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
+import { useExperience } from '../context/useExperience'
 import { EmptyState } from '../components/UI'
 import { Drawer as DetailDrawer } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
@@ -45,17 +46,20 @@ export function ExplorerPage() {
   }, [normalizedQuery, category, antimicrobialClass])
 
   const reset = () => { setQuery(''); setCategory('All mechanisms'); setAntimicrobialClass('All classes') }
+  const { isSimple } = useExperience()
 
   return (
     <div>
       <PageHeader
-        eyebrow="AMR Explorer"
-        title="From gene signal to research question"
-        description="Explore three guided educational cases. Open a dedicated analysis page, or inspect a gene marker to understand its mechanism and interpretation boundaries."
-        actions={<Badge tone="amber">Non-operational examples</Badge>}
+        eyebrow={isSimple ? 'Discover microbes' : 'AMR Explorer'}
+        title={isSimple ? 'Real situations where resistance was found' : 'From gene signal to research question'}
+        description={isSimple
+          ? 'Three guided case studies. Each one starts with a laboratory finding and ends with what that finding can and cannot tell you.'
+          : 'Explore three guided educational cases. Open a dedicated analysis page, or inspect a gene marker to understand its mechanism and interpretation boundaries.'}
+        actions={<Badge tone="amber">{isSimple ? 'Teaching examples, not real patients' : 'Non-operational examples'}</Badge>}
       />
 
-      <section className="card mb-6 p-4 sm:p-5">
+      <section data-rovi="explorer-search" className="card mb-6 p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px_220px]">
           <div className="relative">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -81,7 +85,7 @@ export function ExplorerPage() {
       {filteredCases.length === 0 ? (
         <EmptyState title="No matching cases" description="Try a broader gene name, a different mechanism, or reset the current filters." action={<button className="btn-secondary" onClick={reset}>Reset filters</button>} />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div data-rovi="explorer-cases" className="grid gap-5 lg:grid-cols-3">
           {filteredCases.map((item) => {
             const caseMechanisms = item.mechanismIds.flatMap((id) => {
               const mechanism = mechanisms.find((entry) => entry.id === id)
@@ -106,8 +110,8 @@ export function ExplorerPage() {
         </div>
       )}
 
-      <section className="mt-8">
-        <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-[#16324F]">Gene marker index</h2><p className="mt-1 text-xs text-slate-500">{filteredGenes.length} matching entries · select an identifier for details</p></div><BookOpen size={17} className="text-slate-400" /></div>
+      <section data-rovi="explorer-markers" className="mt-8">
+        <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-[#16324F]">{isSimple ? 'Resistance genes in these cases' : 'Gene marker index'}</h2><p className="mt-1 text-xs text-slate-500">{filteredGenes.length} matching entries · select an identifier for details</p></div><BookOpen size={17} className="text-slate-400" /></div>
         <div className="flex flex-wrap gap-2">{filteredGenes.map((gene) => <button key={gene.id} onClick={() => setSelectedGene(gene)} className="science-mono rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#16324F] transition hover:border-[#138A83] hover:bg-teal-50 hover:text-[#138A83]">{gene.name}</button>)}</div>
       </section>
 

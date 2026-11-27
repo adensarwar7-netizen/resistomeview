@@ -8,7 +8,7 @@ Prepared 2026-11-27 for a microbiology or bioinformatics academic reviewer. This
 - **Requires expert review** — the claim is plausible and referenced but depends on nuance, variant-level evidence, or terminology that needs expert judgement.
 - **Requires correction** — a known error that must be fixed before educational use.
 
-Current status: 0 items marked "Requires correction". One item (mecA/ceftaroline) was corrected during Phase 2 and is marked verified with a request to confirm the wording.
+Current status: 0 items marked "Requires correction". One item (mecA/ceftaroline) was corrected during Phase 2 and is marked verified with a request to confirm the wording. Section J (Phase 3A plain-language glossary, added 2026-11-27) is entirely unreviewed: every row is marked "Requires expert review" and the glossary carries no per-term references.
 
 Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_DATA_PROVENANCE.md`.
 
@@ -110,6 +110,29 @@ Reference IDs refer to `src/data/references.ts`; full metadata is in `docs/TEST_
 | I2 | Presence caveat | Gene presence alone does not establish phenotypic resistance | card-2023, mechanisms-review | Confirm consistency in all modules | Requires expert review |
 | I3 | Non-operational content | No protocols for engineering resistance or optimising resistant organisms | — | Confirm no operational detail slipped into examples | Requires expert review |
 | I4 | Bilingual content | English and Urdu guide sections | — | Urdu scientific terminology requires a language reviewer | Requires expert review |
+
+## J. Phase 3A plain-language glossary (added 2026-11-27, entirely unreviewed)
+
+Fifteen terms were added in `src/data/glossary.ts` for the Simple View `TermHint` panels. Each entry pairs a familiar-language label with the correct scientific term, a short example, and a "deeper" qualification. **None of this wording has been reviewed by a domain expert**, and — unlike gene, mechanism, and case records — glossary entries carry no `EvidenceMetadata` and therefore no claim-level reference links.
+
+| # | Term (`id`) | Plain label → scientific term | Accuracy-bearing claim to check | Supporting reference | Question requiring expert judgement | Status |
+|---|---|---|---|---|---|---|
+| J1 | `resistance-gene` | "Resistance gene" → Antimicrobial resistance determinant | Detection shows potential, not proof; context, expression, and host all matter | card-2023 | Is "gives it a way to survive an antibiotic" too strong for a determinant that may be silent? | Requires expert review |
+| J2 | `efflux-pump` | "Pumping medicine out" → Efflux pump | Efflux usually raises the MIC modestly and rarely explains high-level resistance alone | card-acrab-tolc, card-teta | Confirm the magnitude claim and the "acts together with reduced uptake" framing | Requires expert review |
+| J3 | `enzyme-inactivation` | "Destroying the medicine" → Enzymatic inactivation or modification | Hydrolysis or modification stops effective target binding; inhibitor combinations do not restore activity against all classes | mechanisms-review | Is "breaks the medicine apart" acceptable given that modification (not only hydrolysis) is included? | Requires expert review |
+| J4 | `target-modification` | "Changing the target" → Target alteration or replacement | Some newer beta-lactams do bind PBP2a, so alteration does not imply class-wide resistance | card-meca, card-dhfr | Confirm the PBP2a exception wording and the mutation/acquisition split | Requires expert review |
+| J5 | `mic` | "Lowest effective amount" → Minimum inhibitory concentration | Lowest concentration preventing visible growth of a standardised inoculum; method-dependent | eucast-mic | Is "lowest effective amount" misleading, since MIC is an in-vitro endpoint, not a therapeutic dose? | Requires expert review |
+| J6 | `breakpoint` | "Cut-off for the result" → Clinical breakpoint | Threshold set by a standards body for a defined dosing scenario; not a biological constant | eucast | Confirm that the dosing-scenario qualification is sufficient for a lay reader | Requires expert review |
+| J7 | `evidence-layers` | "Finding, switching on, and actually resisting" → Genotype, expression, phenotype | Three distinct evidence layers; discordance is expected and points to follow-up testing | ncbi-genetics, mechanisms-review | Does the plain phrasing preserve the presence ≠ expression ≠ phenotype distinction without implying a fixed sequence? | Requires expert review |
+| J8 | `gene-transfer` | "Sharing instructions between microbes" → Horizontal gene transfer | Transformation, transduction, conjugation; a shared gene is not proof of a transmission event | mechanisms-review | Confirm the three routes and the "shared genetic pool" caveat | Requires expert review |
+| J9 | `plasmid` | "Travelling DNA ring" → Plasmid | Extrachromosomal, usually circular, self-replicating; host range and copy number affect spread and expression | card-2023 | Is "usually circular" adequately qualified given linear plasmids? | Requires expert review |
+| J10 | `one-health` | "People, animals, and the environment together" → One Health | Shared detections do not establish direction, route, or timing of transfer | one-health | Confirm alignment with current tripartite/quadpartite framing (the entry mentions plant health) | Requires expert review |
+| J11 | `aware` | "Careful-use groups for antibiotics" → WHO AWaRe classification | Access/Watch/Reserve describe use priorities, not an indication for an individual patient | aware-2025 | Confirm the Reserve-group example wording and that no patient-level advice is implied | Requires expert review |
+| J12 | `esbl` | "Broad-spectrum medicine-destroying enzymes" → Extended-spectrum beta-lactamase | Hydrolyses oxyimino-cephalosporins, usually penicillins, not cephamycins or carbapenems; mostly clavulanate-inhibited in vitro; gene ≠ phenotype | card-ctx-m | Review the substrate-scope sentence in full; it is the most technical claim in the glossary | Requires expert review |
+| J13 | `surveillance` | "Tracking patterns over time" → AMR surveillance | Continuous, method-standardised collection with feedback; teaching indices are not measured prevalence | glass | Confirm the definition and the comparability caveat | Requires expert review |
+| J14 | `resistome` | "The full set of resistance genes" → Resistome | Ensemble of determinants, precursors, and mobile elements; abundance shaped by method and database | card-2023 | Is "complete collection" too absolute for a sampling- and database-dependent measure? | Requires expert review |
+| J15 | `susceptibility-testing` | "Laboratory testing of a medicine" → Antimicrobial susceptibility testing | Broth dilution, gradient diffusion, disc diffusion; results apply only to that isolate, agent, method, and dosing context; uses the "susceptible, susceptible with increased exposure, resistant" categories | eucast | Confirm the category names match the interpretive standard the app cites | Requires expert review |
+| J16 | Glossary provenance | No per-term references | Glossary entries have no `referenceIds` or `limitations` fields, so no claim-level citation is shown next to a `TermHint` | — | Should glossary terms carry claim-level references like genes and mechanisms, or is the surrounding module evidence sufficient? | Requires expert review |
 
 ---
 
