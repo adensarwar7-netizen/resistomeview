@@ -3,14 +3,14 @@ import { ArrowRight, BookOpenCheck, Dna, Globe2, Layers3, Microscope, ShieldChec
 import { PageHeader, Badge, SectionHeading } from '../components/Logo'
 import { DashboardCharts } from '../components/DashboardCharts'
 import { caseStudies, featuredCase } from '../data/cases'
-import { genes, geneFamilies } from '../data/genes'
+import { genes } from '../data/genes'
 import { mechanisms } from '../data/mechanisms'
 import { healthSectors } from '../data/oneHealth'
 import { useAuth } from '../context/AuthContext'
 
 const metrics = [
-  { label: 'Resistance Gene Families', value: geneFamilies.length, detail: 'Curated reference families', icon: Layers3, path: '/genes', tone: '#138A83' },
-  { label: 'Molecular Mechanisms', value: mechanisms.length, detail: 'Interactive conceptual models', icon: Dna, path: '/mechanisms', tone: '#6686A5' },
+  { label: 'Reference Gene Entries', value: genes.length, detail: 'Curated, not prevalence data', icon: Layers3, path: '/genes', tone: '#138A83' },
+  { label: 'Mechanism Categories', value: mechanisms.length, detail: 'Resistance & tolerance models', icon: Dna, path: '/mechanisms', tone: '#6686A5' },
   { label: 'One Health Compartments', value: healthSectors.length, detail: 'Connected health sectors', icon: Globe2, path: '/one-health', tone: '#3D8B6D' },
   { label: 'Educational Case Studies', value: caseStudies.length, detail: 'Guided research scenarios', icon: BookOpenCheck, path: '/explorer', tone: '#D69B36' },
 ]
@@ -25,7 +25,7 @@ export function DashboardPage() {
         eyebrow="Research overview"
         title={`Welcome, ${user?.role === 'Guest / Evaluator' ? 'explorer' : 'researcher'}.`}
         description="Move from a gene identifier to its molecular context, then explore why the finding matters across human, animal, and environmental health."
-        actions={<Badge tone="teal"><span className="h-1.5 w-1.5 rounded-full bg-[#138A83]" /> Offline-ready</Badge>}
+        actions={<Badge tone="teal"><span className="h-1.5 w-1.5 rounded-full bg-[#138A83]" /> {genes.length} reference entries</Badge>}
       />
 
       <section className="relative mb-6 overflow-hidden rounded-xl bg-[#16324F] text-white shadow-[0_10px_30px_rgba(22,50,79,0.1)]">

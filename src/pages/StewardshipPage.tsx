@@ -44,10 +44,10 @@ export function StewardshipPage() {
         actions={<Badge tone="amber">Education, not clinical advice</Badge>}
       />
 
-      <div className="mb-6 inline-flex rounded-lg border border-slate-200 bg-white p-1" role="tablist" aria-label="Stewardship sections">
-        <button role="tab" aria-selected={section === 'stewardship'} onClick={() => selectSection('stewardship')} className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold transition ${section === 'stewardship' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}><ShieldCheck size={14} /> Stewardship & AWaRe</button>
-        <button role="tab" aria-selected={false} onClick={() => selectSection('guide')} className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"><Languages size={14} /> English / اردو Guide</button>
-      </div>
+      <nav className="mb-6 inline-flex rounded-lg border border-slate-200 bg-white p-1" aria-label="Stewardship sections">
+        <button type="button" aria-current={section === 'stewardship' ? 'page' : undefined} onClick={() => selectSection('stewardship')} className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold transition ${section === 'stewardship' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}><ShieldCheck size={14} /> Stewardship & AWaRe</button>
+        <button type="button" onClick={() => selectSection('guide')} className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"><Languages size={14} /> English / اردو Guide</button>
+      </nav>
 
       <section className="mb-8">
         <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><div className="eyebrow mb-2">WHO AWaRe framework</div><h2 className="text-lg font-semibold text-[#16324F]">Access. Watch. Reserve.</h2><p className="mt-1 text-xs leading-5 text-slate-500">A classification that supports appropriate antibiotic use and stewardship.</p></div><Badge tone="neutral">Category ≠ indication</Badge></div>

@@ -16,9 +16,9 @@ export const guideSections: GuideSection[] = [
       title: 'جراثیم ضد ادویات کی مزاحمت کیا ہے؟',
       intro: 'جراثیم ضد ادویات کی مزاحمت (AMR) اس وقت پیدا ہوتی ہے جب جراثیم، وائرس، فنجی اور بعض طفیلی دافعوں میں تبدیلی آجاتی ہے اور ان سے علاج کے لیے استعمال ہونے والی ادویات پہلے کی طرح مؤثر نہیں رہتیں۔',
       points: [
-        'مزاحمت جراثیم کی خاصیت ہے، مریض یا جانور کی خاصیت نہیں۔',
+        'مزاحمت جراثیم، وائرس، فنجی اور بعض طفیلی دافعوں کی خاصیت ہے؛ مریض یا جانور کی خاصیت نہیں۔',
         'مزاحمت جینیاتی تبدیلی یا مزاحمت پیدا کرنے والے عوامل کے حصول سے پیدا ہو سکتی ہے۔',
-        'مزاحم جراثیم کی وجہ سے ہونے والی بیماری کا علاج مشکل ہو سکتا ہے اور طبی فیصلوں میں تبدیلی ضروری ہو سکتی ہے۔',
+        'مزاحم علیلاتی عامل کی وجہ سے ہونے والی بیماری کا علاج مشکل ہو سکتا ہے اور طبی فیصلوں میں تبدیلی ضروری ہو سکتی ہے۔',
       ],
     },
   },
@@ -58,9 +58,9 @@ export const guideSections: GuideSection[] = [
       title: 'وان ہیلتھ کیا ہے؟',
       intro: 'وان ہیلتھ ایک مربوط نقطہ نظر ہے جو انسان، جانور اور ماحول کی صحت کے درمیان گہرے تعلق کو تسلیم کرتا ہے۔',
       points: [
-        'انسان، جانور، غذائی اجزاء اور ماحولیاتی نظام آپس میں جراثیم اور ماحولیاتی دباؤ کا تبادلہ کرتے ہیں۔',
+        'انسان، جانور، غذائی نظام اور ماحولیاتی نظام آپس میں جراثیم اور ماحولیاتی دباؤ کا تبادلہ کرتے ہیں۔',
         'مشترک نگرانی ایسے رجحانات دکھا سکتی ہے جو ایک شعبے سے نظر چھوٹ سکتے ہیں۔',
-        'کسی تعلق کو تحقیق کی وجہ سمجھا جائے، لیکن اسے فوراً بیماری کے منتقل ہونے کا ثبوت نہ سمجھا جائے۔',
+        'کسی تعلق کو تحقیق کی وجہ سمجھا جائے، لیکن اسے فوراً جراثیم یا مزاحمت کے منتقل ہونے کا ثبوت نہ سمجھا جائے۔',
       ],
     },
   },
@@ -81,7 +81,7 @@ export const guideSections: GuideSection[] = [
       points: [
         'اینٹی بائیوٹکس صرف ضرورت پر، درست دوا، مقدار، طریقہ اور مدت کے ساتھ استعمال کیے جائیں۔',
         'تشخیصی ٹیسٹ یہ سمجھنے میں مدد دیتے ہیں کہ کس انفیکشن کو علاج کی ضرورت ہے۔',
-        'نسخوں اور حساسیت کے ڈیٹا کا جائزہ لینے سے وقت کے ساتھ بہتر فیصلے ممکن ہوتے ہیں۔',
+        'نسخوں اور ضد ادویات حساسیت کے ڈیٹا کا جائزہ لینے سے وقت کے ساتھ بہتر فیصلے ممکن ہوتے ہیں۔',
       ],
     },
   },
@@ -98,7 +98,7 @@ export const guideSections: GuideSection[] = [
     },
     ur: {
       title: 'ادویات کا ذمہ دارانہ استعمال کیسے مدد کر سکتا ہے؟',
-      intro: 'ادویات کا ذمہ دارانہ استعمال غیر ضروری دباؤ کم کرتا ہے اور مریضوں اور جانوروں کو مناسب علاج دکھانے میں مدد دیتا ہے۔',
+      intro: 'ادویات کا ذمہ دارانہ استعمال غیر ضروری انتخاباتی دباؤ کم کرتا ہے اور مریضوں اور جانوروں کو مناسب علاج دکھانے میں مدد دیتا ہے۔',
       points: [
         'اہل ڈاکٹر یا ویٹرنری ڈاکٹر کی مشورے پر عمل کریں؛ اینٹی بائیوٹکس بانٹیں یا بچی ہوئی ادویات محفوظ نہ کریں۔',
         'ویکسینیشن، حفظانِ صحت، صفائی اور انفیکشن سے بچاؤ علاج کی ضرورت کم کرتے ہیں۔',
@@ -115,7 +115,7 @@ export const simulatedMicResults: SimulatedMicResult[] = [
     category: 'Access',
     mic: 0.5,
     illustrativeBreakpoint: 2,
-    interpretation: 'The simulated MIC is below the illustrative breakpoint. In a real laboratory, the organism–agent combination and an applicable standard determine interpretation.',
+    interpretation: 'The simulated MIC is below the illustrative breakpoint. In a real laboratory, the organism–agent combination and an applicable standard determine interpretation. AWaRe category does not determine a breakpoint or phenotype.',
   },
   {
     id: 'watch',
@@ -123,7 +123,7 @@ export const simulatedMicResults: SimulatedMicResult[] = [
     category: 'Watch',
     mic: 16,
     illustrativeBreakpoint: 8,
-    interpretation: 'The simulated MIC is above the illustrative breakpoint. This educational comparison does not describe a real isolate or a clinical recommendation.',
+    interpretation: 'The simulated MIC is above the illustrative breakpoint. This educational comparison does not describe a real isolate or a clinical recommendation. AWaRe category does not determine a breakpoint or phenotype.',
   },
 ]
 
@@ -161,6 +161,10 @@ export const terminology = [
   {
     term: 'Resistance',
     definition: 'A laboratory interpretation indicating that an antimicrobial is unlikely to inhibit a microorganism at an achievable concentration, using an applicable standard.',
+  },
+  {
+    term: 'Susceptible, increased exposure (I)',
+    definition: 'EUCAST terminology indicating that susceptibility depends on achieving sufficient exposure, such as through an appropriate regimen. It is not simply a synonym for CLSI “intermediate.”',
   },
   {
     term: 'MIC',

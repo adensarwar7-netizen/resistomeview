@@ -11,6 +11,9 @@ export const mechanisms: Mechanism[] = [
     markers: ['blaCTX-M', 'blaTEM', 'blaSHV'],
     antimicrobialClasses: ['β-lactams'],
     color: '#138A83',
+    classification: 'established',
+    referenceIds: ['card-ctx-m', 'card-tem', 'card-shv', 'mechanisms-review'],
+    limitations: ['Examples are β-lactamases; not every member of a named gene family is an ESBL.'],
     steps: [
       { id: 'approach', title: 'Antimicrobial approaches', description: 'The molecule moves toward a bacterial target; for β-lactams, the relevant targets are penicillin-binding proteins.' },
       { id: 'enzyme', title: 'Resistance enzyme acts', description: 'A β-lactamase binds the antibiotic and hydrolyzes its β-lactam ring.' },
@@ -24,12 +27,15 @@ export const mechanisms: Mechanism[] = [
     diagram: 'target',
     description: 'A target is structurally changed, replaced, or protected so that the antimicrobial no longer binds effectively while retaining enough biological function.',
     significance: 'This mechanism can produce high-level resistance to a drug class. It may arise through mutation or acquisition of an alternative target, depending on the organism.',
-    markers: ['mecA', 'vanA', 'sul1'],
-    antimicrobialClasses: ['β-lactams', 'Glycopeptides', 'Sulfonamides'],
+    markers: ['mecA', 'vanA', 'drug-insensitive DHFR variants'],
+    antimicrobialClasses: ['β-lactams', 'Glycopeptides', 'Trimethoprim'],
     color: '#6686A5',
+    classification: 'established',
+    referenceIds: ['card-meca', 'card-vana', 'card-vana-cluster', 'card-dhfr', 'mechanisms-review'],
+    limitations: ['Target replacement overlaps with broader descriptions of metabolic bypass; the same determinant can be classified differently across resources.'],
     steps: [
       { id: 'normal', title: 'Normal target is available', description: 'The antimicrobial normally recognizes a specific cellular structure or enzyme.' },
-      { id: 'change', title: 'Target structure changes', description: 'Examples include PBP2a, altered peptidoglycan precursors, or an insensitive metabolic enzyme.' },
+      { id: 'change', title: 'Target structure changes', description: 'Examples include PBP2a, altered peptidoglycan precursors, or a drug-insensitive replacement enzyme.' },
       { id: 'outcome', title: 'Binding affinity falls', description: 'The drug may still be present, but it no longer inhibits the altered target efficiently.' },
     ],
   },
@@ -38,11 +44,14 @@ export const mechanisms: Mechanism[] = [
     title: 'Reduced membrane permeability',
     shortTitle: 'Reduced permeability',
     diagram: 'permeability',
-    description: 'Changes in the outer membrane reduce antibiotic entry, lowering the concentration that reaches an intracellular target.',
+    description: 'Changes in the cell envelope reduce antibiotic entry, lowering the concentration that reaches an intracellular target.',
     significance: 'Permeability often acts together with efflux or enzymatic resistance. Its contribution depends on membrane composition, porins, species, and the compound.',
-    markers: ['ompF / ompC regulation'],
+    markers: ['ompF/ompC expression or porin loss'],
     antimicrobialClasses: ['Multiple antimicrobial classes'],
     color: '#D69B36',
+    classification: 'context-dependent',
+    referenceIds: ['card-ompf', 'card-ompc', 'mechanisms-review'],
+    limitations: ['OmpF and OmpC are porins, not a phenotype; porin expression is not a direct measurement of antibiotic uptake.'],
     steps: [
       { id: 'outside', title: 'Extracellular antibiotic', description: 'Drug concentration outside the cell is only one part of the exposure equation.' },
       { id: 'entry', title: 'Entry becomes limiting', description: 'Reduced or altered porin-mediated passage limits influx across the Gram-negative outer membrane.' },
@@ -59,6 +68,9 @@ export const mechanisms: Mechanism[] = [
     markers: ['acrB', 'tetA'],
     antimicrobialClasses: ['Tetracyclines', 'Multiple antimicrobial classes'],
     color: '#C94C4C',
+    classification: 'context-dependent',
+    referenceIds: ['card-acrb', 'card-acrab-tolc', 'card-teta', 'mechanisms-review'],
+    limitations: ['Presence of an efflux gene does not quantify pump expression, substrate range, or contribution to resistance.'],
     steps: [
       { id: 'entry', title: 'Drug enters the cell', description: 'The antimicrobial crosses the cell envelope to a variable degree.' },
       { id: 'export', title: 'Transporter exports drug', description: 'Energy-coupled pumps move substrates across the cytoplasmic or outer membrane system.' },
@@ -67,18 +79,21 @@ export const mechanisms: Mechanism[] = [
   },
   {
     id: 'pathway-bypass',
-    title: 'Metabolic pathway bypass',
-    shortTitle: 'Pathway bypass',
+    title: 'Metabolic pathway bypass / replacement',
+    shortTitle: 'Pathway bypass / replacement',
     diagram: 'bypass',
-    description: 'An alternative metabolic route or resistant enzyme allows an essential process to continue despite inhibition of the usual pathway.',
-    significance: 'Bypass mechanisms emphasize that resistance can reflect network-level metabolism rather than a single altered drug target.',
-    markers: ['Alternative folate enzymes', 'trimethoprim-resistant DHFR variants'],
-    antimicrobialClasses: ['Folate-pathway inhibitors'],
+    description: 'A drug-insensitive replacement enzyme sustains an essential metabolic step when the usual enzyme is inhibited. This overlaps with target replacement in some classifications.',
+    significance: 'The category emphasizes that resistance can reflect pathway-level continuity rather than only a single altered drug target. Terminology and classification should be stated explicitly.',
+    markers: ['sul1 (drug-insensitive DHPS)'],
+    antimicrobialClasses: ['Sulfonamides'],
     color: '#7A6FA8',
+    classification: 'context-dependent',
+    referenceIds: ['card-sul1', 'mechanisms-review'],
+    limitations: ['The sul1 example replaces an inhibited enzyme and may be classified as target replacement rather than a distinct bypass route. Trimethoprim-resistant DHFR variants are not used as a separate bypass example here.'],
     steps: [
       { id: 'pathway', title: 'Normal metabolic route', description: 'A pathway supplies an essential cellular product such as a folate cofactor.' },
       { id: 'block', title: 'Antimicrobial blocks a step', description: 'The drug inhibits an enzyme in the usual route.' },
-      { id: 'outcome', title: 'Alternative route sustains growth', description: 'An insensitive enzyme or alternative substrate route permits pathway output to continue.' },
+      { id: 'outcome', title: 'Replacement enzyme sustains output', description: 'A drug-insensitive enzyme permits the essential pathway output to continue despite inhibition of the usual enzyme.' },
     ],
   },
   {
@@ -91,6 +106,9 @@ export const mechanisms: Mechanism[] = [
     markers: ['Community phenotype — no single defining gene'],
     antimicrobialClasses: ['Multiple antimicrobial classes'],
     color: '#3D8B6D',
+    classification: 'context-dependent',
+    referenceIds: ['mechanisms-review'],
+    limitations: ['Biofilm survival is condition- and method-dependent and does not establish a heritable resistance mechanism.'],
     steps: [
       { id: 'community', title: 'Community forms', description: 'Bacteria attach and produce an extracellular matrix on a surface.' },
       { id: 'gradients', title: 'Local conditions vary', description: 'Oxygen, nutrient, and drug gradients create physiologically diverse microenvironments.' },
@@ -98,8 +116,6 @@ export const mechanisms: Mechanism[] = [
     ],
   },
 ]
-
-export const mechanismColors = ['#138A83', '#6686A5', '#D69B36', '#C94C4C', '#7A6FA8', '#3D8B6D']
 
 export const markerDistribution = mechanisms.map((mechanism) => ({
   id: mechanism.id,

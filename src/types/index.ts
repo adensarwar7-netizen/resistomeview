@@ -4,13 +4,22 @@ export type Role =
   | 'One Health Analyst'
   | 'Guest / Evaluator'
 
+export type EvidenceClassification = 'established' | 'context-dependent' | 'illustrative' | 'unverified'
+
+export interface EvidenceMetadata {
+  classification: EvidenceClassification
+  referenceIds: string[]
+  limitations: string[]
+}
+
 export interface DemoUser {
   role: Role
   email: string
   enteredAt: string
+  workspaceId: string
 }
 
-export interface Gene {
+export interface Gene extends EvidenceMetadata {
   id: string
   name: string
   family: string
@@ -20,7 +29,6 @@ export interface Gene {
   antimicrobialClasses: string[]
   oneHealth: string
   interpretationNote: string
-  referenceIds: string[]
 }
 
 export interface MechanismStep {
@@ -29,7 +37,7 @@ export interface MechanismStep {
   description: string
 }
 
-export interface Mechanism {
+export interface Mechanism extends EvidenceMetadata {
   id: string
   title: string
   shortTitle: string
@@ -42,14 +50,14 @@ export interface Mechanism {
   steps: MechanismStep[]
 }
 
-export interface CaseStudy {
+export interface CaseStudy extends EvidenceMetadata {
   id: string
   number: string
   title: string
   subtitle: string
   organism: string
   geneIds: string[]
-  mechanismId: string
+  mechanismIds: string[]
   antimicrobialClasses: string[]
   summary: string
   explanation: string
@@ -59,7 +67,7 @@ export interface CaseStudy {
   accent: string
 }
 
-export interface HealthSector {
+export interface HealthSector extends EvidenceMetadata {
   id: string
   title: string
   shortTitle: string
@@ -80,6 +88,16 @@ export interface Reference {
   url: string
   description: string
   topics: string[]
+  sourceType: 'Fact sheet' | 'Book' | 'Database' | 'Programme' | 'Guide' | 'Textbook' | 'Journal article' | 'Technical document'
+  authors?: string
+  year?: number
+  publishedAt?: string
+  doi?: string
+  version?: string
+  validUntil?: string
+  reviewedAt: string
+  verificationStatus: 'metadata-reviewed' | 'source-excerpt-reviewed' | 'not-independently-verified'
+  limitations: string[]
 }
 
 export type Language = 'en' | 'ur'
@@ -105,4 +123,55 @@ export interface SimulatedMicResult {
   mic: number
   illustrativeBreakpoint: number
   interpretation: string
+}
+
+export interface WorkspacePreferences {
+  language: Language
+  sidebarCollapsed: boolean
+  mechanismId: string
+  activeStep: number
+  sectorId: string
+  micResultId: string
+}
+
+export interface WorkspaceBookmark {
+  type: 'case' | 'gene'
+  id: string
+  savedAt: string
+}
+
+export interface WorkspaceNote {
+  id: string
+  caseId: string
+  body: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WorkspaceAnalysis {
+  id: string
+  title: string
+  question: string
+  notes: string
+  caseId?: string
+  geneId?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WorkspaceHistoryEntry {
+  id: string
+  path: string
+  label: string
+  visitedAt: string
+}
+
+export interface WorkspaceData {
+  schemaVersion: 1
+  preferences: WorkspacePreferences
+  bookmarks: WorkspaceBookmark[]
+  notes: WorkspaceNote[]
+  analyses: WorkspaceAnalysis[]
+  history: WorkspaceHistoryEntry[]
+  updatedAt: string
 }

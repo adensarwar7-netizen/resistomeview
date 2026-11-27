@@ -1,25 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Dna, Info, Layers3 } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
 import { MechanismDiagram } from '../components/MechanismDiagram'
 import { Drawer, Modal } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
+import { ScientificEvidence } from '../components/ScientificEvidence'
 import { mechanisms } from '../data/mechanisms'
 import { genes } from '../data/genes'
+import { useWorkspace } from '../context/WorkspaceContext'
 import type { Gene } from '../types'
 
 export function MechanismsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedId = searchParams.get('mechanism')
-  const selected = mechanisms.find((item) => item.id === requestedId) ?? mechanisms[0]
-  const [activeStep, setActiveStep] = useState(0)
+  const { data, status, setPreference } = useWorkspace()
+  const selected = mechanisms.find((item) => item.id === requestedId)
+    ?? mechanisms.find((item) => item.id === data.preferences.mechanismId)
+    ?? mechanisms[0]
+  const [activeStep, setActiveStep] = useState(() => data.preferences.mechanismId === selected.id ? data.preferences.activeStep : 0)
   const [selectedGene, setSelectedGene] = useState<Gene | null>(null)
   const [showGuide, setShowGuide] = useState(false)
 
+  useEffect(() => {
+    setActiveStep(data.preferences.mechanismId === selected.id ? data.preferences.activeStep : 0)
+    setPreference('mechanismId', selected.id)
+    if (requestedId && requestedId !== selected.id) setSearchParams({ mechanism: selected.id }, { replace: true })
+  }, [selected.id, status])
+
   const selectMechanism = (id: string) => {
     setSearchParams({ mechanism: id }, { replace: true })
+    setPreference('mechanismId', id)
+    setPreference('activeStep', 0)
     setActiveStep(0)
+  }
+
+  const selectStep = (index: number) => {
+    setActiveStep(index)
+    setPreference('activeStep', index)
   }
 
   const currentIndex = mechanisms.findIndex((item) => item.id === selected.id)
@@ -58,10 +76,10 @@ export function MechanismsPage() {
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">{selected.description}</p>
             </div>
             <div className="p-4 sm:p-6">
-              <MechanismDiagram key={selected.id} mechanism={selected} activeStep={activeStep} onStepChange={setActiveStep} />
+              <MechanismDiagram key={selected.id} mechanism={selected} activeStep={activeStep} onStepChange={selectStep} />
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
                 {selected.steps.map((step, index) => (
-                  <button key={step.id} onClick={() => setActiveStep(index)} className={`rounded-lg border p-3 text-left transition ${activeStep === index ? 'border-[#138A83] bg-teal-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}`} aria-pressed={activeStep === index}>
+                  <button key={step.id} onClick={() => selectStep(index)} className={`rounded-lg border p-3 text-left transition ${activeStep === index ? 'border-[#138A83] bg-teal-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}`} aria-pressed={activeStep === index}>
                     <div className={`science-mono mb-1.5 text-[10px] font-semibold ${activeStep === index ? 'text-[#138A83]' : 'text-slate-400'}`}>STEP 0{index + 1}</div>
                     <div className="text-xs font-semibold leading-5 text-[#16324F]">{step.title}</div>
                   </button>
@@ -86,6 +104,7 @@ export function MechanismsPage() {
               <div className="mb-5 flex flex-wrap gap-1.5">{selected.antimicrobialClasses.map((item) => <Badge key={item} tone="blue">{item}</Badge>)}</div>
               <div className="eyebrow mb-2">Biological significance</div>
               <p className="text-xs leading-6 text-slate-600">{selected.significance}</p>
+              <div className="mt-4"><ScientificEvidence evidence={selected} compact /></div>
             </section>
           </div>
 

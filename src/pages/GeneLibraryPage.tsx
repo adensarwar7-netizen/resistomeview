@@ -1,18 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowRight, Dna, Info, Library, Search, SlidersHorizontal, X } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
 import { Drawer, EmptyState } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
 import { genes, geneCategories, geneFamilies } from '../data/genes'
+import { matchesGeneFilters } from '../lib/filtering'
 import type { Gene } from '../types'
 
 export function GeneLibraryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [selectedGene, setSelectedGene] = useState<Gene | null>(null)
-  const query = searchParams.get('search') ?? ''
-  const category = searchParams.get('category') ?? 'All categories'
-  const family = searchParams.get('family') ?? 'All families'
+  const query = (searchParams.get('search') ?? '').slice(0, 120)
+  const requestedCategory = searchParams.get('category')
+  const requestedFamily = searchParams.get('family')
+  const category = requestedCategory && geneCategories.includes(requestedCategory) ? requestedCategory : 'All categories'
+  const family = requestedFamily && geneFamilies.includes(requestedFamily) ? requestedFamily : 'All families'
 
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams)
@@ -21,12 +24,16 @@ export function GeneLibraryPage() {
     setSearchParams(next, { replace: true })
   }
 
-  const filteredGenes = genes.filter((gene) => {
-    const searchText = `${gene.name} ${gene.family} ${gene.category} ${gene.antimicrobialClasses.join(' ')} ${gene.function}`.toLowerCase()
-    return (!query.trim() || searchText.includes(query.trim().toLowerCase()))
-      && (category === 'All categories' || gene.category === category)
-      && (family === 'All families' || gene.family === family)
-  })
+  useEffect(() => {
+    if ((category === 'All categories' && requestedCategory) || (family === 'All families' && requestedFamily)) {
+      const next = new URLSearchParams(searchParams)
+      if (category === 'All categories') next.delete('category')
+      if (family === 'All families') next.delete('family')
+      setSearchParams(next, { replace: true })
+    }
+  }, [category, family, requestedCategory, requestedFamily, searchParams, setSearchParams])
+
+  const filteredGenes = genes.filter((gene) => matchesGeneFilters(gene, { query, category, family }))
 
   const reset = () => setSearchParams({}, { replace: true })
 
@@ -42,7 +49,7 @@ export function GeneLibraryPage() {
       <div className="mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_220px]">
         <div className="relative">
           <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={query} onChange={(event) => updateFilter('search', event.target.value)} placeholder="Search blaCTX-M, efflux, tetracyclines…" className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 text-sm text-[#16324F] placeholder:text-slate-400 focus:border-[#138A83]" aria-label="Search gene library" />
+          <input value={query} maxLength={120} onChange={(event) => updateFilter('search', event.target.value.slice(0, 120))} placeholder="Search blaCTX-M, efflux, tetracyclines…" className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 text-sm text-[#16324F] placeholder:text-slate-400 focus:border-[#138A83]" aria-label="Search gene library" />
           {query && <button onClick={() => updateFilter('search', '')} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="Clear gene search"><X size={15} /></button>}
         </div>
         <div className="relative">
@@ -61,7 +68,7 @@ export function GeneLibraryPage() {
         <EmptyState title="No genes match these filters" description="Try a different identifier, clear the family filter, or reset the library view." action={<button className="btn-secondary" onClick={reset}>Reset library</button>} />
       ) : (
         <section className="card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5"><div className="text-xs font-semibold text-[#16324F]">Reference entries</div><div className="text-[11px] text-slate-500">{filteredGenes.length} of {genes.length} shown</div></div>
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5"><div className="text-xs font-semibold text-[#16324F]">Reference entries</div><div className="text-[11px] text-slate-500" aria-live="polite">{filteredGenes.length} of {genes.length} shown</div></div>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] border-collapse text-left">
               <thead><tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500"><th className="px-5 py-3">Gene identifier</th><th className="px-4 py-3">Family</th><th className="px-4 py-3">Resistance category</th><th className="px-4 py-3">Relevant classes</th><th className="px-5 py-3 text-right">Detail</th></tr></thead>

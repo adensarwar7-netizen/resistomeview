@@ -1,0 +1,237 @@
+import type { DemoUser, Role, WorkspaceData } from '../types'
+
+export interface WorkspaceIdentity {
+  workspaceId: string
+  role: Role
+  createdAt: string
+}
+
+export interface StorageLike {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+export type WorkspaceLoadResult =
+  | { status: 'ready'; data: WorkspaceData }
+  | { status: 'missing' | 'invalid' | 'unavailable'; message: string }
+
+export const WORKSPACE_INDEX_KEY = 'resistomeview.workspace-index.v1'
+const WORKSPACE_PREFIX = 'resistomeview.workspace.v1:'
+const MAX_STORAGE_BYTES = 1_000_000
+const roleValues: Role[] = ['Microbiology Student', 'Researcher', 'One Health Analyst', 'Guest / Evaluator']
+
+function resolveStorage(storage?: StorageLike): StorageLike | null {
+  if (storage) return storage
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export function createLocalId(prefix = 'rvw') {
+  const randomUUID = typeof crypto !== 'undefined' ? crypto.randomUUID : undefined
+  const suffix = randomUUID ? randomUUID.call(crypto) : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  return `${prefix}-${suffix}`
+}
+
+export function isWorkspaceId(value: unknown): value is string {
+  return typeof value === 'string' && /^rvw-[A-Za-z0-9_-]{8,80}$/.test(value)
+}
+
+function workspaceKey(workspaceId: string) {
+  return `${WORKSPACE_PREFIX}${workspaceId}`
+}
+
+export function createDefaultWorkspaceData(now = new Date().toISOString()): WorkspaceData {
+  return {
+    schemaVersion: 1,
+    preferences: {
+      language: 'en',
+      sidebarCollapsed: false,
+      mechanismId: 'enzymatic-inactivation',
+      activeStep: 0,
+      sectorId: 'human',
+      micResultId: 'access',
+    },
+    bookmarks: [],
+    notes: [],
+    analyses: [],
+    history: [],
+    updatedAt: now,
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isString(value: unknown, maxLength = 5000): value is string {
+  return typeof value === 'string' && value.length <= maxLength
+}
+
+function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
+  if (!isRecord(value) || value.schemaVersion !== 1 || !isString(value.updatedAt, 40)) return null
+  if (!isRecord(value.preferences)) return null
+
+  const preferences = value.preferences
+  if ((preferences.language !== 'en' && preferences.language !== 'ur')
+    || typeof preferences.sidebarCollapsed !== 'boolean'
+    || !isString(preferences.mechanismId, 120)
+    || !Number.isInteger(preferences.activeStep)
+    || Number(preferences.activeStep) < 0
+    || Number(preferences.activeStep) > 2
+    || !isString(preferences.sectorId, 80)
+    || !isString(preferences.micResultId, 80)) return null
+
+  if (!Array.isArray(value.bookmarks) || value.bookmarks.length > 100) return null
+  const bookmarksValid = value.bookmarks.every((bookmark) => isRecord(bookmark)
+    && (bookmark.type === 'case' || bookmark.type === 'gene')
+    && isString(bookmark.id, 120)
+    && isString(bookmark.savedAt, 40))
+  if (!bookmarksValid) return null
+
+  if (!Array.isArray(value.notes) || value.notes.length > 100) return null
+  const notesValid = value.notes.every((note) => isRecord(note)
+    && isString(note.id, 120)
+    && isString(note.caseId, 120)
+    && isString(note.body, 4000)
+    && isString(note.createdAt, 40)
+    && isString(note.updatedAt, 40))
+  if (!notesValid) return null
+
+  if (!Array.isArray(value.analyses) || value.analyses.length > 50) return null
+  const analysesValid = value.analyses.every((analysis) => isRecord(analysis)
+    && isString(analysis.id, 120)
+    && isString(analysis.title, 120)
+    && isString(analysis.question, 1000)
+    && isString(analysis.notes, 4000)
+    && (analysis.caseId === undefined || isString(analysis.caseId, 120))
+    && (analysis.geneId === undefined || isString(analysis.geneId, 120))
+    && isString(analysis.createdAt, 40)
+    && isString(analysis.updatedAt, 40))
+  if (!analysesValid) return null
+
+  if (!Array.isArray(value.history) || value.history.length > 30) return null
+  const historyValid = value.history.every((entry) => isRecord(entry)
+    && isString(entry.id, 120)
+    && isString(entry.path, 300)
+    && entry.path.startsWith('/')
+    && !entry.path.includes('\\')
+    && isString(entry.label, 120)
+    && isString(entry.visitedAt, 40))
+  if (!historyValid) return null
+
+  return {
+    schemaVersion: 1,
+    preferences: {
+      language: preferences.language,
+      sidebarCollapsed: preferences.sidebarCollapsed,
+      mechanismId: preferences.mechanismId,
+      activeStep: Number(preferences.activeStep),
+      sectorId: preferences.sectorId,
+      micResultId: preferences.micResultId,
+    },
+    bookmarks: value.bookmarks as WorkspaceData['bookmarks'],
+    notes: value.notes as WorkspaceData['notes'],
+    analyses: value.analyses as WorkspaceData['analyses'],
+    history: value.history as WorkspaceData['history'],
+    updatedAt: value.updatedAt,
+  }
+}
+
+function normalizeIdentity(value: unknown): WorkspaceIdentity | null {
+  if (!isRecord(value) || !isWorkspaceId(value.workspaceId) || !roleValues.includes(value.role as Role) || !isString(value.createdAt, 40)) return null
+  return { workspaceId: value.workspaceId, role: value.role as Role, createdAt: value.createdAt }
+}
+
+export function loadWorkspace(workspaceId: string, storage?: StorageLike): WorkspaceLoadResult {
+  if (!isWorkspaceId(workspaceId)) return { status: 'invalid', message: 'The workspace identifier is not valid.' }
+  const store = resolveStorage(storage)
+  if (!store) return { status: 'unavailable', message: 'Local workspace storage is unavailable.' }
+
+  try {
+    const raw = store.getItem(workspaceKey(workspaceId))
+    if (!raw) return { status: 'missing', message: 'No saved workspace was found for this identifier.' }
+    if (raw.length > MAX_STORAGE_BYTES) return { status: 'invalid', message: 'The saved workspace is too large to load safely.' }
+    const data = normalizeWorkspaceData(JSON.parse(raw))
+    if (!data) return { status: 'invalid', message: 'The saved workspace data is malformed and was not changed.' }
+    return { status: 'ready', data }
+  } catch {
+    return { status: 'invalid', message: 'The saved workspace could not be read and was not changed.' }
+  }
+}
+
+export function readWorkspaceIndex(storage?: StorageLike): Record<string, WorkspaceIdentity> | null {
+  const store = resolveStorage(storage)
+  if (!store) return null
+  try {
+    const raw = store.getItem(WORKSPACE_INDEX_KEY)
+    if (!raw) return {}
+    if (raw.length > MAX_STORAGE_BYTES) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!isRecord(parsed)) return null
+    const index: Record<string, WorkspaceIdentity> = {}
+    for (const [key, value] of Object.entries(parsed)) {
+      const identity = normalizeIdentity(value)
+      if (identity && identity.workspaceId === key) index[key] = identity
+    }
+    return index
+  } catch {
+    return null
+  }
+}
+
+export function getWorkspaceIdentity(workspaceId: string, storage?: StorageLike): WorkspaceIdentity | null {
+  if (!isWorkspaceId(workspaceId)) return null
+  return readWorkspaceIndex(storage)?.[workspaceId] ?? null
+}
+
+export function writeWorkspace(workspaceId: string, data: WorkspaceData, storage?: StorageLike): { ok: boolean; message?: string } {
+  if (!isWorkspaceId(workspaceId)) return { ok: false, message: 'Invalid workspace identifier.' }
+  const normalized = normalizeWorkspaceData(data)
+  if (!normalized) return { ok: false, message: 'Workspace data failed validation and was not saved.' }
+  const store = resolveStorage(storage)
+  if (!store) return { ok: false, message: 'Local workspace storage is unavailable.' }
+  try {
+    store.setItem(workspaceKey(workspaceId), JSON.stringify(normalized))
+    return { ok: true }
+  } catch {
+    return { ok: false, message: 'Workspace changes remain in memory but could not be saved locally.' }
+  }
+}
+
+export function createWorkspace(identity: Omit<WorkspaceIdentity, 'workspaceId'>, storage?: StorageLike): { ok: true; workspaceId: string } | { ok: false; message: string } {
+  const store = resolveStorage(storage)
+  if (!store) return { ok: false, message: 'Local workspace storage is unavailable.' }
+  const index = readWorkspaceIndex(store)
+  if (!index) return { ok: false, message: 'The local workspace index could not be read.' }
+
+  const workspaceId = createLocalId()
+  if (index[workspaceId]) return { ok: false, message: 'A new workspace could not be created. Please try again.' }
+  const nextIndex = { ...index, [workspaceId]: { workspaceId, ...identity } }
+  const data = createDefaultWorkspaceData()
+
+  try {
+    store.setItem(WORKSPACE_INDEX_KEY, JSON.stringify(nextIndex))
+    store.setItem(workspaceKey(workspaceId), JSON.stringify(data))
+    return { ok: true, workspaceId }
+  } catch {
+    try {
+      store.removeItem(workspaceKey(workspaceId))
+      store.setItem(WORKSPACE_INDEX_KEY, JSON.stringify(index))
+    } catch {
+      return { ok: false, message: 'Local workspace storage is unavailable.' }
+    }
+    return { ok: false, message: 'The workspace could not be saved locally.' }
+  }
+}
+
+export function clearWorkspace(workspaceId: string, storage?: StorageLike): { ok: boolean; message?: string } {
+  return writeWorkspace(workspaceId, createDefaultWorkspaceData(), storage)
+}
+
+export function sessionUserWithWorkspace(user: Omit<DemoUser, 'workspaceId'>, workspaceId: string): DemoUser {
+  return { ...user, workspaceId }
+}

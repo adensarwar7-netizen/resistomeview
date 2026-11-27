@@ -17,7 +17,7 @@ export const healthSectors: HealthSector[] = [
       'Community-acquired resistant infections',
       'Diagnostic stewardship',
     ],
-    connectionNote: 'People move between homes, healthcare settings, food systems, and shared environments, creating opportunities for microbial exchange.',
+    connectionNote: 'People move between homes, healthcare settings, food systems, and shared environments, creating opportunities for microbial exchange. Shared detection or genetic similarity alone does not establish transmission direction or clinical risk.',
     emphasis: [
       { label: 'Clinical sampling', value: 94 },
       { label: 'Phenotypic testing', value: 88 },
@@ -25,6 +25,9 @@ export const healthSectors: HealthSector[] = [
       { label: 'Environmental link', value: 62 },
       { label: 'Stewardship review', value: 86 },
     ],
+    classification: 'context-dependent',
+    referenceIds: ['who-amr', 'glass', 'one-health'],
+    limitations: ['The surveillance themes are general; the 0–100 emphasis values are invented teaching values, not measured activity or prevalence.'],
   },
   {
     id: 'animal',
@@ -50,6 +53,9 @@ export const healthSectors: HealthSector[] = [
       { label: 'Environmental link', value: 78 },
       { label: 'Stewardship review', value: 84 },
     ],
+    classification: 'context-dependent',
+    referenceIds: ['who-amr', 'one-health'],
+    limitations: ['Veterinary and food-chain systems vary by setting; the emphasis index is illustrative and does not measure a real population.'],
   },
   {
     id: 'environment',
@@ -67,7 +73,7 @@ export const healthSectors: HealthSector[] = [
       'Soil and sediment microbial communities',
       'Pharmaceutical and agricultural runoff pressures',
     ],
-    connectionNote: 'Environmental waters and soils receive inputs from multiple sectors. They can redistribute microorganisms and genes without a simple, provable source-to-recipient route.',
+    connectionNote: 'Environmental waters and soils receive inputs from multiple sectors. They can redistribute microorganisms and genes without a simple, provable source-to-recipient route. Detection alone does not establish viability, mobility, exposure, or clinical risk.',
     emphasis: [
       { label: 'Clinical sampling', value: 42 },
       { label: 'Phenotypic testing', value: 56 },
@@ -75,11 +81,8 @@ export const healthSectors: HealthSector[] = [
       { label: 'Environmental link', value: 98 },
       { label: 'Stewardship review', value: 52 },
     ],
+    classification: 'context-dependent',
+    referenceIds: ['one-health', 'glass', 'who-amr'],
+    limitations: ['Environmental measurements require sampling design, method-specific limits, and local interpretation; no field findings are represented.'],
   },
-]
-
-export const sectorConnections = [
-  { from: 'human', to: 'animal', label: 'Food, work & companionship' },
-  { from: 'animal', to: 'environment', label: 'Water, soil & waste' },
-  { from: 'environment', to: 'human', label: 'Water, food & ecosystems' },
 ]

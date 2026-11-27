@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Dna, Globe2, Mail, Microscope, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight, Dna, FolderOpen, Globe2, Mail, Microscope, ShieldCheck, UserRound } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { MolecularNetwork } from '../components/MolecularNetwork'
 import { useAuth, roles } from '../context/AuthContext'
+import { isWorkspaceId } from '../lib/workspaceStorage'
 import type { Role } from '../types'
 
 const highlights = [
@@ -12,19 +13,33 @@ const highlights = [
   { icon: Globe2, title: 'One Health Surveillance', description: 'Connect human, animal, and environmental perspectives.' },
 ]
 
+function safeDestination(value: unknown) {
+  if (typeof value !== 'string' || value.includes('\\')) return '/dashboard'
+  return /^\/(dashboard|explorer|genes|mechanisms|one-health|stewardship|references)(?:[/?]|$)/.test(value) ? value : '/dashboard'
+}
+
 export function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, login, restoreWorkspace } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('Microbiology Student')
   const [emailError, setEmailError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [returnMode, setReturnMode] = useState(false)
+  const [workspaceId, setWorkspaceId] = useState('')
 
   if (user) return <Navigate to="/dashboard" replace />
 
+  const destination = safeDestination((location.state as { from?: unknown } | null)?.from)
+
   const enterWorkspace = (selectedRole: Role, selectedEmail: string) => {
-    login(selectedRole, selectedEmail)
-    const destination = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+    setFormError('')
+    const result = login(selectedRole, selectedEmail)
+    if (!result.ok) {
+      setFormError(result.message ?? 'The workspace could not be opened.')
+      return
+    }
     navigate(destination, { replace: true })
   }
 
@@ -34,8 +49,22 @@ export function LoginPage() {
       setEmailError('Enter any demo email to continue.')
       return
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setEmailError('Enter a valid demo email address.')
+      return
+    }
     setEmailError('')
     enterWorkspace(role, email)
+  }
+
+  const handleRestore = () => {
+    setFormError('')
+    const result = restoreWorkspace(workspaceId)
+    if (!result.ok) {
+      setFormError(result.message ?? 'The workspace could not be restored.')
+      return
+    }
+    navigate(destination, { replace: true })
   }
 
   return (
@@ -84,14 +113,16 @@ export function LoginPage() {
                     id="institutional-email"
                     type="email"
                     value={email}
-                    onChange={(event) => { setEmail(event.target.value); if (emailError) setEmailError('') }}
+                    maxLength={254}
+                    autoComplete="email"
+                    onChange={(event) => { setEmail(event.target.value); if (emailError) setEmailError(''); if (formError) setFormError('') }}
                     placeholder="you@university.edu"
                     className={`h-12 w-full rounded-lg border bg-white pl-10 pr-3 text-sm text-[#16324F] transition placeholder:text-slate-400 ${emailError ? 'border-[#C94C4C]' : 'border-slate-300 hover:border-slate-400 focus:border-[#138A83]'}`}
                     aria-describedby="email-help"
                     aria-invalid={Boolean(emailError)}
                   />
                 </div>
-                <p id="email-help" className={`mt-2 text-[11px] leading-5 ${emailError ? 'text-[#C94C4C]' : 'text-slate-500'}`}>{emailError || 'Use any demo email. It stays in this browser session and is never transmitted.'}</p>
+                <p id="email-help" className={`mt-2 text-[11px] leading-5 ${emailError ? 'text-[#C94C4C]' : 'text-slate-500'}`}>{emailError || 'Use any valid demo email. It stays in this browser tab and is never transmitted.'}</p>
               </div>
 
               <div>
@@ -105,13 +136,27 @@ export function LoginPage() {
                 </div>
               </div>
 
-              <button type="submit" className="btn-primary h-12 w-full">Enter Workspace <ArrowRight size={17} /></button>
+              <button type="submit" className="btn-primary h-12 w-full">Enter New Workspace <ArrowRight size={17} /></button>
               <div className="flex items-center gap-3"><span className="h-px flex-1 bg-slate-200" /><span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">or</span><span className="h-px flex-1 bg-slate-200" /></div>
-              <button type="button" className="btn-secondary h-12 w-full" onClick={() => enterWorkspace('Guest / Evaluator', 'guest@demo.local')}>Guest Demo Access <ArrowRight size={16} /></button>
+              <button type="button" className="btn-secondary h-12 w-full" onClick={() => enterWorkspace('Guest / Evaluator', 'guest@demo.local')}>Fresh Guest Demo <ArrowRight size={16} /></button>
             </form>
 
+            {formError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700">{formError}</p>}
+
+            <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
+              <button type="button" onClick={() => { setReturnMode((value) => !value); setFormError('') }} className="flex w-full items-center gap-2 text-left text-xs font-semibold text-[#16324F]" aria-expanded={returnMode}><FolderOpen size={16} className="text-[#138A83]" /> Return to a saved local workspace</button>
+              {returnMode && (
+                <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                  <label htmlFor="workspace-id" className="field-label">Workspace ID</label>
+                  <input id="workspace-id" value={workspaceId} maxLength={80} onChange={(event) => { setWorkspaceId(event.target.value); setFormError('') }} placeholder="rvw-…" className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-[#16324F] focus:border-[#138A83]" aria-describedby="workspace-return-help" />
+                  <p id="workspace-return-help" className="text-[10px] leading-5 text-slate-500">Paste the ID copied from the workspace panel. It restores that workspace only; starting a new session creates a fresh, separate workspace.</p>
+                  <button type="button" className="btn-primary h-10 w-full" onClick={handleRestore} disabled={!isWorkspaceId(workspaceId.trim())}>Restore Workspace <ArrowRight size={15} /></button>
+                </div>
+              )}
+            </div>
+
             <div className="mt-7 rounded-lg border border-slate-200 bg-white p-4">
-              <div className="flex gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#138A83]" /><div><div className="text-xs font-semibold text-[#16324F]">A safe, educational environment</div><p className="mt-1 text-[11px] leading-5 text-slate-500">All datasets are bundled locally. Examples are non-operational and do not provide patient-specific treatment guidance.</p></div></div>
+              <div className="flex gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#138A83]" /><div><div className="text-xs font-semibold text-[#16324F]">A safe, educational environment</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Workspaces are separated by local identifiers, not secure accounts. Anyone with access to this browser profile may be able to inspect its storage. All datasets are bundled locally.</p></div></div>
             </div>
             <p className="mt-7 text-center text-[10px] leading-5 text-slate-400">ResistomeView · For education and scientific literacy only</p>
           </div>

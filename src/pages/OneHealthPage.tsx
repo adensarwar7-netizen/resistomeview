@@ -1,15 +1,13 @@
-import { useState } from 'react'
+import { useWorkspace } from '../context/WorkspaceContext'
 import { Activity, ArrowRight, Droplets, FlaskConical, Globe2, Info, Leaf, Network, Stethoscope } from 'lucide-react'
 import { Legend, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { PageHeader, Badge, SectionHeading } from '../components/Logo'
 import { OneHealthDiagram } from '../components/OneHealthDiagram'
+import { ScientificEvidence } from '../components/ScientificEvidence'
 import { healthSectors } from '../data/oneHealth'
+import { sectorRadarData } from '../lib/chartData'
 
 const colors = ['#138A83', '#6686A5', '#3D8B6D']
-const radarData = healthSectors[0].emphasis.map((dimension, index) => ({
-  dimension: dimension.label,
-  ...Object.fromEntries(healthSectors.map((sector) => [sector.shortTitle, sector.emphasis[index].value])),
-}))
 
 const researchConcepts = [
   { icon: Stethoscope, title: 'Clinical surveillance', text: 'Combine isolate identification, susceptibility testing, antimicrobial-use data, and infection-prevention context.' },
@@ -18,8 +16,9 @@ const researchConcepts = [
 ]
 
 export function OneHealthPage() {
-  const [selectedId, setSelectedId] = useState('human')
-  const selected = healthSectors.find((sector) => sector.id === selectedId)!
+  const { data, setPreference } = useWorkspace()
+  const selected = healthSectors.find((sector) => sector.id === data.preferences.sectorId) ?? healthSectors[0]
+  const selectedId = selected.id
   const selectedIndex = healthSectors.findIndex((sector) => sector.id === selectedId)
 
   return (
@@ -34,9 +33,9 @@ export function OneHealthPage() {
       <div className="mb-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="card p-4 sm:p-6">
           <div className="mb-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><div><h2 className="text-base font-semibold text-[#16324F]">Interactive sector map</h2><p className="mt-1 text-xs text-slate-500">Select a sector to reveal its surveillance context</p></div><Badge tone="teal"><Network size={12} /> 3 connected sectors</Badge></div>
-          <OneHealthDiagram sectors={healthSectors} selectedId={selectedId} onSelect={setSelectedId} />
+          <OneHealthDiagram sectors={healthSectors} selectedId={selectedId} onSelect={(id) => setPreference('sectorId', id)} />
           <div className="grid gap-2 sm:grid-cols-3">
-            {healthSectors.map((sector, index) => <button key={sector.id} onClick={() => setSelectedId(sector.id)} className={`rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${selectedId === sector.id ? 'text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`} style={selectedId === sector.id ? { background: colors[index], borderColor: colors[index] } : undefined}>{sector.shortTitle}</button>)}
+            {healthSectors.map((sector, index) => <button key={sector.id} onClick={() => setPreference('sectorId', sector.id)} aria-pressed={selectedId === sector.id} className={`rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${selectedId === sector.id ? 'text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`} style={selectedId === sector.id ? { background: colors[index], borderColor: colors[index] } : undefined}>{sector.shortTitle}</button>)}
           </div>
         </section>
 
@@ -50,6 +49,7 @@ export function OneHealthPage() {
             <div className="eyebrow mb-3">Surveillance concepts</div>
             <ul className="space-y-3">{selected.surveillance.map((item) => <li key={item} className="flex gap-2.5 text-xs leading-5 text-slate-600"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: colors[selectedIndex] }} />{item}</li>)}</ul>
             <div className="mt-5 border-t border-slate-200 pt-4"><div className="eyebrow mb-2">Illustrative examples</div><div className="flex flex-wrap gap-1.5">{selected.examples.map((item) => <Badge key={item}>{item}</Badge>)}</div></div>
+            <div className="mt-5"><ScientificEvidence evidence={selected} compact /></div>
           </div>
         </aside>
       </div>
@@ -64,7 +64,7 @@ export function OneHealthPage() {
         <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
           <div className="h-[330px] min-w-0" role="img" aria-label="Radar chart comparing simulated surveillance emphasis across sectors">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData} outerRadius="70%">
+              <RadarChart data={sectorRadarData} outerRadius="70%">
                 <PolarGrid stroke="#DCE5EA" />
                 <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 10, fill: '#64798A' }} />
                 <Tooltip formatter={(value, name) => [`${value} / 100`, name]} />

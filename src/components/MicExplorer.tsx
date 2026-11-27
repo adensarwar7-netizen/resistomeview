@@ -1,15 +1,15 @@
-import { useState } from 'react'
 import { FlaskConical, Info } from 'lucide-react'
 import { Badge } from './Logo'
 import { micScale, simulatedMicResults } from '../data/education'
+import { useWorkspace } from '../context/WorkspaceContext'
 
 const minLog = Math.log2(micScale[0])
 const maxLog = Math.log2(micScale[micScale.length - 1])
 const position = (value: number) => ((Math.log2(value) - minLog) / (maxLog - minLog)) * 100
 
 export function MicExplorer() {
-  const [selectedId, setSelectedId] = useState(simulatedMicResults[0].id)
-  const selected = simulatedMicResults.find((result) => result.id === selectedId)!
+  const { data, setPreference } = useWorkspace()
+  const selected = simulatedMicResults.find((result) => result.id === data.preferences.micResultId) ?? simulatedMicResults[0]
 
   return (
     <section className="card p-5 sm:p-6">
@@ -26,9 +26,9 @@ export function MicExplorer() {
         {simulatedMicResults.map((result) => {
           const micPosition = position(result.mic)
           const breakpointPosition = position(result.illustrativeBreakpoint)
-          const isSelected = result.id === selectedId
+          const isSelected = result.id === selected.id
           return (
-            <button key={result.id} onClick={() => setSelectedId(result.id)} className={`grid w-full grid-cols-[88px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 text-left transition sm:grid-cols-[150px_minmax(0,1fr)] ${isSelected ? 'border-[#138A83] bg-teal-50/35' : 'border-slate-200 bg-white hover:border-slate-300'}`} aria-pressed={isSelected}>
+            <button key={result.id} onClick={() => setPreference('micResultId', result.id)} className={`grid w-full grid-cols-[88px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 text-left transition sm:grid-cols-[150px_minmax(0,1fr)] ${isSelected ? 'border-[#138A83] bg-teal-50/35' : 'border-slate-200 bg-white hover:border-slate-300'}`} aria-pressed={isSelected}>
               <div><div className="text-xs font-semibold leading-5 text-[#16324F]">{result.agent}</div><Badge tone={result.category === 'Access' ? 'teal' : 'amber'} className="mt-1.5">{result.category}</Badge></div>
               <div className="relative h-16">
                 <div className="absolute left-0 right-0 top-8 h-1 rounded-full bg-slate-200" />

@@ -15,16 +15,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { familyDistribution } from '../data/genes'
+import { familyDistribution, genes } from '../data/genes'
 import { markerDistribution } from '../data/mechanisms'
 import { healthSectors } from '../data/oneHealth'
+import { sectorRadarData } from '../lib/chartData'
 import { Badge } from './Logo'
 
 const radarColors = ['#138A83', '#6686A5', '#D69B36']
-const radarData = healthSectors[0].emphasis.map((dimension, index) => ({
-  dimension: dimension.label,
-  ...Object.fromEntries(healthSectors.map((sector) => [sector.shortTitle, sector.emphasis[index].value])),
-}))
 
 export function DashboardCharts({
   onMechanismSelect,
@@ -74,8 +71,8 @@ export function DashboardCharts({
 
       <section className="card min-w-0 p-5 sm:p-6">
         <div className="mb-3 flex items-start justify-between gap-4">
-          <div><h2 className="text-base font-semibold text-[#16324F]">AMR gene family distribution</h2><p className="mt-1 text-xs leading-5 text-slate-500">Eight representative genes grouped by family</p></div>
-          <Badge tone="teal">8 genes</Badge>
+          <div><h2 className="text-base font-semibold text-[#16324F]">AMR gene family distribution</h2><p className="mt-1 text-xs leading-5 text-slate-500">{genes.length} representative genes grouped by family</p></div>
+          <Badge tone="teal">{genes.length} genes</Badge>
         </div>
         <div className="h-[302px] w-full" role="img" aria-label="Bar chart showing counts of reference genes by family">
           <ResponsiveContainer width="100%" height="100%">
@@ -100,7 +97,7 @@ export function DashboardCharts({
         <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_280px]">
           <div className="h-[300px] min-w-0" role="img" aria-label="Radar chart comparing illustrative surveillance emphasis across human, animal, and environmental sectors">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData} outerRadius="72%">
+              <RadarChart data={sectorRadarData} outerRadius="72%">
                 <PolarGrid stroke="#DCE5EA" />
                 <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 10, fill: '#64798A' }} />
                 <Tooltip formatter={(value, name) => [`${value} / 100`, name]} />

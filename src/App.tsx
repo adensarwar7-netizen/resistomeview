@@ -1,16 +1,18 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell, RequireAuth } from './components/AppShell'
 import { useAuth } from './context/AuthContext'
 import { LoginPage } from './pages/LoginPage'
-import { DashboardPage } from './pages/DashboardPage'
-import { ExplorerPage } from './pages/ExplorerPage'
-import { CaseStudyPage } from './pages/CaseStudyPage'
-import { GeneLibraryPage } from './pages/GeneLibraryPage'
-import { MechanismsPage } from './pages/MechanismsPage'
-import { OneHealthPage } from './pages/OneHealthPage'
-import { StewardshipPage } from './pages/StewardshipPage'
-import { ReferencesPage } from './pages/ReferencesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const ExplorerPage = lazy(() => import('./pages/ExplorerPage').then((module) => ({ default: module.ExplorerPage })))
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((module) => ({ default: module.CaseStudyPage })))
+const GeneLibraryPage = lazy(() => import('./pages/GeneLibraryPage').then((module) => ({ default: module.GeneLibraryPage })))
+const MechanismsPage = lazy(() => import('./pages/MechanismsPage').then((module) => ({ default: module.MechanismsPage })))
+const OneHealthPage = lazy(() => import('./pages/OneHealthPage').then((module) => ({ default: module.OneHealthPage })))
+const StewardshipPage = lazy(() => import('./pages/StewardshipPage').then((module) => ({ default: module.StewardshipPage })))
+const ReferencesPage = lazy(() => import('./pages/ReferencesPage').then((module) => ({ default: module.ReferencesPage })))
 
 function RootRedirect() {
   const { user } = useAuth()

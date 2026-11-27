@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { BookOpen, Check, ChevronDown, Languages } from 'lucide-react'
 import { guideSections } from '../data/education'
-import type { Language } from '../types'
 import { Badge } from './Logo'
+import { useWorkspace } from '../context/WorkspaceContext'
 
 export function BilingualGuide() {
-  const [language, setLanguage] = useState<Language>('en')
+  const { data, setPreference } = useWorkspace()
+  const language = data.preferences.language
   const [openId, setOpenId] = useState(guideSections[0].id)
 
   return (
@@ -13,8 +14,8 @@ export function BilingualGuide() {
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-[#138A83]"><Languages size={19} /></div><div><div className="eyebrow mb-1">English & Urdu</div><h2 className="text-lg font-semibold text-[#16324F]">Foundational learning guide</h2></div></div>
         <div className="inline-flex w-fit rounded-lg border border-slate-200 bg-white p-1" role="group" aria-label="Guide language">
-          <button onClick={() => setLanguage('en')} className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition ${language === 'en' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{language === 'en' && <Check size={13} />} English</button>
-          <button onClick={() => setLanguage('ur')} className={`rounded-md px-4 py-2 text-xs font-semibold transition ${language === 'ur' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`} lang="ur">اردو {language === 'ur' && <Check size={13} className="ml-1 inline" />}</button>
+          <button onClick={() => setPreference('language', 'en')} className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition ${language === 'en' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{language === 'en' && <Check size={13} />} English</button>
+          <button onClick={() => setPreference('language', 'ur')} className={`rounded-md px-4 py-2 text-xs font-semibold transition ${language === 'ur' ? 'bg-[#16324F] text-white' : 'text-slate-600 hover:bg-slate-50'}`} lang="ur">اردو {language === 'ur' && <Check size={13} className="ml-1 inline" />}</button>
         </div>
       </div>
 

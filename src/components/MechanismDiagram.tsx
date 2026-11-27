@@ -13,9 +13,10 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
       role="button"
       tabIndex={0}
       aria-label={`Show step ${index + 1}: ${mechanism.steps[index].title}`}
+      aria-pressed={activeStep === index}
       onClick={() => onStepChange(index)}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onStepChange(index) } }}
-      className="cursor-pointer outline-none"
+      className="cursor-pointer"
     >
       <circle cx={x} cy={y} r="16" fill="transparent" />
       <circle cx={x} cy={y} r="12" fill={activeStep === index ? selectedColor : '#FFFFFF'} stroke={activeStep === index ? selectedColor : '#CBD7DE'} strokeWidth="1.5" />
@@ -25,7 +26,7 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F5F9FB]">
-      <svg viewBox="0 0 760 360" className="h-auto w-full" role="img" aria-label={`Interactive diagram of ${mechanism.title}`}>
+      <svg viewBox="0 0 760 360" className="h-auto w-full" role="group" aria-label={`Interactive diagram of ${mechanism.title}`}>
         <defs>
           <marker id={`${arrowId}-arrow`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill={selectedColor} /></marker>
           <filter id={`${glowId}-glow`} x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="7" floodColor={selectedColor} floodOpacity=".28" /></filter>
@@ -156,7 +157,7 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
             <path d="M265 197v60q0 23 23 23h276q23 0 23-23v-37" fill="none" stroke={selectedColor} strokeWidth="2.5" markerEnd={`url(#${arrowId}-arrow)`} className="flow-line" />
             <rect x="377" y="245" width="70" height="38" rx="9" fill="#FFFFFF" stroke={selectedColor} />
             <text x="412" y="269" textAnchor="middle" fill={selectedColor} fontSize="10" fontWeight="600">Resistant enzyme</text>
-            <text x="392" y="92" textAnchor="middle" fill="#768D9A" fontSize="10">Alternate route</text>
+            <text x="392" y="92" textAnchor="middle" fill="#768D9A" fontSize="10">Insensitive replacement enzyme</text>
             {stepButton(0, 266, 114)}
             {stepButton(1, 277, 226)}
             {stepButton(2, 628, 236)}
