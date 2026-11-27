@@ -84,7 +84,9 @@ Semantics: `role="dialog"` with a descriptive `aria-label` on the welcome screen
 
 Motion: every NOVA and welcome animation is switched off by the in-app motion toggle through `[data-motion="off"]`, and the global `prefers-reduced-motion` block still applies. The welcome screen detects reduced motion itself, because it mounts outside the workspace context, and shortens to a static 1.2 s card with no animation classes. No animation blocks interaction and no dialogue overlaps.
 
-Not verified in a browser this session: the reduced-motion rendering path, the mobile viewport layout of the chooser and the tour bubble, and a visual screenshot. The in-app browser surface reported itself hidden, so `take_screenshot` could not produce an image and verification was structural (DOM level) instead. This is recorded rather than claimed as done.
+Verified in the browser: the header control labelled "Turn off non-essential animation" sets `data-motion="off"` on the root element and reports `aria-pressed="false"`; with animation off a NOVA guided tour still starts, still shows its instruction, and still draws the highlight ring, so nothing about the tour depends on motion. NOVA is rendered without any `nova-*` animation classes in that state, which is a stronger guarantee than overriding them in CSS. Clicking the control again restores `data-motion="on"`.
+
+Not verified in a browser this session: the operating-system `prefers-reduced-motion` path (it cannot be emulated through the automation surface, so it rests on the code path plus the global CSS block), the mobile viewport layout of the chooser and the tour bubble, and a visual screenshot. The in-app browser surface reported itself hidden, so `take_screenshot` could not produce an image and verification was structural (DOM level) instead. This is recorded rather than claimed as done.
 
 ## 6. Demo Mode isolation
 
@@ -99,7 +101,7 @@ Findings worth acting on from the deployment audit: `base` is not set in `vite.c
 ## 8. Outstanding and blocked
 
 1. Visual confirmation of NOVA and the welcome screen by screenshot, blocked by the hidden in-app browser surface. Structural verification was used instead.
-2. Reduced-motion walkthrough in a real browser, and a mobile viewport pass for the chooser and the tour bubble.
+2. Operating-system `prefers-reduced-motion` emulation and a mobile viewport pass for the chooser and the tour bubble. The in-app motion toggle was verified in the browser; the OS preference path was not exercised.
 3. The demo and deployment link in `README.md` is a placeholder until publication is approved. Publishing, deploying, and any change of repository visibility all require an explicit decision from the owner and were not performed.
 4. No hackathon rulebook was found in the repository, so README minimization followed general minimum-necessary disclosure. If the competition requires public source, that conflicts with the instruction to keep the repository private and needs the owner's decision.
 5. The welcome sequence measures about 5 s when replayed over the dashboard instead of the designed 3.9 s, because that page commits several chart renders while the intro is up. Shortening it would mean deferring chart work until the intro closes, which is a change to existing page behaviour and was not made without approval.
