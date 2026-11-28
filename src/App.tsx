@@ -7,6 +7,8 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { WelcomeScreen, WELCOME_REPLAY_EVENT, welcomeSeen } from './components/WelcomeScreen'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const DevelopPage = lazy(() => import('./pages/DevelopPage').then((module) => ({ default: module.DevelopPage })))
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage').then((module) => ({ default: module.GlossaryPage })))
 const ExplorerPage = lazy(() => import('./pages/ExplorerPage').then((module) => ({ default: module.ExplorerPage })))
 const InvestigationPage = lazy(() => import('./pages/InvestigationPage').then((module) => ({ default: module.InvestigationPage })))
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((module) => ({ default: module.CaseStudyPage })))
@@ -38,6 +40,8 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/develop" element={<DevelopPage />} />
+            <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/investigation" element={<InvestigationPage />} />
             <Route path="/explorer" element={<ExplorerPage />} />
             <Route path="/explorer/case/:caseId" element={<CaseStudyPage />} />

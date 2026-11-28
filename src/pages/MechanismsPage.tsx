@@ -6,11 +6,23 @@ import { MechanismDiagram } from '../components/MechanismDiagram'
 import { Drawer, Modal } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
 import { ScientificEvidence } from '../components/ScientificEvidence'
-import { localizedGenes, localizedMechanisms } from '../data/localized'
+import { TermHint } from '../components/Experience'
+import { termToExplanation } from '../data/glossary'
+import { localizedGenes, localizedGlossaryTerm, localizedMechanisms } from '../data/localized'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
 import type { Gene } from '../types'
+
+/** Each mechanism is named after the process it describes, so that process is explained beside it. */
+const MECHANISM_TERMS: Record<string, string[]> = {
+  'enzymatic-inactivation': ['enzyme-inactivation', 'esbl'],
+  'target-alteration': ['target-modification'],
+  'active-efflux': ['efflux-pump'],
+  'reduced-permeability': ['susceptibility-testing'],
+  'pathway-bypass': ['resistance-gene'],
+  'biofilm-tolerance': ['evidence-layers'],
+}
 
 export function MechanismsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -94,6 +106,7 @@ export function MechanismsPage() {
                 <div className="eyebrow mb-2">{t(s.science.mechanisms.selectedStep, { n: `0${activeStep + 1}` })}</div>
                 <h3 className="text-sm font-semibold text-[#16324F]">{selected.steps[activeStep].title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{selected.steps[activeStep].description}</p>
+                {isSimple && (MECHANISM_TERMS[selected.id] ?? []).map((termId) => { const term = localizedGlossaryTerm(termId, language); return term ? <div key={termId} className="mt-3"><TermHint term={term.label} explanation={termToExplanation(term)} compact /></div> : null })}
               </div>
             </div>
           </section>

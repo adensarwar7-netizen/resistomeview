@@ -6,7 +6,9 @@ import { Legend, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContain
 import { PageHeader, Badge, SectionHeading } from '../components/Logo'
 import { OneHealthDiagram } from '../components/OneHealthDiagram'
 import { ScientificEvidence } from '../components/ScientificEvidence'
-import { localizedSectors } from '../data/localized'
+import { TermHint } from '../components/Experience'
+import { termToExplanation } from '../data/glossary'
+import { localizedGlossaryTerm, localizedSectors } from '../data/localized'
 import { useLanguage } from '../i18n/LanguageContext'
 import { sectorRadarData } from '../lib/chartData'
 
@@ -31,6 +33,12 @@ export function OneHealthPage() {
   const selectedId = selected.id
   const selectedIndex = healthSectors.findIndex((sector) => sector.id === selectedId)
 
+  /** Terms the page relies on, explained where they are first used. */
+  const hintFor = (id: string) => {
+    const term = localizedGlossaryTerm(id, language)
+    return term ? <TermHint term={term.label} explanation={termToExplanation(term)} compact /> : null
+  }
+
   return (
     <div>
       <PageHeader
@@ -39,6 +47,8 @@ export function OneHealthPage() {
         description={isSimple ? s.science.oneHealth.descriptionSimple : s.science.oneHealth.descriptionScientific}
         actions={<Badge tone="amber"><Info size={12} /> {isSimple ? s.science.oneHealth.badgeSimple : s.science.oneHealth.badgeScientific}</Badge>}
       />
+
+      {isSimple && <div className="mb-5 flex flex-wrap gap-2">{hintFor('one-health')}</div>}
 
       <div className="mb-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section data-rovi="onehealth-map" className="card p-4 sm:p-6">
@@ -89,6 +99,7 @@ export function OneHealthPage() {
 
       <section>
         <SectionHeading title={isSimple ? s.science.oneHealth.crossTitleSimple : s.science.oneHealth.crossTitleScientific} description={isSimple ? s.science.oneHealth.crossDescriptionSimple : s.science.oneHealth.crossDescriptionScientific} />
+        {isSimple && <div className="-mt-2 mb-4 flex flex-wrap gap-2">{hintFor('gene-transfer')}{hintFor('plasmid')}</div>}
         <div className="grid gap-4 md:grid-cols-3">
           {researchConcepts.map(({ entry }, index) => {
             const Icon = researchIcons[index]

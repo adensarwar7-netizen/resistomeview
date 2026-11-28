@@ -6,7 +6,9 @@ import { useExperience } from '../context/useExperience'
 import { Drawer, EmptyState } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
 import { genes, geneCategories, geneFamilies } from '../data/genes'
-import { localizedGenes } from '../data/localized'
+import { TermHint } from '../components/Experience'
+import { termToExplanation } from '../data/glossary'
+import { localizedGenes, localizedGlossaryTerm } from '../data/localized'
 import { matchesGeneFilters } from '../lib/filtering'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { Gene } from '../types'
@@ -94,7 +96,9 @@ export function GeneLibraryPage() {
 
       <div data-rovi="genes-evidence" className="mb-5 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
         <Info size={18} className="mt-0.5 shrink-0 text-[#6686A5]" />
-        <div><h2 className="text-xs font-semibold text-[#16324F]">{isSimple ? gl.evidenceTitleSimple : gl.evidenceTitleScientific}</h2><p className="mt-1 text-xs leading-5 text-slate-600"><Clause template={gl.presenceSentence} term={gl.presence} />{' '}<Clause template={gl.expressionSentence} term={gl.expression} />{' '}<Clause template={gl.phenotypeSentence} term={gl.phenotype} /> {gl.evidenceTail}</p></div>
+        <div><h2 className="text-xs font-semibold text-[#16324F]">{isSimple ? gl.evidenceTitleSimple : gl.evidenceTitleScientific}</h2><p className="mt-1 text-xs leading-5 text-slate-600"><Clause template={gl.presenceSentence} term={gl.presence} />{' '}<Clause template={gl.expressionSentence} term={gl.expression} />{' '}<Clause template={gl.phenotypeSentence} term={gl.phenotype} /> {gl.evidenceTail}</p>
+          {isSimple && (() => { const term = localizedGlossaryTerm('resistance-gene', language); return term ? <div className="mt-3"><TermHint term={term.label} explanation={termToExplanation(term)} compact /></div> : null })()}
+        </div>
       </div>
 
       {filteredGenes.length === 0 ? (

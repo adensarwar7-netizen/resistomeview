@@ -1,5 +1,5 @@
 import type { CaseStudy, Gene, GlossaryTerm, HealthSector, InvestigationTopic, Mechanism, Reference } from '../types'
-import { localize, localizeWith } from '../i18n/core'
+import { localizeWith } from '../i18n/core'
 import { caseUr } from './ur/cases'
 import { geneUr } from './ur/genes'
 import { glossaryUr } from './ur/glossary'
@@ -72,7 +72,7 @@ export function localizedReference(id: string, language: Language): Reference | 
 /** Pass the result to `termToExplanation` from `./glossary` when only the explanation is needed. */
 export function localizedGlossaryTerm(id: string, language: Language): GlossaryTerm | undefined {
   const record = glossary.find((item) => item.id === id)
-  return record && localize(record, language)
+  return record && localizeWith(record, glossaryUr[id], language)
 }
 
 export function localizedInvestigationTopics(language: Language): InvestigationTopic[] {

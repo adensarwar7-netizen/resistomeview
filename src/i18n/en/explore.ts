@@ -8,6 +8,17 @@ export const explore = {
     entriesAria: 'Ways to start exploring',
     metricsAria: 'Research metrics',
     continueAria: 'Continue where you left off',
+    startHere: {
+      eyebrow: 'New to this topic?',
+      title: 'Three short starting points',
+      primer: 'Understand antimicrobial resistance',
+      primerBody: '{count} plain-language sections: what AMR is, why it matters, and how medicines are used carefully.',
+      develop: 'Discover how resistance develops',
+      developBody: 'A {count}-step visual of how a population of bacteria ends up surviving a medicine.',
+      glossary: 'What the words mean',
+      glossaryBody: '{count} terms explained in familiar language before any scientific wording.',
+      open: 'Open',
+    },
     entryTitles: {
       mechanisms: 'Understand Molecular Mechanisms',
       oneHealth: 'Discover One Health',

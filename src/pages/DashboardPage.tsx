@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpenCheck, Dna, FlaskConical, Globe2, History, Layers3, Library, Microscope, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, BookOpenText, Dna, FlaskConical, Globe2, History, Layers3, Library, Microscope, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageHeader, Badge, SectionHeading } from '../components/Logo'
 import { DashboardCharts } from '../components/DashboardCharts'
@@ -7,7 +7,8 @@ import { Rovi } from '../components/Rovi'
 import { ScientificDisclosure } from '../components/Experience'
 import { useGuidance } from '../components/RoviGuide'
 import { featuredCase } from '../data/cases'
-import { localizedCase, localizedCases, localizedGenes, localizedMechanisms, localizedSectors } from '../data/localized'
+import { guideSections } from '../data/education'
+import { localizedCase, localizedCases, localizedGlossary, localizedGenes, localizedMechanisms, localizedSectors } from '../data/localized'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
@@ -88,6 +89,61 @@ export function DashboardPage() {
   ]
 
   const recent = data.history.slice(0, 3)
+
+  const starts: { id: string; title: string; body: string; path: string; icon: LucideIcon; tone: string }[] = [
+    {
+      id: 'primer',
+      title: copy.startHere.primer,
+      body: t(copy.startHere.primerBody, { count: guideSections.length }),
+      path: '/stewardship?section=guide',
+      icon: BookOpenCheck,
+      tone: '#3D8B6D',
+    },
+    {
+      id: 'develop',
+      title: copy.startHere.develop,
+      body: t(copy.startHere.developBody, { count: Object.keys(s.develop.stages).length }),
+      path: '/develop',
+      icon: TrendingUp,
+      tone: '#D69B36',
+    },
+    {
+      id: 'glossary',
+      title: copy.startHere.glossary,
+      body: t(copy.startHere.glossaryBody, { count: localizedGlossary(language).length }),
+      path: '/glossary',
+      icon: BookOpenText,
+      tone: '#6686A5',
+    },
+  ]
+
+  const startHerePanel = (
+    <section data-rovi="home-start-here" className="mb-7 rounded-xl border border-teal-200/70 bg-teal-50/40 p-4 sm:p-5">
+      <div className="mb-3">
+        <div className="eyebrow mb-1.5 text-[#138A83]">{copy.startHere.eyebrow}</div>
+        <h2 className={`text-base font-semibold tracking-[-0.01em] text-[#16324F] ${isUrdu ? '!tracking-normal rtl:leading-[1.7]' : ''}`}>{copy.startHere.title}</h2>
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-3">
+        {starts.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => navigate(item.path)}
+            className="group flex h-full items-start gap-3 rounded-lg border border-slate-200 bg-white p-3.5 text-start transition duration-200 hover:-translate-y-0.5 hover:border-[#138A83]/40 hover:shadow-sm"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ background: `${item.tone}14`, color: item.tone }}>
+              <item.icon size={17} strokeWidth={1.8} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold leading-5 text-[#16324F] group-hover:text-[#138A83]">{item.title}</span>
+              <span className="mt-1 block text-[11px] leading-5 text-slate-600">{item.body}</span>
+              <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#138A83]">{copy.startHere.open} <ArrowRight size={11} className="transition group-hover:translate-x-0.5 rtl:-scale-x-100" /></span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
 
   const entries = (
     <section className="mb-7 grid gap-3 sm:grid-cols-2" aria-label={copy.entriesAria}>
@@ -204,6 +260,8 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+
+      {startHerePanel}
 
       {entries}
 

@@ -128,6 +128,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 [dir="rtl"] { overflow-wrap: break-word; }
 
+/* Tailwind's absolute leading utilities beat the inherited RTL line-height, and at the small
+   sizes used for supporting copy the fixed 20px box is not enough for Nastaliq descenders. */
+[dir="rtl"] .leading-4 { line-height: 1.35rem; }
+[dir="rtl"] .leading-5 { line-height: 1.5rem; }
+[dir="rtl"] .leading-6 { line-height: 1.75rem; }
+
 /* Cursive joining scripts must not be spaced apart: letter-spacing separates glyphs that
    are meant to connect, and capitalising a cursive script does nothing. */
 [dir="rtl"] .eyebrow,

@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-route
 import {
   Activity,
   BookOpen,
+  BookOpenText,
   Dna,
   FlaskConical,
   FolderOpen,
@@ -17,6 +18,7 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   Sprout,
+  TrendingUp,
   Waves,
   X,
 } from 'lucide-react'
@@ -50,6 +52,7 @@ function useNavGroups(): { id: string; simple: string; scientific: string; items
       scientific: s.nav.exploreGroupScientific,
       items: [
         { path: '/dashboard', simple: s.nav.home, scientific: s.nav.overview, icon: LayoutDashboard },
+        { path: '/develop', simple: s.nav.develop, scientific: s.nav.developScientific, icon: TrendingUp },
         { path: '/investigation', simple: s.nav.investigationSimple, scientific: s.nav.investigation, icon: FlaskConical },
         { path: '/explorer', simple: s.nav.discoverMicrobes, scientific: s.nav.amrExplorer, icon: Microscope },
         { path: '/genes', simple: s.nav.exploreResistance, scientific: s.nav.geneLibrary, icon: Library },
@@ -62,6 +65,7 @@ function useNavGroups(): { id: string; simple: string; scientific: string; items
       simple: s.nav.libraryGroup,
       scientific: s.nav.libraryGroupScientific,
       items: [
+        { path: '/glossary', simple: s.nav.glossary, scientific: s.nav.glossaryScientific, icon: BookOpenText },
         { path: '/stewardship', simple: s.nav.stewardship, scientific: s.nav.stewardshipScientific, icon: ShieldCheck },
         { path: '/references', simple: s.nav.references, scientific: s.nav.referencesScientific, icon: BookOpen },
       ],

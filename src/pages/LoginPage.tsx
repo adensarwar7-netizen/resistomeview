@@ -20,7 +20,7 @@ const highlights = [
 
 function safeDestination(value: unknown) {
   if (typeof value !== 'string' || value.includes('\\')) return '/dashboard'
-  return /^\/(dashboard|investigation|explorer|genes|mechanisms|one-health|stewardship|references)(?:[/?]|$)/.test(value) ? value : '/dashboard'
+  return /^\/(dashboard|develop|glossary|investigation|explorer|genes|mechanisms|one-health|stewardship|references)(?:[/?]|$)/.test(value) ? value : '/dashboard'
 }
 
 export function LoginPage() {

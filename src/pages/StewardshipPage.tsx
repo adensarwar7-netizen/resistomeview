@@ -4,6 +4,10 @@ import { Activity, BookOpen, CheckCircle2, ClipboardCheck, Languages, Microscope
 import { PageHeader, Badge } from '../components/Logo'
 import { MicExplorer } from '../components/MicExplorer'
 import { BilingualGuide } from '../components/BilingualGuide'
+import { TermHint } from '../components/Experience'
+import { termToExplanation } from '../data/glossary'
+import type { GlossaryTerm } from '../types'
+import { localizedGlossaryTerm } from '../data/localized'
 import { awareCategories, terminology } from '../data/education'
 import { awareCategoryUr, terminologyUr } from '../data/ur/education'
 import { localizeWith } from '../i18n/core'
@@ -85,6 +89,13 @@ export function StewardshipPage() {
         </div>
       </section>
 
+      {isSimple && (() => {
+        const mic = localizedGlossaryTerm('mic', language)
+        const bp = localizedGlossaryTerm('breakpoint', language)
+        const chips = [mic, bp].filter((term): term is GlossaryTerm => Boolean(term))
+        if (chips.length === 0) return null
+        return <div className="mb-3 flex flex-wrap gap-2">{chips.map((term) => <TermHint key={term.id} term={term.label} explanation={termToExplanation(term)} compact />)}</div>
+      })()}
       <div data-rovi="stewardship-mic"><MicExplorer /></div>
 
       <div className="mt-6 flex flex-col justify-between gap-4 rounded-xl bg-[#16324F] p-5 text-white sm:flex-row sm:items-center"><div className="flex gap-3"><BookOpen size={20} className="mt-0.5 shrink-0 text-teal-300" /><div><div className="text-sm font-semibold">{s.science.stewardship.ctaTitle}</div><p className="mt-1 text-xs leading-5 text-slate-300">{s.science.stewardship.ctaText}</p></div></div><button onClick={() => selectSection('guide')} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#16324F] transition hover:bg-teal-50">{s.science.stewardship.ctaButton}</button></div>
