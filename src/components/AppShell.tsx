@@ -38,8 +38,10 @@ function ViewModeSwitch() {
       data-rovi="app-view-switch"
       role="group"
       aria-label={s.header.informationLevel}
+      aria-describedby="view-mode-hint"
       className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5"
     >
+      <span id="view-mode-hint" className="sr-only">{s.dashboard.viewSwitchHint}</span>
       {(['simple', 'scientific'] as const).map((mode) => (
         <button
           key={mode}

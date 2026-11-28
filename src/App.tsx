@@ -1,7 +1,9 @@
-import { lazy, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell, RequireAuth } from './components/AppShell'
 import { useAuth } from './context/AuthContext'
+import { RESISTOME_QUEST_PATH, resistomeQuestEntryCopy } from './features/resistome-quest/entry-copy'
+import { useLanguage } from './i18n/LanguageContext'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { WelcomeScreen, WELCOME_REPLAY_EVENT, welcomeSeen } from './components/WelcomeScreen'
@@ -17,10 +19,21 @@ const MechanismsPage = lazy(() => import('./pages/MechanismsPage').then((module)
 const OneHealthPage = lazy(() => import('./pages/OneHealthPage').then((module) => ({ default: module.OneHealthPage })))
 const StewardshipPage = lazy(() => import('./pages/StewardshipPage').then((module) => ({ default: module.StewardshipPage })))
 const ReferencesPage = lazy(() => import('./pages/ReferencesPage').then((module) => ({ default: module.ReferencesPage })))
+const ResistomeQuestPage = lazy(() => import('./features/resistome-quest'))
 
 function RootRedirect() {
   const { user } = useAuth()
   return <Navigate to={user ? '/dashboard' : '/login'} replace />
+}
+
+/** The quest owns its full-screen chrome, so its route sits outside AppShell and needs its own fallback. */
+function QuestLoading() {
+  const { language } = useLanguage()
+  return (
+    <div role="status" className="flex min-h-[100dvh] items-center justify-center bg-[#FFF7EB] text-xs font-semibold text-[#6E657A]">
+      {resistomeQuestEntryCopy(language).loading}
+    </div>
+  )
 }
 
 export default function App() {
@@ -52,6 +65,14 @@ export default function App() {
             <Route path="/references" element={<ReferencesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
+          <Route
+            path={RESISTOME_QUEST_PATH}
+            element={(
+              <Suspense fallback={<QuestLoading />}>
+                <ResistomeQuestPage />
+              </Suspense>
+            )}
+          />
         </Route>
       </Routes>
       {showWelcome && <WelcomeScreen onDone={() => setShowWelcome(false)} />}
