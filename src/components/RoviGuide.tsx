@@ -355,6 +355,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
                     {t(s.learn.nextLabel, { label: nextStep.instruction.length > 72 ? `${nextStep.instruction.slice(0, 72).trimEnd()}...` : nextStep.instruction })}
                   </p>
                 )}
+                <p className="mt-1.5 text-[10px] leading-4 text-slate-400">{s.tour.keyboardHint}</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
