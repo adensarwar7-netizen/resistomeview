@@ -349,6 +349,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .welcome-exit { opacity: 0; transition: opacity .26s ease-out; }
 
+/*
+ * Stacked layout below lg. A phone column has to hold a hero that is three lines tall in Nastaliq
+ * for a sentence two lines tall in Latin, so the decorative mascot and the vertical rhythm give
+ * way before the entry points and the primary action do.
+ */
+@media (max-width: 1023px) {
+  .welcome-overlay { gap: 2px; padding: 12px clamp(16px, 5vw, 56px) 16px; }
+  .welcome-stage { width: clamp(150px, 22vh, min(100%, 348px)); }
+  .welcome-door { padding: 10px 12px; }
+}
+
 [data-motion="off"] .rovi-bob,
 [data-motion="off"] .rovi-walk,
 [data-motion="off"] .rovi-blink,

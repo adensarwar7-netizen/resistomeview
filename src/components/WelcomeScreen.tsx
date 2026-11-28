@@ -153,16 +153,16 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
         </button>
       </div>
 
-      <div className="relative z-10 grid w-full max-w-5xl flex-1 items-center gap-7 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+      <div className="relative z-10 grid w-full max-w-5xl flex-1 items-center gap-4 py-2 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:py-4">
         <div className="order-2 text-start lg:order-1">
           <div {...rise(120)} className="welcome-eyebrow">{s.welcome.brand}</div>
           {/* The only heading that leaves the RTL baseline: at 40px Nastaliq needs a 2x box to keep the hero clear. */}
-          <h1 {...rise(240)} id="welcome-title" className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:!leading-[2] rtl:tracking-normal sm:text-[40px]">
+          <h1 {...rise(240)} id="welcome-title" className="mt-2 text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:!leading-[2] rtl:tracking-normal sm:text-[40px] lg:mt-3">
             {s.welcome.statement}
           </h1>
-          <p {...rise(400)} className="mt-4 max-w-md text-sm font-medium leading-6 text-[#0F766E]">{s.welcome.instruction}</p>
+          <p {...rise(400)} className="mt-3 max-w-md text-balance text-sm font-medium leading-6 text-[#0F766E] lg:mt-4">{s.welcome.instruction}</p>
 
-          <div {...rise(560)} role="group" aria-label={s.welcome.instruction} className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          <div {...rise(560)} role="group" aria-label={s.welcome.instruction} className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-6">
             {DOORS.map((item, index) => {
               const active = chosen === item.key
               return (
@@ -185,7 +185,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             })}
           </div>
 
-          <div {...rise(700)} aria-live="polite" className="mt-4 min-h-[74px] rounded-xl border border-[#0F766E]/15 bg-white/75 p-3.5">
+          <div {...rise(700)} aria-live="polite" className="mt-3 min-h-[62px] rounded-xl border border-[#0F766E]/15 bg-white/75 p-3.5 lg:mt-4 lg:min-h-[74px]">
             <p className="text-[13px] leading-6 text-[#172B3A]">{door ? s.welcome.pillars[door.key].line : s.welcome.supporting}</p>
             {door && (
               <p className="welcome-badge">
@@ -194,7 +194,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             )}
           </div>
 
-          <div {...rise(840)} className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div {...rise(840)} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-5">
             <button type="button" className="btn-primary h-12 gap-2 px-6" onClick={() => enter(door ? door.to : '/dashboard')}>
               {target}
               <ArrowRight size={17} className="rtl:-scale-x-100" aria-hidden="true" />
