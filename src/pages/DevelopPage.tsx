@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, BookOpenText, Dna, Info, Languages, Lightbulb } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
+import { DiscoverPlayPlayer } from '../components/DiscoverPlayPlayer'
 import { ResistanceSequence } from '../components/ResistanceSequence'
 import { TermHint } from '../components/Experience'
 import { termToExplanation } from '../data/glossary'
@@ -39,6 +40,10 @@ export function DevelopPage() {
       />
 
       <div className="mb-6">
+        <DiscoverPlayPlayer videoId="understanding-amr" showNova />
+      </div>
+
+      <div className="mb-6">
         <ResistanceSequence terms={chips} />
       </div>
 
@@ -59,6 +64,10 @@ export function DevelopPage() {
           <p className="text-xs leading-6 text-slate-600">{s.develop.transferBody}</p>
           <div className="mt-4">{renderHint('gene-transfer')}</div>
         </section>
+      </div>
+
+      <div className="mt-4">
+        <DiscoverPlayPlayer videoId="horizontal-gene-transfer" />
       </div>
 
       <section data-rovi="develop-terms" className="card mt-4 p-5">

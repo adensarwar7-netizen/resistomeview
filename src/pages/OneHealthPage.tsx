@@ -4,6 +4,7 @@ import { useExperience } from '../context/useExperience'
 import { Activity, ArrowRight, Droplets, FlaskConical, Globe2, Info, Leaf, Network, Stethoscope } from 'lucide-react'
 import { Legend, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { PageHeader, Badge, SectionHeading } from '../components/Logo'
+import { DiscoverPlayPlayer } from '../components/DiscoverPlayPlayer'
 import { OneHealthDiagram } from '../components/OneHealthDiagram'
 import { ScientificEvidence } from '../components/ScientificEvidence'
 import { TermHint } from '../components/Experience'
@@ -49,6 +50,10 @@ export function OneHealthPage() {
       />
 
       {isSimple && <div className="mb-5 flex flex-wrap gap-2">{hintFor('one-health')}</div>}
+
+      <div className="mb-6">
+        <DiscoverPlayPlayer videoId="one-health" />
+      </div>
 
       <div className="mb-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section data-rovi="onehealth-map" className="card p-4 sm:p-6">
