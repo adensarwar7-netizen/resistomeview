@@ -258,7 +258,7 @@ export function InvestigationStudio() {
   return (
     <div ref={topRef} className="scroll-mt-24" data-rovi="investigation-studio">
       <div className="grid gap-6 lg:grid-cols-[228px_minmax(0,1fr)]">
-        <nav aria-label={s.investigation.stepsLabel} className="lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label={s.investigation.stepsLabel} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
             {STEP_KEYS.map((key, index) => (
               <li key={key} className="shrink-0 lg:shrink">
