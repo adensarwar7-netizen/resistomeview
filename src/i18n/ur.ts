@@ -250,7 +250,6 @@ export const ur: UrduTree = {
     allSeen: 'آپ نے اس سرگرمی کا ہر حصہ دیکھ لیا ہے۔',
     skipToEnd: 'سیدھا آخر تک جائیں',
     activityComplete: 'سرگرمی مکمل',
-    exploreDetails: 'سائنسی تفصیل دیکھیں',
     termsIntroduced: 'یہاں متعارف اصطلاحات',
   },
   investigation: {

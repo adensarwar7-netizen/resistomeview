@@ -246,7 +246,6 @@ export const en = {
     allSeen: 'You have seen every part of this activity.',
     skipToEnd: 'Skip to the end',
     activityComplete: 'Activity complete',
-    exploreDetails: 'Explore the scientific details',
     termsIntroduced: 'Terms introduced here',
   },
   investigation: {

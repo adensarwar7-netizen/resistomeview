@@ -1,13 +1,12 @@
 import type { RoviState } from '../components/Rovi'
-import type { Language, ViewMode } from '../types'
+import type { Language } from '../types'
 import { featuredCase } from '../data/cases'
 import { DEFAULT_LANGUAGE, localizeWith } from '../i18n/core'
 import { tourUr } from '../data/ur/guidance'
 
 export interface GuidanceAction {
-  type: 'navigate' | 'view-mode'
+  type: 'navigate'
   to?: string
-  mode?: ViewMode
 }
 
 export interface GuidanceStep {
@@ -37,6 +36,40 @@ export interface GuidanceTour {
   multiRoute?: boolean
   /** Started from Demo Mode only, never offered as a per-page tour. */
   demo?: boolean
+}
+
+type GuidanceTransitionIntent = 'next' | 'previous' | 'skip'
+type GuidanceKeyboardCommand = 'next' | 'previous' | 'close'
+
+export function guidanceTransition(steps: GuidanceStep[], stepIndex: number, intent: GuidanceTransitionIntent): { index: number | null; action?: GuidanceAction } {
+  if (intent === 'previous') return { index: Math.max(0, stepIndex - 1) }
+  const nextIndex = stepIndex + 1
+  return {
+    index: nextIndex < steps.length ? nextIndex : null,
+    action: intent === 'next' ? steps[stepIndex]?.action : undefined,
+  }
+}
+
+export function canAutoAdvanceGuidanceStep(step: GuidanceStep | undefined): boolean {
+  return Boolean(step && !step.action)
+}
+
+export function guidanceKeyboardAction(key: string, isUrdu: boolean, paused = false): GuidanceKeyboardCommand | null {
+  if (key === 'Escape') return 'close'
+  if (paused) return null
+  if (key === 'Enter') return 'next'
+  if (key === 'ArrowRight') return isUrdu ? 'previous' : 'next'
+  if (key === 'ArrowLeft') return isUrdu ? 'next' : 'previous'
+  return null
+}
+
+export function isInteractiveGuidanceTarget(target: EventTarget | null): boolean {
+  if (!target || typeof (target as HTMLElement).tagName !== 'string') return false
+  const element = target as HTMLElement
+  return element.isContentEditable
+    || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(element.tagName)
+    || element.getAttribute('role') === 'button'
+    || element.getAttribute('role') === 'textbox'
 }
 
 export const guidanceTours: GuidanceTour[] = [

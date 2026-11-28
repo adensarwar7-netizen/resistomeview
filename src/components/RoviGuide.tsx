@@ -4,7 +4,15 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { BellOff, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
 import { Rovi } from './Rovi'
 import { Nova, roviStateToNova } from './Nova'
-import { tourById, tourForPathname, type GuidanceTour } from '../lib/guidance'
+import {
+  canAutoAdvanceGuidanceStep,
+  guidanceKeyboardAction,
+  guidanceTransition,
+  isInteractiveGuidanceTarget,
+  tourById,
+  tourForPathname,
+  type GuidanceTour,
+} from '../lib/guidance'
 import { useExperience } from '../context/useExperience'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -92,19 +100,12 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     navigate(step.route)
   }, [active, step, paused, location.pathname, navigate])
 
-  const advance = useCallback((direction: 1 | -1) => {
+  const advance = useCallback((intent: 'next' | 'previous' | 'skip') => {
     if (!active) return
-    const nextIndex = stepIndex + direction
-    if (nextIndex < 0) return
-    if (nextIndex >= active.steps.length) {
-      close()
-      return
-    }
-    const stepAction = active.steps[stepIndex]?.action
-    if (direction === 1 && stepAction) {
-      if (stepAction.type === 'navigate' && stepAction.to) navigate(stepAction.to)
-    }
-    setStepIndex(nextIndex)
+    const transition = guidanceTransition(active.steps, stepIndex, intent)
+    if (transition.action?.type === 'navigate' && transition.action.to) navigate(transition.action.to)
+    if (transition.index === null) close()
+    else setStepIndex(transition.index)
   }, [active, stepIndex, close, navigate])
 
   const measure = useCallback(() => {
@@ -165,20 +166,20 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [step, measure, animate, paused, location.pathname, bubble.height])
 
-  // Skip gracefully when a target does not exist on this screen.
+  // Missing informational targets can be skipped, but an action step stays incomplete
+  // until the visitor explicitly chooses Next or Skip.
   useEffect(() => {
-    if (!active || !step || !step.target || paused) return
+    if (!active || !step || !step.target || paused || !canAutoAdvanceGuidanceStep(step)) return
     if (document.querySelector(`[data-rovi="${step.target}"]`)) return
     const timer = window.setTimeout(() => {
       if (document.querySelector(`[data-rovi="${step.target}"]`)) {
         measure()
         return
       }
-      if (stepIndex + 1 >= active.steps.length) close()
-      else setStepIndex(stepIndex + 1)
+      advance('skip')
     }, 500)
     return () => window.clearTimeout(timer)
-  }, [active, step, stepIndex, measure, close, paused, location.pathname])
+  }, [active, step, paused, measure, advance])
 
   useEffect(() => {
     if (!bubbleRef.current) return
@@ -191,14 +192,16 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!active) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation()
-        close()
-      }
+      const command = guidanceKeyboardAction(event.key, isUrdu, paused)
+      if (!command || (command !== 'close' && isInteractiveGuidanceTarget(event.target))) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (command === 'close') close()
+      else advance(command)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [active, close])
+  }, [active, close, advance, isUrdu, paused])
 
   const value = useMemo<GuidanceContextValue>(() => ({
     offered,
@@ -208,8 +211,8 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     guidanceEnabled,
     paused,
     start,
-    next: () => advance(1),
-    previous: () => advance(-1),
+    next: () => advance('next'),
+    previous: () => advance('previous'),
     pause: () => setPaused(true),
     resume: () => setPaused(false),
     replay: () => {
@@ -355,16 +358,16 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-              <button type="button" onClick={() => advance(-1)} disabled={stepIndex === 0} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-[#138A83]/40 disabled:opacity-40">
+              <button type="button" onClick={() => advance('previous')} disabled={stepIndex === 0} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-[#138A83]/40 disabled:opacity-40">
                 <ChevronLeft size={13} className="rtl:-scale-x-100" /> {s.tour.previous}
               </button>
-              <button type="button" onClick={() => advance(1)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#138A83] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0F746E]">
+              <button type="button" onClick={() => advance('next')} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#138A83] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0F746E]">
                 {step.nextLabel ?? s.tour.next} <ChevronRight size={13} className="rtl:-scale-x-100" />
               </button>
               <button type="button" onClick={() => setPaused(true)} aria-label={s.tours.pauseTour} title={s.tours.pauseTour} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#138A83]/40 hover:text-[#16324F]">
                 <Pause size={13} />
               </button>
-              <button type="button" onClick={() => advance(1)} className="ms-auto inline-flex h-6 items-center gap-1 text-[10px] font-semibold text-slate-400 transition hover:text-[#16324F]">
+              <button type="button" onClick={() => advance('skip')} className="ms-auto inline-flex h-6 items-center gap-1 text-[10px] font-semibold text-slate-400 transition hover:text-[#16324F]">
                 <SkipForward size={11} className="rtl:-scale-x-100" /> {s.tour.skipStep}
               </button>
               <button type="button" onClick={() => start(active.id)} aria-label={s.tour.replay} title={s.tour.replay} className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#16324F]">
