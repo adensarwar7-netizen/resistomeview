@@ -3,6 +3,7 @@ export const en = {
     title: 'Resistome Quest',
     subtitle: 'The Unusual Isolate',
     simBanner: 'FICTIONAL EDUCATIONAL SIMULATION - NOT CLINICAL GUIDANCE',
+    credit: 'Developed by Aden Sarwar',
     characters: {
       nova: 'NOVA',
       novaRole: 'House Guide',

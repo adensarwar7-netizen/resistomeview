@@ -233,6 +233,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             {!user && <span className="block">{s.welcome.choiceKept}</span>}
             <span className="block">{s.welcome.noAccountNote}</span>
             <span className="block text-slate-400">{s.welcome.keyboardHint}</span>
+            <span className="block text-slate-400">{s.footer.credit}</span>
           </p>
         </div>
 

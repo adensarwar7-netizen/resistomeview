@@ -3,6 +3,7 @@ export const ur = {
     title: 'ریسسٹوم کویسٹ',
     subtitle: 'غیر معمولی نمونہ',
     simBanner: 'تخیّلاتی تعلیمی مشق - یہ طبی مشورہ نہیں ہے',
+    credit: 'تیار کردہ: Aden Sarwar',
     characters: {
       nova: 'نووا',
       novaRole: 'گھر کی رہنما',

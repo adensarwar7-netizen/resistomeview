@@ -1,4 +1,5 @@
 import type { Dictionary } from './en'
+import { isolate } from './core.ts'
 import { assist } from './ur/assist.ts'
 import { explore } from './ur/explore.ts'
 import { science } from './ur/science.ts'
@@ -133,6 +134,7 @@ export const ur: UrduTree = {
   footer: {
     educational: 'صرف تعلیمی استعمال کے لیے۔ یہ تشخیص یا طبی فیصلے کا ذریعہ نہیں ہے۔',
     localData: 'مقامی ڈیٹا ساتھ ہے۔ باہر کوئی درخواست نہیں بھیجی جاتی',
+    credit: `تیار کردہ: ${isolate('Aden Sarwar')}`,
   },
   welcome: {
     brand: 'RESISTOMEVIEW',

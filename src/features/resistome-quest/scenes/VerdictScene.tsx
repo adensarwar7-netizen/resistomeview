@@ -264,6 +264,7 @@ export const VerdictScene: React.FC<VerdictSceneProps> = ({
 
         <div className="text-end text-[11px] font-medium text-[#6E657A]">
           {t('app.simBanner')}
+          <p className="mt-1 text-[10px]">{t('app.credit')}</p>
         </div>
       </section>
     );

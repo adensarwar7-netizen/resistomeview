@@ -165,6 +165,7 @@ export const TitleScene: React.FC<TitleSceneProps> = ({
 
       <div className="relative z-10 px-5 pb-3 text-end text-[11px] font-medium text-[#6E657A]">
         {t('app.simBanner')}
+        <p className="mt-1 text-[10px]">{t('app.credit')}</p>
       </div>
     </section>
   );

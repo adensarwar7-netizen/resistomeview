@@ -233,6 +233,7 @@ export function LoginPage() {
           <span>{copy.panel.security}</span>
         </p>
         <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">{copy.disclaimer}</p>
+        <p className="mt-2 text-center text-[10px] leading-5 text-slate-400">{s.footer.credit}</p>
       </footer>
     </div>
   )

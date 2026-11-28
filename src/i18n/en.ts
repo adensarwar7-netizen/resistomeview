@@ -129,6 +129,7 @@ export const en = {
   footer: {
     educational: 'Educational use only. Not a diagnostic or clinical decision tool.',
     localData: 'Bundled local data. No external API calls',
+    credit: 'Developed by Aden Sarwar',
   },
   welcome: {
     brand: 'RESISTOMEVIEW',
