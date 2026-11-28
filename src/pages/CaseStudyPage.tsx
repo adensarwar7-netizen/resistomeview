@@ -12,6 +12,7 @@ import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
 import { caseStudies } from '../data/cases'
 import { localizedCase, localizedGenes, localizedMechanisms } from '../data/localized'
+import { formatSavedDate } from '../lib/dateFormat'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { Gene } from '../types'
 import { NotFoundPage } from './NotFoundPage'
@@ -110,7 +111,7 @@ export function CaseStudyPage() {
             <label htmlFor="case-note" className="field-label">{cs.noteLabel}</label>
             <textarea id="case-note" value={noteBody} maxLength={4000} onChange={(event) => setNoteBody(event.target.value)} className="min-h-24 w-full rounded-lg border border-slate-300 p-3 text-sm leading-6 focus:border-[#138A83]" placeholder={cs.notePlaceholder} />
             <div className="mt-2 flex items-center justify-between gap-3"><span className="text-[10px] text-slate-400">{noteBody.length} / 4000</span><button className="btn-secondary" disabled={!noteBody.trim()} onClick={() => { if (addNote(caseStudy.id, noteBody)) setNoteBody('') }}>{cs.saveNote}</button></div>
-            {caseNotes.length > 0 && <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">{caseNotes.map((note) => <article key={note.id} className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-4"><div className="flex items-start justify-between gap-3"><span className="text-[10px] text-slate-400">{t(cs.noteSavedOn, { date: new Date(note.createdAt).toLocaleString() })}</span><button className="icon-button h-8 w-8" onClick={() => deleteNote(note.id)} aria-label={cs.deleteNoteAria}><Trash2 size={14} /></button></div><p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600">{note.body}</p></article>)}</div>}
+            {caseNotes.length > 0 && <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">{caseNotes.map((note) => <article key={note.id} className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-4"><div className="flex items-start justify-between gap-3"><span className="text-[10px] text-slate-400">{t(cs.noteSavedOn, { date: formatSavedDate(note.createdAt, language) })}</span><button className="icon-button h-8 w-8" onClick={() => deleteNote(note.id)} aria-label={cs.deleteNoteAria}><Trash2 size={14} /></button></div><p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600">{note.body}</p></article>)}</div>}
           </section>
 
           <section data-rovi="case-onehealth" tabIndex={-1} className="card p-5 outline-none sm:p-6">
