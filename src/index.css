@@ -134,6 +134,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [dir="rtl"] .leading-5 { line-height: 1.5rem; }
 [dir="rtl"] .leading-6 { line-height: 1.75rem; }
 
+/*
+ * Baseline line boxes for Nastaliq. A Tailwind font-size shorthand carries a box sized for Latin
+ * (text-2xl gives 32px, text-xs gives 16px) and a responsive variant of it sorts after this file,
+ * so the baseline keeps element specificity and beats every shorthand. A component that needs a
+ * different ratio opts out with the important form, `rtl:!leading-[...]`; a plain `rtl:leading-*`
+ * utility is outranked here and would be silently ignored.
+ * Controls are left alone on purpose: a taller line inside a fixed-height button clips instead
+ * of wrapping.
+ */
+[dir="rtl"] :is(h1, h2, h3, h4, h5, h6) { line-height: 1.8; }
+[dir="rtl"] :is(p, li, dd, dt, figcaption, blockquote) { line-height: 1.95; }
+
 /* Cursive joining scripts must not be spaced apart: letter-spacing separates glyphs that
    are meant to connect, and capitalising a cursive script does nothing. */
 [dir="rtl"] .eyebrow,

@@ -5,14 +5,17 @@ import { Drawer } from './UI'
 import { Badge } from './Logo'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useAuth } from '../context/AuthContext'
+import { useExperience } from '../context/useExperience'
+import { historyLabel, useNavGroups } from '../lib/navigation'
 import { useLanguage } from '../i18n/LanguageContext'
 import { isolate } from '../i18n/core'
-import { caseStudies } from '../data/cases'
-import { genes } from '../data/genes'
+import { localizedCase, localizedCases, localizedGene, localizedGenes } from '../data/localized'
 
 export function WorkspacePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user } = useAuth()
-  const { s, t, isUrdu } = useLanguage()
+  const { s, t, isUrdu, language } = useLanguage()
+  const { isSimple } = useExperience()
+  const navGroups = useNavGroups()
   const { data, status, storageError, toggleBookmark, deleteNote, addAnalysis, deleteAnalysis, resetWorkspace } = useWorkspace()
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
@@ -27,12 +30,15 @@ export function WorkspacePanel({ open, onClose }: { open: boolean; onClose: () =
 
   const bookmarks = useMemo(() => data.bookmarks.flatMap((bookmark) => {
     const record = bookmark.type === 'case'
-      ? caseStudies.find((item) => item.id === bookmark.id)
-      : genes.find((item) => item.id === bookmark.id)
+      ? localizedCase(bookmark.id, language)
+      : localizedGene(bookmark.id, language)
     if (!record) return []
     const path = bookmark.type === 'case' ? `/explorer/case/${bookmark.id}` : `/genes?search=${encodeURIComponent('name' in record ? record.name : bookmark.id)}`
     return [{ ...bookmark, label: 'title' in record ? record.title : record.name, path }]
-  }), [data.bookmarks])
+  }), [data.bookmarks, language])
+
+  const caseOptions = useMemo(() => localizedCases(language), [language])
+  const geneOptions = useMemo(() => localizedGenes(language), [language])
 
   const copyWorkspaceId = async () => {
     if (!user) return
@@ -103,8 +109,8 @@ export function WorkspacePanel({ open, onClose }: { open: boolean; onClose: () =
             <div><label htmlFor="analysis-title" className="field-label">{s.assist.panel.analysisTitleLabel}</label><input id="analysis-title" value={analysisTitle} maxLength={120} onChange={(event) => setAnalysisTitle(event.target.value)} className="h-10 w-full rounded-lg border border-slate-300 px-3 text-xs focus:border-[#138A83]" placeholder={s.assist.panel.analysisTitlePlaceholder} /></div>
             <div><label htmlFor="analysis-question" className="field-label">{s.assist.panel.questionLabel}</label><textarea id="analysis-question" value={analysisQuestion} maxLength={1000} onChange={(event) => setAnalysisQuestion(event.target.value)} className="min-h-20 w-full rounded-lg border border-slate-300 p-3 text-xs leading-5 focus:border-[#138A83]" placeholder={s.assist.panel.questionPlaceholder} /></div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <select value={analysisCaseId} onChange={(event) => setAnalysisCaseId(event.target.value)} className="h-10 w-full rounded-lg border border-slate-300 px-2 text-[11px]" aria-label={s.assist.panel.linkCaseLabel}><option value="">{s.assist.panel.noLinkedCase}</option>{caseStudies.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
-              <select value={analysisGeneId} onChange={(event) => setAnalysisGeneId(event.target.value)} className="h-10 w-full rounded-lg border border-slate-300 px-2 text-[11px]" aria-label={s.assist.panel.linkGeneLabel}><option value="">{s.assist.panel.noLinkedGene}</option>{genes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+              <select value={analysisCaseId} onChange={(event) => setAnalysisCaseId(event.target.value)} className="h-10 w-full rounded-lg border border-slate-300 px-2 text-[11px]" aria-label={s.assist.panel.linkCaseLabel}><option value="">{s.assist.panel.noLinkedCase}</option>{caseOptions.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
+              <select value={analysisGeneId} onChange={(event) => setAnalysisGeneId(event.target.value)} className="h-10 w-full rounded-lg border border-slate-300 px-2 text-[11px]" aria-label={s.assist.panel.linkGeneLabel}><option value="">{s.assist.panel.noLinkedGene}</option>{geneOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
             </div>
             <div><label htmlFor="analysis-notes" className="field-label">{s.assist.panel.workingNotesLabel}</label><textarea id="analysis-notes" value={analysisNotes} maxLength={4000} onChange={(event) => setAnalysisNotes(event.target.value)} className="min-h-20 w-full rounded-lg border border-slate-300 p-3 text-xs leading-5 focus:border-[#138A83]" placeholder={s.assist.panel.workingNotesPlaceholder} /></div>
             {analysisError && <p role="alert" className="text-[11px] text-red-700">{analysisError}</p>}
@@ -118,13 +124,13 @@ export function WorkspacePanel({ open, onClose }: { open: boolean; onClose: () =
         <section>
           <div className="mb-3 flex items-center gap-2"><FileText size={16} className="text-[#D69B36]" /><h3 className="text-sm font-semibold text-[#16324F]">{s.assist.panel.caseNotesHeading}</h3><Badge tone="neutral">{data.notes.length}</Badge></div>
           {data.notes.length === 0 ? <p className="rounded-lg border border-dashed border-slate-200 p-4 text-xs text-slate-500">{s.assist.panel.noCaseNotes}</p> : <div className="space-y-2">{data.notes.map((note) => (
-            <article key={note.id} className="rounded-lg border border-slate-200 bg-white p-4"><div className="flex items-start justify-between gap-3"><div className={`text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6686A5] ${isUrdu ? '!normal-case !tracking-normal' : ''}`}>{caseStudies.find((item) => item.id === note.caseId)?.title ?? s.assist.panel.caseNoteFallback}</div><button className="icon-button h-8 w-8" onClick={() => deleteNote(note.id)} aria-label={s.assist.panel.deleteNote}><Trash2 size={14} /></button></div><p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600">{note.body}</p></article>
+            <article key={note.id} className="rounded-lg border border-slate-200 bg-white p-4"><div className="flex items-start justify-between gap-3"><div className={`text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6686A5] ${isUrdu ? '!normal-case !tracking-normal' : ''}`}>{localizedCase(note.caseId, language)?.title ?? s.assist.panel.caseNoteFallback}</div><button className="icon-button h-8 w-8" onClick={() => deleteNote(note.id)} aria-label={s.assist.panel.deleteNote}><Trash2 size={14} /></button></div><p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600">{note.body}</p></article>
           ))}</div>}
         </section>
 
         <section>
           <div className="mb-3 flex items-center gap-2"><History size={16} className="text-[#6686A5]" /><h3 className="text-sm font-semibold text-[#16324F]">{s.assist.panel.historyHeading}</h3><Badge tone="neutral">{data.history.length}</Badge></div>
-          {data.history.length === 0 ? <p className="text-xs text-slate-500">{s.assist.panel.noHistoryEntries}</p> : <div className="space-y-1">{data.history.map((entry) => <button key={entry.id} onClick={() => goTo(entry.path)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs text-slate-600 hover:bg-slate-50"><span>{entry.label}</span><span dir="ltr" className="text-[10px] text-slate-400">{new Date(entry.visitedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></button>)}</div>}
+          {data.history.length === 0 ? <p className="text-xs text-slate-500">{s.assist.panel.noHistoryEntries}</p> : <div className="space-y-1">{data.history.map((entry) => <button key={entry.id} onClick={() => goTo(entry.path)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs text-slate-600 hover:bg-slate-50"><span>{historyLabel(entry, isSimple, navGroups, s)}</span><span dir="ltr" className="text-[10px] text-slate-400">{new Date(entry.visitedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></button>)}</div>}
         </section>
 
         <section className="rounded-xl border border-red-200 bg-red-50/60 p-4">

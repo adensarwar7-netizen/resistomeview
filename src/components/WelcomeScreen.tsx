@@ -156,7 +156,8 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
       <div className="relative z-10 grid w-full max-w-5xl flex-1 items-center gap-7 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         <div className="order-2 text-start lg:order-1">
           <div {...rise(120)} className="welcome-eyebrow">{s.welcome.brand}</div>
-          <h1 {...rise(240)} id="welcome-title" className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:leading-[1.7] rtl:tracking-normal sm:text-[40px]">
+          {/* The only heading that leaves the RTL baseline: at 40px Nastaliq needs a 2x box to keep the hero clear. */}
+          <h1 {...rise(240)} id="welcome-title" className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:!leading-[2] rtl:tracking-normal sm:text-[40px]">
             {s.welcome.statement}
           </h1>
           <p {...rise(400)} className="mt-4 max-w-md text-sm font-medium leading-6 text-[#0F766E]">{s.welcome.instruction}</p>

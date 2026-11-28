@@ -18,7 +18,7 @@ interface WorkspaceContextValue {
   addAnalysis: (input: AnalysisInput) => string | null
   updateAnalysis: (id: string, patch: Partial<Pick<WorkspaceAnalysis, 'question' | 'notes' | 'report' | 'draft'>>) => void
   deleteAnalysis: (id: string) => void
-  recordHistory: (path: string, label: string) => void
+  recordHistory: (path: string) => void
   setProgress: (activityId: string, step: number) => void
   resetWorkspace: () => void
 }
@@ -149,11 +149,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     commit((current) => ({ ...current, analyses: current.analyses.filter((analysis) => analysis.id !== id) }))
   }, [commit])
 
-  const recordHistory = useCallback((path: string, label: string) => {
+  /** Only the route is stored; readers resolve a title from it so history follows the active language. */
+  const recordHistory = useCallback((path: string) => {
     if (!path.startsWith('/') || path.includes('\\') || status !== 'ready') return
     const last = dataRef.current.history[0]
     if (last?.path === path && Date.now() - Date.parse(last.visitedAt) < 5000) return
-    const entry: WorkspaceHistoryEntry = { id: createLocalId('history'), path: path.slice(0, 300), label: label.slice(0, 120), visitedAt: new Date().toISOString() }
+    const entry: WorkspaceHistoryEntry = { id: createLocalId('history'), path: path.slice(0, 300), visitedAt: new Date().toISOString() }
     commit((current) => ({ ...current, history: [entry, ...current.history].slice(0, 30) }))
   }, [commit, status])
 

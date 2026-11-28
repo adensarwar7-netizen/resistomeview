@@ -206,7 +206,8 @@ export interface WorkspaceAnalysis {
 export interface WorkspaceHistoryEntry {
   id: string
   path: string
-  label: string
+  /** Title captured at visit time, kept for workspaces written before routes carried the label. */
+  label?: string
   visitedAt: string
 }
 

@@ -9,6 +9,7 @@ import { useGuidance } from '../components/RoviGuide'
 import { featuredCase } from '../data/cases'
 import { guideSections } from '../data/education'
 import { localizedCase, localizedCases, localizedGlossary, localizedGenes, localizedMechanisms, localizedSectors } from '../data/localized'
+import { historyLabel, useNavGroups } from '../lib/navigation'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
@@ -21,6 +22,7 @@ export function DashboardPage() {
   const { isSimple, animate } = useExperience()
   const { start, offered, guidanceEnabled } = useGuidance()
   const { s, t, isUrdu, language } = useLanguage()
+  const navGroups = useNavGroups()
 
   const copy = s.explore.dashboard
   const localizedMechanismList = localizedMechanisms(language)
@@ -121,7 +123,7 @@ export function DashboardPage() {
     <section data-rovi="home-start-here" className="mb-7 rounded-xl border border-teal-200/70 bg-teal-50/40 p-4 sm:p-5">
       <div className="mb-3">
         <div className="eyebrow mb-1.5 text-[#138A83]">{copy.startHere.eyebrow}</div>
-        <h2 className={`text-base font-semibold tracking-[-0.01em] text-[#16324F] ${isUrdu ? '!tracking-normal rtl:leading-[1.7]' : ''}`}>{copy.startHere.title}</h2>
+        <h2 className={`text-base font-semibold tracking-[-0.01em] text-[#16324F] ${isUrdu ? '!tracking-normal' : ''}`}>{copy.startHere.title}</h2>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3">
         {starts.map((item) => (
@@ -271,7 +273,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap gap-2">
             {recent.map((entry) => (
               <button key={entry.id} type="button" onClick={() => navigate(entry.path)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-[#138A83]/40 hover:text-[#138A83]">
-                {entry.label} <ArrowRight size={12} className="rtl:-scale-x-100" />
+                {historyLabel(entry, isSimple, navGroups, s)} <ArrowRight size={12} className="rtl:-scale-x-100" />
               </button>
             ))}
           </div>

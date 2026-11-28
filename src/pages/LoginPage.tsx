@@ -106,7 +106,7 @@ export function LoginPage() {
           <div className="my-auto grid items-center gap-8 py-8 xl:grid-cols-[1fr_0.85fr]">
             <div className="max-w-lg">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-200 rtl:normal-case rtl:tracking-normal"><span className="h-1.5 w-1.5 rounded-full bg-[#4FC3BA]" /> {copy.panel.badge}</div>
-              <h1 className="text-[38px] font-semibold leading-[1.14] tracking-[-0.035em] text-white rtl:leading-[1.75] rtl:tracking-normal xl:text-[44px]">{copy.panel.headlineLead}<br />{copy.panel.headlineTail}</h1>
+              <h1 className="text-[38px] font-semibold leading-[1.14] tracking-[-0.035em] text-white rtl:tracking-normal xl:text-[44px]">{copy.panel.headlineLead}<br />{copy.panel.headlineTail}</h1>
               <p className="mt-5 text-sm leading-7 text-slate-300">{copy.panel.tagline}</p>
               <div className="mt-9 space-y-5">
                 {highlights.map(({ icon: Icon, key }, index) => {
@@ -133,7 +133,7 @@ export function LoginPage() {
             <button type="button" onClick={() => replayWelcome()} className="mb-5 text-[11px] font-semibold text-slate-500 underline-offset-2 transition hover:text-[#138A83] hover:underline">{copy.backToWelcome}</button>
             <div className="mb-8">
               <div className="eyebrow mb-3">{copy.eyebrow}</div>
-              <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[#16324F] rtl:leading-[1.75] rtl:tracking-normal sm:text-[32px]">{copy.title}</h2>
+              <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[#16324F] rtl:tracking-normal sm:text-[32px]">{copy.title}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">{copy.intro}</p>
             </div>
 

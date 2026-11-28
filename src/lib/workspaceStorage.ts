@@ -195,7 +195,7 @@ function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
     && isString(entry.path, 300)
     && entry.path.startsWith('/')
     && !entry.path.includes('\\')
-    && isString(entry.label, 120)
+    && (entry.label === undefined || isString(entry.label, 120))
     && isString(entry.visitedAt, 40))
   if (!historyValid) return null
 

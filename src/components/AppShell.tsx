@@ -3,22 +3,13 @@ import { createPortal } from 'react-dom'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Activity,
-  BookOpen,
-  BookOpenText,
-  Dna,
-  FlaskConical,
   FolderOpen,
-  Globe2,
-  LayoutDashboard,
-  Library,
   LogOut,
   Menu,
-  Microscope,
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
   Sprout,
-  TrendingUp,
   Waves,
   X,
 } from 'lucide-react'
@@ -31,47 +22,10 @@ import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
 import { useLanguage } from '../i18n/LanguageContext'
+import { navLabel, useNavGroups } from '../lib/navigation'
 import { WorkspacePanel } from './WorkspacePanel'
 import { useDialogFocus } from './UI'
 import { replayWelcome } from './WelcomeScreen'
-
-interface NavItem {
-  path: string
-  simple: string
-  scientific: string
-  icon: typeof LayoutDashboard
-}
-
-/** Labels come from the active dictionary, so the navigation rebuilds when the language changes. */
-function useNavGroups(): { id: string; simple: string; scientific: string; items: NavItem[] }[] {
-  const { s } = useLanguage()
-  return [
-    {
-      id: 'explore',
-      simple: s.nav.exploreGroup,
-      scientific: s.nav.exploreGroupScientific,
-      items: [
-        { path: '/dashboard', simple: s.nav.home, scientific: s.nav.overview, icon: LayoutDashboard },
-        { path: '/develop', simple: s.nav.develop, scientific: s.nav.developScientific, icon: TrendingUp },
-        { path: '/investigation', simple: s.nav.investigationSimple, scientific: s.nav.investigation, icon: FlaskConical },
-        { path: '/explorer', simple: s.nav.discoverMicrobes, scientific: s.nav.amrExplorer, icon: Microscope },
-        { path: '/genes', simple: s.nav.exploreResistance, scientific: s.nav.geneLibrary, icon: Library },
-        { path: '/mechanisms', simple: s.nav.mechanisms, scientific: s.nav.mechanismsScientific, icon: Dna },
-        { path: '/one-health', simple: s.nav.oneHealth, scientific: s.nav.oneHealthScientific, icon: Globe2 },
-      ],
-    },
-    {
-      id: 'library',
-      simple: s.nav.libraryGroup,
-      scientific: s.nav.libraryGroupScientific,
-      items: [
-        { path: '/glossary', simple: s.nav.glossary, scientific: s.nav.glossaryScientific, icon: BookOpenText },
-        { path: '/stewardship', simple: s.nav.stewardship, scientific: s.nav.stewardshipScientific, icon: ShieldCheck },
-        { path: '/references', simple: s.nav.references, scientific: s.nav.referencesScientific, icon: BookOpen },
-      ],
-    },
-  ]
-}
 
 /** Level C control: Simple and Scientific views share one dataset and one route set. */
 function ViewModeSwitch() {
@@ -116,13 +70,13 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const collapsed = data.preferences.sidebarCollapsed
-  const pageLabel = labelFor(location.pathname, isSimple, navGroups, s)
+  const pageLabel = navLabel(location.pathname, isSimple, navGroups, s)
 
   useDialogFocus({ open: mobileOpen, onClose: () => setMobileOpen(false), panelRef: mobilePanelRef, initialFocusRef: mobileCloseRef })
 
   useEffect(() => {
-    recordHistory(`${location.pathname}${location.search}`, pageLabel)
-  }, [location.pathname, location.search, recordHistory, pageLabel])
+    recordHistory(`${location.pathname}${location.search}`)
+  }, [location.pathname, location.search, recordHistory])
 
   useEffect(() => {
     setMobileOpen(false)
@@ -289,15 +243,6 @@ export function AppShell() {
       </div>
     </GuidanceProvider>
   )
-}
-
-function labelFor(pathname: string, simple: boolean, groups: ReturnType<typeof useNavGroups>, s: ReturnType<typeof useLanguage>['s']) {
-  if (pathname.startsWith('/explorer/case/')) return s.nav.caseStudy
-  for (const group of groups) {
-    const match = group.items.find((item) => pathname.startsWith(item.path))
-    if (match) return simple ? match.simple : match.scientific
-  }
-  return simple ? s.meta.brand : s.nav.researchWorkspace
 }
 
 export function RequireAuth() {

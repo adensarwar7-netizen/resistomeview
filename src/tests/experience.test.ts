@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { LayoutDashboard } from 'lucide-react'
 import { createDefaultWorkspaceData, loadWorkspace, writeWorkspace, type StorageLike } from '../lib/workspaceStorage'
 import { guidanceTours, tourById, tourForPathname, validateTours } from '../lib/guidance'
+import { historyLabel } from '../lib/navigation'
+import { resolveTree } from '../i18n/core'
+import { en } from '../i18n/en'
+import { ur } from '../i18n/ur'
 import { glossary, glossaryById } from '../data/glossary'
 import { caseStudies } from '../data/cases'
 
@@ -164,5 +169,27 @@ describe('plain-language glossary', () => {
     expect(Object.keys(glossaryById).length).toBe(glossary.length)
     expect(glossaryById['efflux-pump'].term).toBe('Efflux pump')
     expect(glossaryById['evidence-layers'].plain).toMatch(/three different findings/i)
+  })
+})
+
+describe('titles for stored routes', () => {
+  const entry = { id: 'history-1', path: '/develop', label: 'How resistance develops', visitedAt: '2026-11-27T10:00:00.000Z' }
+  const groupsFor = (dictionary: typeof en) => [{
+    id: 'explore',
+    simple: dictionary.nav.exploreGroup,
+    scientific: dictionary.nav.exploreGroupScientific,
+    items: [{ path: '/develop', simple: dictionary.nav.develop, scientific: dictionary.nav.developScientific, icon: LayoutDashboard }],
+  }]
+
+  it('reads the title off the route so a switch of language restates history', () => {
+    expect(historyLabel(entry, true, groupsFor(en), en)).toBe('How resistance develops')
+    const urdu = resolveTree(en, ur, 'ur')
+    expect(urdu.nav.develop).not.toBe(en.nav.develop)
+    expect(historyLabel(entry, true, groupsFor(urdu), urdu)).toBe(urdu.nav.develop)
+  })
+
+  it('keeps the recorded snapshot only for routes the navigation no longer lists', () => {
+    expect(historyLabel({ ...entry, path: '/legacy-page' }, true, groupsFor(en), en)).toBe('How resistance develops')
+    expect(historyLabel({ ...entry, path: '/explorer/case/klebsiella' }, true, groupsFor(en), en)).toBe(en.nav.caseStudy)
   })
 })

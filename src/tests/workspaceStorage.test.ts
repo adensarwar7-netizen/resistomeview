@@ -118,6 +118,22 @@ describe('corruption and limits', () => {
     expect(loadWorkspace(workspaceId, storage).status).toBe('invalid')
   })
 
+  it('reads history rows written with and without the legacy label', () => {
+    const storage = new MemoryStorage()
+    const workspaceId = createGuest(storage)
+    const data = createDefaultWorkspaceData()
+    data.history.push(
+      { id: 'history-legacy', path: '/develop', label: 'How resistance develops', visitedAt: '2026-11-27T10:00:00.000Z' },
+      { id: 'history-current', path: '/glossary', visitedAt: '2026-11-27T10:01:00.000Z' },
+    )
+    expect(writeWorkspace(workspaceId, data, storage).ok).toBe(true)
+    const loaded = loadWorkspace(workspaceId, storage)
+    expect(loaded.status).toBe('ready')
+    if (loaded.status === 'ready') {
+      expect(loaded.data.history.map((entry) => entry.label)).toEqual(['How resistance develops', undefined])
+    }
+  })
+
   it('rejects oversized records', () => {
     const storage = new MemoryStorage()
     const workspaceId = 'rvw-oversize01'
