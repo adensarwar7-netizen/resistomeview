@@ -115,6 +115,21 @@ sign-in as the post-login destination. Nothing advances on a timer. Escape and t
 it; focus stays inside the overlay while it is open. A visitor who is already authenticated does not
 see the sign-in shortcut.
 
+Closed 2026-11-28: the staggered first load was written but did not run. `WelcomeScreen` spread the
+`rise` helper and then wrote its own `className` on the same element, and a JSX attribute written
+after a spread wins outright, so `welcome-rise` never reached the DOM. Measured in the preview build:
+`document.querySelectorAll('.welcome-rise').length` was 0 with full motion. Each element now carries
+the class in its own className template and the spread carries only the delay, so the ordering cannot
+silently drop it again, and `src/tests/welcomeMotion.test.ts` fails if that structure regresses.
+Re-measured on the same build: 7 elements with computed `animation-name: welcome-rise` at delays of
+0.06s, 0.13s, 0.20s, 0.27s, 0.34s, 0.41s and 0.48s, `welcome-eyebrow` still present next to the
+animation class, and 0 rise elements with `prefers-reduced-motion: reduce`.
+
+Observed, not changed: when the overlay unmounts, `document.activeElement` becomes `<body>`, so the
+first Tab after the intro lands on the sign-in header rather than the card. Nothing is trapped or
+lost, and no requirement asks for focus to be moved into the card, so this is left as a polish item
+instead of a fix folded into an animation commit.
+
 ## 10. How Demo Mode was tested
 
 Verified in the running app, not by reading code. From a cleared `localStorage`, the guest demo entry
@@ -161,6 +176,11 @@ the merged `main`, with the historical figures kept where they were written:
 The main chunk still trips Vite's 500 kB warning and is still left flagged. The route-chunk range widened
 because icon-only shared chunks are now emitted separately, which is why the low end moved from 8.59 kB
 to 0.30 kB; the largest page chunk is `DashboardPage` at 54.41 kB.
+
+Later the same day, after the welcome stagger fix described in section 9, the checks were run again on
+the merged tree: `npx tsc --noEmit` clean, `npx vitest run` 13 files and 99 tests, `npm run check:i18n`
+1056 of 1056, `npm run check:text` PASS, `npm run build` exit 0 in 13.72 s with the main chunk at
+629.81 kB (185.82 kB gzip). `npm audit` reports 0 vulnerabilities.
 
 ## 12. What remains incomplete or needs approval
 
