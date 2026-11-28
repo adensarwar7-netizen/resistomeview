@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpenText, Dna, Info, Languages, Lightbulb } from 'lucide-react'
+import { ArrowRight, BookOpenText, Dna, Gamepad2, Info, Languages, Lightbulb } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
+import { DiscoverPlayPlayer } from '../components/DiscoverPlayPlayer'
+import { RESISTOME_QUEST_PATH, resistomeQuestEntryCopy } from '../features/resistome-quest/entry-copy'
 import { ResistanceSequence } from '../components/ResistanceSequence'
 import { TermHint } from '../components/Experience'
 import { termToExplanation } from '../data/glossary'
@@ -15,6 +17,7 @@ const PAGE_TERMS = ['resistance-gene', 'gene-transfer', 'plasmid', 'susceptibili
 export function DevelopPage() {
   const navigate = useNavigate()
   const { s, language } = useLanguage()
+  const quest = resistomeQuestEntryCopy(language)
   const hints = useMemo(
     () => PAGE_TERMS.map((id) => localizedGlossaryTerm(id, language)).filter((item): item is GlossaryTerm => item !== undefined),
     [language],
@@ -39,6 +42,10 @@ export function DevelopPage() {
       />
 
       <div className="mb-6">
+        <DiscoverPlayPlayer videoId="understanding-amr" showNova />
+      </div>
+
+      <div className="mb-6">
         <ResistanceSequence terms={chips} />
       </div>
 
@@ -60,6 +67,26 @@ export function DevelopPage() {
           <div className="mt-4">{renderHint('gene-transfer')}</div>
         </section>
       </div>
+
+      <div className="mt-4">
+        <DiscoverPlayPlayer videoId="horizontal-gene-transfer" />
+      </div>
+
+      <section data-rovi="develop-quest" className="card mt-4 p-5">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-[#D69B36]"><Gamepad2 size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">{quest.kicker}</p>
+            <h2 className="mt-1 text-sm font-semibold text-[#16324F]">{quest.title}</h2>
+            <p className="mt-1 text-xs leading-6 text-slate-600">{quest.body}</p>
+            <p className="mt-2 text-[11px] text-slate-500">{quest.note}</p>
+            <button type="button" onClick={() => navigate(RESISTOME_QUEST_PATH)} className="btn-primary mt-3">
+              {quest.cta}
+              <ArrowRight size={14} className="rtl:-scale-x-100" />
+            </button>
+          </div>
+        </div>
+      </section>
 
       <section data-rovi="develop-terms" className="card mt-4 p-5">
         <div className="mb-4 flex items-center gap-2">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Dna, Info, Layers3 } from 'lucide-react'
 import { PageHeader, Badge } from '../components/Logo'
+import { DiscoverPlayPlayer } from '../components/DiscoverPlayPlayer'
 import { MechanismDiagram } from '../components/MechanismDiagram'
 import { Drawer, Modal } from '../components/UI'
 import { GeneDetail } from '../components/GeneDetail'
@@ -9,6 +10,7 @@ import { ScientificEvidence } from '../components/ScientificEvidence'
 import { TermHint } from '../components/Experience'
 import { termToExplanation } from '../data/glossary'
 import { localizedGenes, localizedGlossaryTerm, localizedMechanisms } from '../data/localized'
+import { videoForMechanism } from '../data/discoverPlay'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useExperience } from '../context/useExperience'
@@ -38,6 +40,7 @@ export function MechanismsPage() {
   const [activeStep, setActiveStep] = useState(() => data.preferences.mechanismId === selected.id ? data.preferences.activeStep : 0)
   const [selectedGene, setSelectedGene] = useState<Gene | null>(null)
   const [showGuide, setShowGuide] = useState(false)
+  const selectedVideo = videoForMechanism(selected.id)
 
   useEffect(() => {
     setActiveStep(data.preferences.mechanismId === selected.id ? data.preferences.activeStep : 0)
@@ -108,6 +111,7 @@ export function MechanismsPage() {
                 <p className="mt-2 text-sm leading-6 text-slate-600">{selected.steps[activeStep].description}</p>
                 {isSimple && (MECHANISM_TERMS[selected.id] ?? []).map((termId) => { const term = localizedGlossaryTerm(termId, language); return term ? <div key={termId} className="mt-3"><TermHint term={term.label} explanation={termToExplanation(term)} compact /></div> : null })}
               </div>
+              {selectedVideo && <div className="mt-5"><DiscoverPlayPlayer key={selected.id} video={selectedVideo} headingLevel={3} /></div>}
             </div>
           </section>
 

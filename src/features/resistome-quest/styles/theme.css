@@ -1,0 +1,444 @@
+/* Warm, bright, hand-painted cozy indie palette and tactile animations */
+.rq-root {
+  --rq-cream: #fff7eb;
+  --rq-paper: #fffaf2;
+  --rq-parchment: #f6ead6;
+  --rq-peach: #ffe3cc;
+  --rq-butter: #fae094;
+  --rq-amber: #f0a84b;
+  --rq-amber-soft: #fde4ae;
+  --rq-teal: #3f8286;
+  --rq-teal-deep: #2c6165;
+  --rq-mint: #d8efe6;
+  --rq-coral: #ee8270;
+  --rq-terracotta: #d16552;
+  --rq-lavender: #dcd6ec;
+  --rq-indigo: #393752;
+  --rq-sage: #678f6c;
+  --rq-sage-soft: #dff0df;
+  --rq-ink: #383044;
+  --rq-ink-muted: #6e657a;
+  --rq-line: rgba(56, 48, 68, 0.14);
+  --rq-shadow: rgba(56, 48, 68, 0.11);
+
+  --rq-font-display: "Palatino Linotype", "Book Antiqua", "Georgia", serif;
+  --rq-font-body: "Trebuchet MS", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --rq-font-mono: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+  --rq-font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaliq", "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
+
+  box-sizing: border-box;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--rq-font-body);
+  color: var(--rq-ink);
+  background-color: var(--rq-cream);
+}
+
+.rq-root,
+.rq-root *,
+.rq-root *::before,
+.rq-root *::after {
+  box-sizing: border-box;
+}
+
+.rq-root button,
+.rq-root input,
+.rq-root select,
+.rq-root textarea {
+  font: inherit;
+}
+
+.rq-root :focus-visible {
+  outline: 2px solid var(--rq-teal);
+  outline-offset: 2px;
+}
+
+.rq-root[dir="rtl"] {
+  font-family: var(--rq-font-urdu);
+  line-height: 1.9;
+}
+
+.rq-display {
+  font-family: var(--rq-font-display);
+  text-wrap: balance;
+}
+
+.rq-root[dir="rtl"] .rq-display {
+  font-family: var(--rq-font-urdu);
+}
+
+.rq-mono {
+  font-family: var(--rq-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft hand-painted watercolor paper grain */
+.rq-paper-grain {
+  background-image: radial-gradient(rgba(56, 48, 68, 0.032) 1px, transparent 0),
+    radial-gradient(rgba(209, 101, 82, 0.025) 1px, transparent 0);
+  background-size: 22px 22px, 33px 33px;
+  background-position: 0 0, 11px 14px;
+}
+
+.rq-painted-panel {
+  background-color: var(--rq-paper);
+  border: 1.5px solid var(--rq-line);
+  box-shadow: 0 10px 26px -12px var(--rq-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Tactile indie button squash */
+.rq-pressable {
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease, background-color 160ms ease;
+}
+
+.rq-pressable:active {
+  transform: scale(0.95);
+}
+
+/* Character & Scene Compositor-Only Loops */
+@keyframes rq-breathe {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: translateY(-2px) scaleY(1.02) scaleX(0.99);
+  }
+}
+
+@keyframes rq-hop-in {
+  0% {
+    transform: translateY(10px) scale(0.94, 1.05);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(-4px) scale(1.04, 0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0px) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-wave-arm {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes rq-sway {
+  0%, 100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes rq-blink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes rq-mote {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(16px, -38px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rq-steam {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(4px, -18px, 0) scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes rq-talk {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes rq-pop-in {
+  0% {
+    transform: scale(0.84) translateY(8px);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04) translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-stamp {
+  0% {
+    transform: scale(1.55) rotate(-10deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.94) rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-hand-nudge {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4px, -6px, 0) scale(0.94);
+  }
+}
+
+@keyframes rq-clue-fly {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(110px, -140px, 0) scale(0.85);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(200px, -220px, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes rq-notebook-bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16) rotate(-4deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(2deg);
+  }
+}
+
+/* Scene Transition Keyframes (transform + opacity only) */
+@keyframes rq-scene-iris {
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-scene-pan {
+  0% {
+    transform: translate3d(38px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-scene-zoom {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-scene-curtain {
+  0% {
+    transform: translate3d(0, 26px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes rq-page-turn {
+  0% {
+    transform: perspective(900px) rotateY(-14deg) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.rq-anim-breathe {
+  animation: rq-breathe 4.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.rq-anim-hop-in {
+  animation: rq-hop-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.rq-anim-wave {
+  animation: rq-wave-arm 1.6s ease-in-out infinite;
+  transform-origin: 78% 72%;
+}
+
+.rq-anim-sway {
+  animation: rq-sway 4.8s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.rq-anim-blink {
+  animation: rq-blink 4.3s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.rq-anim-talk {
+  animation: rq-talk 0.26s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.rq-anim-mote {
+  animation: rq-mote 8.5s linear infinite;
+}
+
+.rq-anim-steam {
+  animation: rq-steam 3.2s ease-out infinite;
+}
+
+.rq-anim-pop {
+  animation: rq-pop-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.rq-anim-stamp {
+  animation: rq-stamp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-anim-hand {
+  animation: rq-hand-nudge 1.2s ease-in-out infinite;
+}
+
+.rq-anim-clue-fly {
+  animation: rq-clue-fly 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rq-anim-notebook-bounce {
+  animation: rq-notebook-bounce 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rq-trans-iris {
+  animation: rq-scene-iris 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-trans-pan {
+  animation: rq-scene-pan 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-trans-zoom {
+  animation: rq-scene-zoom 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-trans-curtain {
+  animation: rq-scene-curtain 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-trans-page {
+  animation: rq-page-turn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rq-paused-anims *,
+.rq-reduced-motion * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-anim-breathe,
+  .rq-anim-hop-in,
+  .rq-anim-wave,
+  .rq-anim-sway,
+  .rq-anim-blink,
+  .rq-anim-talk,
+  .rq-anim-mote,
+  .rq-anim-steam,
+  .rq-anim-pop,
+  .rq-anim-stamp,
+  .rq-anim-hand,
+  .rq-anim-clue-fly,
+  .rq-anim-notebook-bounce,
+  .rq-trans-iris,
+  .rq-trans-pan,
+  .rq-trans-zoom,
+  .rq-trans-curtain,
+  .rq-trans-page {
+    animation: none !important;
+  }
+}
+
+.rq-lab-hotspot {
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
+}
+
+.rq-lab-hotspot:hover,
+.rq-lab-hotspot:focus-visible {
+  transform: translateY(-4px) scale(1.03);
+  outline: none;
+}
+
+.rq-lab-hotspot:active {
+  transform: scale(0.96);
+}
+
+/* Phone width: brand group and tool nav are both shrink-exempt, so the row wraps instead of
+   pushing the last tool button outside the horizontally clipped .rq-root. The nav is also tightened
+   enough that all six tools fit a 360px screen without needing the sideways scroll kept as a net. */
+@media (max-width: 480px) {
+  .rq-root header > div { flex-wrap: wrap; row-gap: 4px; }
+  .rq-root header nav { gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .rq-root header nav button { padding-inline: 6px; }
+  .rq-root header nav::-webkit-scrollbar { display: none; }
+}
