@@ -18,8 +18,11 @@ Understanding antimicrobial resistance means connecting a resistance finding to 
 - Switch between Simple View (plain language, default) and Scientific View (identifiers, datasets, charts, metadata, and references inline) with the Simple | Scientific control in the header. The choice is remembered per workspace.
 - Use the ROVI in-app guide: a robot helper that leads short tours of each page from the "Guide me" button in the header. Tours act only when the visitor clicks, and guidance can be disabled per workspace.
 - Explore a dashboard with summary metrics and charts, three case studies (ESBL resistance, environmental AMR surveillance, efflux pumps), a gene library of eight resistance determinants (blaCTX-M, blaTEM, blaSHV, mecA, vanA, tetA, sul1, acrB) with search, filters, and evidence panels, and six molecular mechanisms as step-through diagrams.
+- Follow how resistance develops on a five-step introductory model ("How resistance develops"), and look up terms as you go in the glossary of 15 definitions.
+- Work in the Investigation workspace: choose one of four investigation topics, build an evidence map of 22 nodes, and keep the analysis in the browser.
 - Compare human, animal, and environmental sectors in the One Health observatory, and read the stewardship section (WHO AWaRe concepts) with a clearly labelled simulated MIC and breakpoint comparison.
-- Read bilingual educational sections in English and Urdu, and check 27 reference records, each with a verification status, review date, and limitations.
+- Read the whole application in English or Urdu. Every interface string has an Urdu counterpart (1021 of 1021, measured by `npm run check:i18n`), and Urdu renders right-to-left in Nastaliq throughout, including the charts' labels and tooltips. Gene symbols, Latin organism names, and MIC notation stay in Latin script inside Urdu sentences, as scientific convention requires.
+- Check 27 reference records, each with a verification status, review date, and limitations.
 - Save work to local guest workspaces: bookmarks, notes, analyses, history, and preferences stay in the browser under an rvw- identifier. The workspace panel can restore a workspace by its identifier or clear one workspace without touching the others.
 - Turn non-essential animation on or off in the header; the application also respects the operating system reduced-motion preference.
 
@@ -43,8 +46,9 @@ npm install
 npm run dev         # development server at http://localhost:5173
 npm run build       # TypeScript build check, then production build
 npm run preview     # serve the production build locally
-npm test            # text check, then the Vitest suite
+npm test            # text check and i18n coverage check, then the Vitest suite
 npm run check:text  # text safeguard: fails on banned dash characters
+npm run check:i18n  # fails if any English interface string has no Urdu counterpart
 ```
 
 No environment variables, backend, or database are required.
@@ -81,6 +85,12 @@ The following files are kept in the private repository and are not part of the p
 
 - docs/PHASE_2_VALIDATION_REPORT.md: internal functional validation report (test results, runtime checks, fixes, and open items).
 - docs/PHASE_3A_UX_REPORT.md: internal user-experience report (Simple/Scientific views, ROVI and Nova guidance, workspace storage behaviour, motion control).
+- docs/PRODUCT_TRANSFORMATION_REPORT.md: record of the bilingual, investigation-workspace, and visual redesign stages, with the evidence behind each claim.
+- docs/I18N_CONVENTIONS.md: how English and Urdu are structured, and the rules a component must follow to stay readable in Nastaliq.
+- docs/BRAND_AND_RELEASE_READINESS.md: brand, text safeguards, build and test state, accessibility coverage.
+- docs/COMPETITIVE_POSITIONING.md: how the tool relates to public AMR databases, and what is actually bundled.
+- docs/DEPLOYMENT_READINESS.md: hosting audit and recommendation. Nothing is published without the owner's approval.
+- docs/DEMO_VIDEO_SCRIPT.md and docs/DEMO_VIDEO_STORYBOARD.md: planned demo recording.
 - docs/SCIENTIFIC_REVIEW_CHECKLIST.md: checklist prepared for a future independent scientific reviewer; it is not evidence of review.
 - docs/TEST_DATA_PROVENANCE.md: provenance and review status of the bundled references and simulated values.
 - docs/README_MINIMISATION_NOTES.md: record of what was removed from the public README and where it now lives.

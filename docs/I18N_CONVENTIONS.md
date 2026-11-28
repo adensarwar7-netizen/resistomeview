@@ -49,6 +49,41 @@ rules in `src/index.css` `[dir="rtl"]` blocks do the rest.
 - `uppercase tracking-[…]` breaks Nastaliq. `.eyebrow` and `.field-label` are neutralised globally;
   for an inline arbitrary `tracking-*` add `${isUrdu ? '!tracking-normal' : ''}`.
 
+### Line height
+
+One baseline in `src/index.css` owns the Nastaliq line boxes; components do not set their own.
+
+```css
+[dir="rtl"] :is(h1, h2, h3, h4, h5, h6) { line-height: 1.8; }
+[dir="rtl"] :is(p, li, dd, dt, figcaption, blockquote) { line-height: 1.95; }
+```
+
+Nastaliq needs a taller box than Latin at the same point size, and a Tailwind font-size shorthand
+carries a box sized for Latin (`text-2xl` gives 32px, `text-xs` gives 16px), so without a baseline
+every heading and paragraph silently collides in Urdu.
+
+The selector form is load-bearing:
+
+- `[dir="rtl"] :is(h1…)` is specificity (0,1,1). That is what beats the shorthands, including a
+  responsive variant such as `sm:text-2xl`, which is emitted after this file.
+- `[dir="rtl"] :where(h1…)` is (0,1,0) and **loses** to those responsive variants. Tested: with
+  `:where`, a `sm:text-2xl` heading came back 24px/32px (ratio 1.33) instead of 1.8.
+- `[dir="rtl"] .leading-4/5/6` is (0,2,0) and outranks the baseline, so a component holding one of
+  those utilities needs the important form to escape it.
+
+So to override the baseline on one element, use the important variant:
+
+```tsx
+<h1 className="text-[26px] leading-[1.12] rtl:!leading-[2] sm:text-[40px]">
+```
+
+A plain `rtl:leading-*` is outranked by the baseline and is silently ignored. Controls (buttons,
+inputs, fixed-height chips) are deliberately outside the baseline: a taller line inside a fixed
+height clips the glyph instead of wrapping it.
+
+Audit command, run against the built app: walk every route in Urdu, read `getComputedStyle` for
+each heading and prose element, and report any ratio under 1.7 or any `scrollWidth > clientWidth`.
+
 ## Urdu voice
 
 Natural Pakistani Urdu, not a word-for-word rendering of the English sentence. Rewrite the clause

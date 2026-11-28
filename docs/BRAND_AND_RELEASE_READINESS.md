@@ -69,12 +69,19 @@ Current result: `PASS`, `escape check: no em-dash escape sequences in source tex
 | Check | Command | Result |
 | --- | --- | --- |
 | Type check | `npx tsc -b` | Pass, no errors |
-| Unit tests | `npx vitest run` | 5 files, 55 tests passed |
-| Typography | `npm run check:text` | Pass, all three stages |
-| Production build | `npm run build` | Pass. Largest chunks `chartData` 399.66 kB (gzip 108.69 kB) and `index` 315.06 kB (gzip 97.90 kB) |
+| Unit tests | `npx vitest run` | 6 files, 67 tests passed |
+| i18n coverage | `npm run check:i18n` | 1021 English interface strings, 1021 with Urdu (100%) |
+| Typography | `npm run check:text` | Pass, all three stages, 108 text files across 11 top-level paths |
+| Production build | `npm run build` | Pass, 10.3 s. Largest chunks `index` 618.48 kB (gzip 181.74 kB) and `chartData` 399.70 kB (gzip 108.70 kB) |
 | New dependencies | `package.json` | None. Runtime dependencies remain lucide-react, react, react-dom, react-router-dom, recharts |
 
-The main chunk grew from 290.39 kB to 315.06 kB because NOVA, the welcome screen, and the demo chooser are part of the initial bundle. A temporary vitest spec for the typography rule was removed: the project does not depend on `@types/node`, and a Node script keeps `src` free of node-only code.
+The main chunk grew from 315.06 kB to 618.48 kB (gzip 97.90 kB to 181.74 kB). Both complete
+dictionaries are statically imported, because a language switch must not need a round trip, and
+`resolveTree` deep-merges the Urdu patch over the English base at render time. So every visitor
+carries both languages to read one. Vite flags the chunk at its 500 kB warning limit, and it is
+left flagged rather than silently raised: splitting the dictionaries per language would need a
+loading state on every switch, which the offline-first posture does not want. The route components
+are separate chunks and stay 8 to 55 kB.
 
 ## 5. Accessibility
 

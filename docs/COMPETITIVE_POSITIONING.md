@@ -76,7 +76,9 @@ What is actually bundled, as counts of records in this repository, not as a data
 | Investigation topics and evidence-map nodes | `src/data/investigationTopics.ts` | 4 topics, 22 nodes |
 | Glossary terms | `src/data/glossary.ts` | 15 |
 | Guide sections, simulated MIC results, AWaRe category notes | `src/data/education.ts` | 5, 2, 3 |
-| Interface strings with Urdu counterparts | `src/i18n/`, measured by `npm run check:i18n` | 957 of 957 |
+| Resistance development stages, layperson framing | `src/i18n/en.ts` `develop.stages` | 5 |
+| Interface strings with Urdu counterparts | `src/i18n/`, measured by `npm run check:i18n` | 1021 of 1021 |
+| Curated records carrying a prose overlay in Urdu | `src/data/ur/*.ts` | 9 files |
 
 The 27 reference records break down as 15 pointing at CARD, 6 pointing at WHO (AWaRe, One Health,
 the AMR fact sheet and the GLASS programme page), 2 pointing at EUCAST, 2 pointing at NCBI, and 2
