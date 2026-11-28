@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react'
 import { Dna } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export function Logo({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
+  const { s, isUrdu } = useLanguage()
   return (
     <div className="flex items-center gap-3">
       <div className={`relative flex ${compact ? 'h-9 w-9' : 'h-11 w-11'} shrink-0 items-center justify-center rounded-xl ${light ? 'bg-white/10 text-teal-200 ring-1 ring-white/15' : 'bg-[#16324F] text-teal-200'}`}>
         <Dna size={compact ? 20 : 25} strokeWidth={1.8} />
-        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#138A83]" />
+        <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#138A83]" />
       </div>
       {!compact && (
         <div className="leading-none">
-          <div className={`text-[17px] font-bold tracking-[-0.02em] ${light ? 'text-white' : 'text-[#16324F]'}`}>ResistomeView</div>
-          <div className={`mt-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] ${light ? 'text-slate-300' : 'text-slate-500'}`}>One Health AMR Explorer</div>
+          {/* The brand name is a proper noun and keeps its Latin spelling in both languages. */}
+          <div dir="ltr" className={`text-[17px] font-bold tracking-[-0.02em] ${light ? 'text-white' : 'text-[#16324F]'}`}>{s.meta.brand}</div>
+          <div className={`mt-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] ${light ? 'text-slate-300' : 'text-slate-500'} ${isUrdu ? 'urdu !normal-case !tracking-normal text-[11px]' : ''}`}>{s.meta.tagline}</div>
         </div>
       )}
     </div>
@@ -33,7 +36,7 @@ export function PageHeader({
     <div className="mb-7 flex flex-col justify-between gap-5 md:flex-row md:items-end">
       <div className="max-w-3xl">
         <div className="eyebrow mb-2.5">{eyebrow}</div>
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#16324F] sm:text-[30px]">{title}</h1>
+        <h1 className="text-2xl font-semibold ltr:tracking-[-0.025em] text-[#16324F] sm:text-[30px]">{title}</h1>
         {description && <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
@@ -72,7 +75,7 @@ export function SectionHeading({
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-base font-semibold tracking-[-0.01em] text-[#16324F]">{title}</h2>
+        <h2 className="text-base font-semibold ltr:tracking-[-0.01em] text-[#16324F]">{title}</h2>
         {description && <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>}
       </div>
       {action}

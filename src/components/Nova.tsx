@@ -1,3 +1,5 @@
+import { en } from '../i18n/en'
+import { useLanguage } from '../i18n/LanguageContext'
 import type { RoviState } from './Rovi'
 
 export type NovaState =
@@ -11,17 +13,12 @@ export type NovaState =
   | 'resting'
   | 'transitioning'
 
-export const novaStateLabels: Record<NovaState, string> = {
-  idle: 'Nova floats quietly nearby.',
-  greeting: 'Nova welcomes you to ResistomeView.',
-  looking: 'Nova is looking around this screen.',
-  pointing: 'Nova is pointing at the highlighted area.',
-  guiding: 'Nova is leading you to the next part of the tour.',
-  explaining: 'Nova is explaining what you are seeing.',
-  celebrating: 'Nova marks the step you just completed.',
-  resting: 'Nova is resting. The tour can be resumed at any time.',
-  transitioning: 'Nova is moving to the next part of the application.',
-}
+/**
+ * English fallback for consumers that render outside the language provider or that need a
+ * static string. In the component the label always comes from the resolved dictionary so that
+ * NOVA speaks the selected language.
+ */
+export const novaStateLabels: Record<NovaState, string> = en.assist.nova.states
 
 /**
  * Existing tour steps describe motion with the ROVI state vocabulary. NOVA presents
@@ -82,8 +79,10 @@ function Eyes({ state }: { state: NovaState }) {
 /**
  * NOVA: the organic microscopic explorer that leads the welcome screen and Demo Mode.
  * Deliberately not a robot, so it stays visually distinct from ROVI the robot helper.
+ * Only the accessible label is localized; the drawing, timings and sizes are untouched.
  */
 export function Nova({ state = 'idle', size = 120, animate = true, className = '' }: NovaProps) {
+  const { s } = useLanguage()
   const height = size * 1.25
   const corePulse = animate && (state === 'celebrating' || state === 'explaining' || state === 'greeting')
   const drifting = animate && (state === 'transitioning' || state === 'guiding')
@@ -94,7 +93,7 @@ export function Nova({ state = 'idle', size = 120, animate = true, className = '
       viewBox="0 0 120 150"
       className={className}
       role="img"
-      aria-label={novaStateLabels[state]}
+      aria-label={s.assist.nova.states[state]}
       focusable="false"
     >
       <defs>

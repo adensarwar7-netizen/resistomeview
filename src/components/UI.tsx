@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const dialogStack: symbol[] = []
 let scrollLocks = 0
@@ -103,6 +104,7 @@ export function Drawer({
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
+  const { s } = useLanguage()
   useDialogFocus({ open, onClose, panelRef, initialFocusRef: closeRef })
 
   if (!open) return null
@@ -110,13 +112,13 @@ export function Drawer({
   return createPortal(
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 h-full w-full cursor-default bg-[#0B2239]/35 backdrop-blur-[2px]" onClick={onClose} />
-      <div ref={panelRef} tabIndex={-1} className="animate-drawer-in absolute inset-y-0 right-0 flex w-full max-w-xl flex-col border-l border-slate-200 bg-[#F8FAFC] shadow-2xl outline-none">
+      <div ref={panelRef} tabIndex={-1} className="animate-drawer-in absolute inset-y-0 end-0 flex w-full max-w-xl flex-col border-s border-slate-200 bg-[#F8FAFC] shadow-2xl outline-none">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-7">
           <div>
             <h2 id={titleId} className="text-xl font-semibold tracking-[-0.02em] text-[#16324F]">{title}</h2>
             {subtitle && <p className="mt-1.5 text-xs leading-5 text-slate-500">{subtitle}</p>}
           </div>
-          <button ref={closeRef} type="button" className="icon-button -mr-1 shrink-0" onClick={onClose} aria-label="Close panel"><X size={20} /></button>
+          <button ref={closeRef} type="button" className="icon-button -me-1 shrink-0" onClick={onClose} aria-label={s.common.close}><X size={20} className="rtl:-scale-x-100" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">{children}</div>
         {footer && <div className="border-t border-slate-200 bg-white px-5 py-4 sm:px-7">{footer}</div>}
@@ -140,6 +142,7 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
+  const { s } = useLanguage()
   useDialogFocus({ open, onClose, panelRef, initialFocusRef: closeRef })
 
   if (!open) return null
@@ -150,7 +153,7 @@ export function Modal({
       <div ref={panelRef} tabIndex={-1} className="animate-page-in relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/60 bg-white p-6 shadow-2xl outline-none sm:p-8">
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold tracking-[-0.02em] text-[#16324F]">{title}</h2>
-          <button ref={closeRef} type="button" className="icon-button -mr-2 -mt-2" onClick={onClose} aria-label="Close explanation"><X size={20} /></button>
+          <button ref={closeRef} type="button" className="icon-button -me-2 -mt-2" onClick={onClose} aria-label={s.common.close}><X size={20} className="rtl:-scale-x-100" /></button>
         </div>
         {children}
       </div>

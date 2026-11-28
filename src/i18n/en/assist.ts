@@ -1,0 +1,91 @@
+/**
+ * Interface strings for the assistive layer: the two characters (NOVA and ROVI), the workspace
+ * drawer, the layered learning guide, the error boundary and the not-found screen.
+ * Character state names stay in English inside the code; only these labels are user-facing.
+ */
+export const assist = {
+  nova: {
+    /** Spoken by the SVG's accessible name, one entry per NOVA state. */
+    states: {
+      idle: 'Nova floats quietly nearby.',
+      greeting: 'Nova welcomes you to ResistomeView.',
+      looking: 'Nova is looking around this screen.',
+      pointing: 'Nova is pointing at the highlighted area.',
+      guiding: 'Nova is leading you to the next part of the tour.',
+      explaining: 'Nova is explaining what you are seeing.',
+      celebrating: 'Nova marks the step you just completed.',
+      resting: 'Nova is resting. The tour can be resumed at any time.',
+      transitioning: 'Nova is moving to the next part of the application.',
+    },
+  },
+  rovi: {
+    /** Spoken by the SVG's accessible name, one entry per ROVI state. */
+    states: {
+      idle: 'Rovi is resting nearby, ready to help.',
+      greeting: 'Rovi says hello.',
+      walking: 'Rovi is moving to the next part of the activity.',
+      pointing: 'Rovi is pointing at the highlighted area.',
+      explaining: 'Rovi is explaining this part of the screen.',
+      observing: 'Rovi is looking at the visualisation with you.',
+      celebrating: 'Rovi marks the step you just finished.',
+      thinking: 'Rovi is checking what is on the screen.',
+      resting: 'Rovi is paused. Guidance can be restarted at any time.',
+    },
+  },
+  panel: {
+    activeId: 'Active workspace identifier',
+    idHelp: 'Keep this ID to return after signing out. It separates local records; it is not a secure account or protection from someone with unrestricted access to this browser profile.',
+    copyBlocked: 'Clipboard access is unavailable. Select and copy the ID manually.',
+    savedHeading: 'Saved records',
+    noSaved: 'Save a case or gene marker to keep it here.',
+    savedMeta: '{type} · saved {date}',
+    typeCase: 'case',
+    typeGene: 'gene',
+    removeBookmark: 'Remove {label} bookmark',
+    analysisHeading: 'Custom research analysis',
+    analysisTitleLabel: 'Title',
+    analysisTitlePlaceholder: 'e.g., Compare evidence layers',
+    questionLabel: 'Research question',
+    questionPlaceholder: 'What would you like to compare or investigate?',
+    linkCaseLabel: 'Link analysis to a case',
+    noLinkedCase: 'No linked case',
+    linkGeneLabel: 'Link analysis to a gene',
+    noLinkedGene: 'No linked gene',
+    workingNotesLabel: 'Working notes',
+    workingNotesPlaceholder: 'Record observations, uncertainties, and next questions.',
+    analysisRequired: 'Add a title and research question. Workspace storage must also be ready.',
+    saveAnalysis: 'Save analysis',
+    savedOn: 'Saved {date}',
+    deleteAnalysis: 'Delete analysis {label}',
+    caseLinked: 'Case linked',
+    geneLinked: 'Gene linked',
+    caseNotesHeading: 'Case notes',
+    noCaseNotes: 'Notes added on a case analysis page appear here.',
+    caseNoteFallback: 'Case note',
+    deleteNote: 'Delete note',
+    historyHeading: 'Recent local history',
+    noHistoryEntries: 'Visited pages will appear here.',
+    confirmClear: 'Confirm clearing {id}?',
+    clearDataCta: 'Clear workspace data…',
+  },
+  guide: {
+    eyebrow: 'English & Urdu',
+    title: 'Foundational learning guide',
+    languageGroup: 'Guide language',
+    intro: 'Open each topic to read a concise explanation and its key learning points.',
+    topicCount: '{count} topics',
+    disclaimer: 'This guide is for general education. It does not diagnose infection or recommend treatment. Seek qualified healthcare or veterinary advice for individual decisions.',
+  },
+  boundary: {
+    eyebrow: 'Section unavailable',
+    title: 'This educational section could not be loaded',
+    body: 'Try reloading the workspace. If the problem persists, return to the overview and select the section again. Diagnostic details are recorded in the browser console for technical review.',
+    reload: 'Reload section',
+  },
+  notFound: {
+    eyebrow: '404 · Page not found',
+    title: 'This research path does not exist',
+    body: 'The address may be incomplete, or the selected educational resource is not available.',
+    returnHome: 'Return to Overview',
+  },
+} as const

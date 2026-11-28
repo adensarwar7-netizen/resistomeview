@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { Compass, Sparkles, X, Zap } from 'lucide-react'
@@ -6,6 +6,8 @@ import { Nova } from './Nova'
 import { useGuidance } from './RoviGuide'
 import { useDialogFocus } from './UI'
 import { useExperience } from '../context/useExperience'
+import { useLanguage } from '../i18n/LanguageContext'
+import { tourById } from '../lib/guidance'
 
 export const DEMO_OPEN_EVENT = 'rvw:demo-open'
 
@@ -14,31 +16,17 @@ export function openDemoMode() {
   window.dispatchEvent(new CustomEvent(DEMO_OPEN_EVENT))
 }
 
-const options = [
-  {
-    id: 'demo-guided',
-    icon: Compass,
-    title: 'Guided Tour',
-    duration: 'About 2 to 3 minutes',
-    text: 'Nova leads you through the real application, one working screen at a time.',
-  },
-  {
-    id: 'demo-quick',
-    icon: Zap,
-    title: 'Quick Tour',
-    duration: 'About 45 to 60 seconds',
-    text: 'The shortest useful path through the main capabilities of ResistomeView.',
-  },
-] as const
-
 /**
  * Demo Mode entry. It starts the existing guidance tours with Nova as presenter, so the
- * demonstration highlights real components rather than a mock-up of them.
+ * demonstration highlights real components rather than a mock-up of them. The sheet copy comes
+ * from the interface dictionary and each card is only offered when its tour really exists in the
+ * active language, so an Urdu reader is never invited into a tour that would fall back to English.
  */
 export function DemoLauncher() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { start, active } = useGuidance()
   const { animate } = useExperience()
+  const { s, isUrdu, language } = useLanguage()
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -59,6 +47,12 @@ export function DemoLauncher() {
     return () => window.removeEventListener(DEMO_OPEN_EVENT, onOpen)
   }, [])
 
+  // The tours themselves are resolved in the active language; the sheet only supplies chrome.
+  const options = useMemo(() => ([
+    { id: 'demo-guided', icon: Compass, title: s.demo.guided, duration: s.tours.demo.guidedDuration, text: s.demo.guidedText },
+    { id: 'demo-quick', icon: Zap, title: s.demo.quick, duration: s.tours.demo.quickDuration, text: s.demo.quickText },
+  ] as const).flatMap((option) => (tourById(option.id, language) ? [option] : [])), [s, language])
+
   if (!open || typeof document === 'undefined') return null
 
   const choose = (tourId: string) => {
@@ -67,17 +61,17 @@ export function DemoLauncher() {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Demo Mode">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={s.tour.chooseTour}>
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-[#172B3A]/45 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
       <div ref={panelRef} className="animate-page-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#DDF4EF] bg-[#FAF9F5] shadow-2xl">
         <div className="flex items-start gap-3 border-b border-[#DDF4EF] bg-white px-5 py-4">
           <div aria-hidden="true" className="shrink-0"><Nova state="greeting" size={54} animate={animate} /></div>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0F766E]">Explore Demo</div>
-            <h2 className="mt-1 text-base font-semibold text-[#172B3A]">Take a guided tour of ResistomeView</h2>
-            <p className="mt-1.5 text-[11px] leading-5 text-[#64748B]">Take a guided tour and discover how ResistomeView makes antimicrobial resistance and molecular mechanisms easier to explore.</p>
+            <div className={`text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0F766E] ${isUrdu ? '!tracking-normal' : ''}`}>{s.demo.title}</div>
+            <h2 className="mt-1 text-base font-semibold text-[#172B3A]">{s.tours.demo.headline}</h2>
+            <p className="mt-1.5 text-[11px] leading-5 text-[#64748B]">{s.demo.description}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close Demo Mode" className="icon-button h-8 w-8 shrink-0"><X size={16} /></button>
+          <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={s.tours.demo.close} className="icon-button h-8 w-8 shrink-0"><X size={16} className="rtl:-scale-x-100" /></button>
         </div>
 
         <div className="space-y-2.5 px-5 py-4">
@@ -86,13 +80,13 @@ export function DemoLauncher() {
               key={id}
               type="button"
               onClick={() => choose(id)}
-              className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-[#0F766E]/45 hover:bg-[#DDF4EF]/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+              className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-start transition hover:border-[#0F766E]/45 hover:bg-[#DDF4EF]/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DDF4EF] text-[#0F766E]"><Icon size={17} strokeWidth={1.9} /></span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-xs font-semibold text-[#172B3A]">{title}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0F766E]">{duration}</span>
+                  <span className={`text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0F766E] ${isUrdu ? '!tracking-normal' : ''}`}>{duration}</span>
                 </span>
                 <span className="mt-1 block text-[11px] leading-5 text-[#64748B]">{text}</span>
               </span>
@@ -101,21 +95,21 @@ export function DemoLauncher() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-[#0F766E]/45 hover:bg-[#DDF4EF]/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+            className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-start transition hover:border-[#0F766E]/45 hover:bg-[#DDF4EF]/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EDF3F7] text-[#172B3A]"><Sparkles size={17} strokeWidth={1.9} /></span>
             <span className="min-w-0 flex-1">
-              <span className="text-xs font-semibold text-[#172B3A]">Explore Independently</span>
-              <span className="mt-1 block text-[11px] leading-5 text-[#64748B]">Opens the prepared demo environment without starting a tour. You can start one at any time.</span>
+              <span className="text-xs font-semibold text-[#172B3A]">{s.demo.independent}</span>
+              <span className="mt-1 block text-[11px] leading-5 text-[#64748B]">{s.demo.independentText}</span>
             </span>
           </button>
         </div>
 
         <div className="border-t border-[#DDF4EF] bg-white px-5 py-3.5">
-          <p className="text-[10px] leading-5 text-[#64748B]">
-            Demo Mode runs entirely in this browser on the local demo workspace. It makes no external requests, needs no API key, and cannot read another workspace. Values that are simulated for teaching are labelled as such in the application, and nothing here is a clinical recommendation.
-          </p>
-          {active?.character === 'nova' && <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0F766E]">A Nova tour is already running. Exit it from the tour controls to choose again.</p>}
+          <p className="text-[10px] leading-5 text-[#64748B]">{s.tours.demo.isolationDetail}</p>
+          {active?.character === 'nova' && (
+            <p className={`mt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0F766E] ${isUrdu ? '!tracking-normal' : ''}`}>{s.tours.demo.novaRunning}</p>
+          )}
         </div>
       </div>
     </div>,

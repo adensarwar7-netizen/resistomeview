@@ -1,6 +1,8 @@
 import type { RoviState } from '../components/Rovi'
-import type { ViewMode } from '../types'
+import type { Language, ViewMode } from '../types'
 import { featuredCase } from '../data/cases'
+import { DEFAULT_LANGUAGE, localizeWith } from '../i18n/core'
+import { tourUr } from '../data/ur/guidance'
 
 export interface GuidanceAction {
   type: 'navigate' | 'view-mode'
@@ -564,8 +566,18 @@ export const guidanceTours: GuidanceTour[] = [
   },
 ]
 
+/**
+ * Tours stay English at rest and gain Urdu at read time, keyed by tour `id` (see
+ * `src/data/ur/guidance.ts`). Only prose is overlaid: `target`, `rovi`, `action`, `route`,
+ * `character`, `multiRoute` and `demo` always come from the English record, and `steps` merge
+ * position by position, so a translated tour can never gain, lose or reorder a step.
+ */
+export function localizedTour(tour: GuidanceTour, language: Language): GuidanceTour {
+  return localizeWith(tour, tourUr[tour.id], language)
+}
+
 /** Returns the tour offered for a location, or null when the route has none. */
-export function tourForPathname(pathname: string): GuidanceTour | null {
+export function tourForPathname(pathname: string, language: Language = DEFAULT_LANGUAGE): GuidanceTour | null {
   let best: GuidanceTour | null = null
   for (const tour of guidanceTours) {
     // Demo tours belong to Demo Mode and are never offered as a per-page tour.
@@ -573,11 +585,12 @@ export function tourForPathname(pathname: string): GuidanceTour | null {
     if (!pathname.startsWith(tour.route)) continue
     if (!best || tour.route.length > best.route.length) best = tour
   }
-  return best
+  return best ? localizedTour(best, language) : null
 }
 
-export function tourById(id: string): GuidanceTour | undefined {
-  return guidanceTours.find((tour) => tour.id === id)
+export function tourById(id: string, language: Language = DEFAULT_LANGUAGE): GuidanceTour | undefined {
+  const tour = guidanceTours.find((tour) => tour.id === id)
+  return tour ? localizedTour(tour, language) : undefined
 }
 
 /** Tours that a visitor can start from anywhere, used by the global Guide me control. */

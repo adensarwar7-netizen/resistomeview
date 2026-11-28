@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Nova } from './Nova'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import { LanguagePicker } from './LanguagePicker'
+import { Nova, type NovaState } from './Nova'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../i18n/LanguageContext'
+import type { Dictionary } from '../i18n/en'
 
 const SESSION_KEY = 'resistomeview.welcome-seen.v1'
-const DURATION_MS = 3600
-const STATIC_DURATION_MS = 1200
 const EXIT_MS = 260
 
-/** Shown once per browser session. Session storage, so a reload of the app does not repeat it. */
+export const WELCOME_REPLAY_EVENT = 'rvw:welcome-replay'
+
+/** Replays the introductory welcome screen from anywhere in the application. */
+export function replayWelcome() {
+  window.dispatchEvent(new CustomEvent(WELCOME_REPLAY_EVENT))
+}
+
+/** Shown once per browser session, and only for as long as the visitor wants it. */
 export function welcomeSeen(): boolean {
   try {
     return window.sessionStorage.getItem(SESSION_KEY) === '1'
@@ -26,34 +37,51 @@ function markSeen() {
 }
 
 function prefersReducedMotion() {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    || document.documentElement.dataset.motion === 'off'
 }
+
+/**
+ * The four pillars the product is built on. Each one names a screen that already exists, so
+ * every door is a real destination rather than a decorative choice.
+ */
+const DOORS: { key: 'understand' | 'explore' | 'connect' | 'investigate'; to: string; screen: (s: Dictionary) => string; nova: NovaState }[] = [
+  { key: 'understand', to: '/mechanisms', screen: (s) => s.nav.mechanisms, nova: 'explaining' },
+  { key: 'explore', to: '/explorer', screen: (s) => s.nav.amrExplorer, nova: 'looking' },
+  { key: 'connect', to: '/one-health', screen: (s) => s.nav.oneHealth, nova: 'guiding' },
+  { key: 'investigate', to: '/investigation', screen: (s) => s.nav.investigation, nova: 'pointing' },
+]
 
 interface WelcomeScreenProps {
   onDone: () => void
 }
 
 /**
- * Introductory welcome screen. It overlays the already mounted application, so it never
- * gates authentication, guest access, session restoration, or workspace loading.
+ * Introductory brand experience. Nothing advances on a timer: the visitor picks the door they
+ * came for, and the choice is carried into sign-in as the post-login destination. It overlays
+ * the already mounted application, so it never gates authentication or session restoration.
  */
 export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
+  const { s, t } = useLanguage()
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const reduced = prefersReducedMotion()
   const animate = !reduced
-  const duration = animate ? DURATION_MS : STATIC_DURATION_MS
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [peeked, setPeeked] = useState<string | null>(null)
   const [exiting, setExiting] = useState(false)
-  const [settled, setSettled] = useState(false)
-  const skipRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef(false)
   const onDoneRef = useRef(onDone)
 
   useEffect(() => { onDoneRef.current = onDone }, [onDone])
 
-  // finish has to stay referentially stable. The parent recreates onDone on every render,
-  // and a changing callback would restart the closing timer below each time, leaving the
-  // intro on screen long after its 3.6 seconds.
-  const finish = useCallback(() => {
+  const door = DOORS.find((item) => item.key === (peeked ?? chosen)) ?? null
+
+  // close stays referentially stable: the parent recreates onDone on every render, and a
+  // changing callback would re-run the exit effects below.
+  const close = useCallback(() => {
     if (doneRef.current) return
     doneRef.current = true
     markSeen()
@@ -65,62 +93,139 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
     window.setTimeout(() => onDoneRef.current(), EXIT_MS)
   }, [animate])
 
-  useEffect(() => {
-    const timer = window.setTimeout(finish, duration)
-    return () => window.clearTimeout(timer)
-  }, [duration, finish])
-
-  // Nova greets, then settles into a calm idle float for the rest of the sequence.
-  useEffect(() => {
-    if (!animate) return
-    const timer = window.setTimeout(() => setSettled(true), 1700)
-    return () => window.clearTimeout(timer)
-  }, [animate])
+  const enter = useCallback((to: string) => {
+    if (doneRef.current) return
+    doneRef.current = true
+    markSeen()
+    navigate(to)
+    onDoneRef.current()
+  }, [navigate])
 
   useEffect(() => {
-    skipRef.current?.focus()
+    dialogRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') finish()
+      if (event.key === 'Escape') {
+        close()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+      // Keep the keyboard inside the overlay instead of letting Tab reach the app behind it.
+      const items = dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled])')
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [finish])
-
-  const rise = (delay: number) => (animate ? { className: 'welcome-rise', style: { animationDelay: `${delay}ms` } } : {})
+  }, [close])
 
   if (typeof document === 'undefined') return null
 
+  const rise = (delay: number) => (animate ? { className: 'welcome-rise', style: { animationDelay: `${delay}ms` } } : {})
+  const target = door ? t(s.welcome.openLabel, { screen: door.screen(s) }) : s.welcome.getStarted
+
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to ResistomeView"
+      aria-labelledby="welcome-title"
       className={`welcome-overlay ${exiting ? 'welcome-exit' : ''}`}
-      onClick={finish}
     >
       <div className="welcome-veil" aria-hidden="true" />
 
-      <div className={animate ? 'welcome-emerge' : undefined} aria-hidden="true">
-        <Nova state={settled ? 'idle' : 'greeting'} size={132} animate={animate} />
+      <div className="relative z-20 flex w-full items-start justify-between gap-4">
+        <LanguagePicker tone="ghost" />
+        <button
+          type="button"
+          onClick={close}
+          className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 transition hover:bg-white/70 hover:text-[#172B3A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+        >
+          {s.welcome.skip}
+        </button>
       </div>
 
-      <h1 {...rise(1150)} className="text-2xl font-semibold uppercase tracking-[0.3em] text-[#172B3A] sm:text-3xl">ResistomeView</h1>
-      <p {...rise(1750)} className="max-w-md text-xs font-medium leading-6 text-[#0F766E] sm:text-sm">One Health AMR &amp; Molecular Mechanism Explorer</p>
-      <p {...rise(2250)} className="max-w-sm text-sm font-medium italic leading-6 text-[#172B3A] sm:text-base">Curiosity connects the smallest things to the biggest questions.</p>
-      <p {...rise(2650)} className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">RESISTOMEVIEW</p>
+      <div className="relative z-10 grid w-full max-w-5xl flex-1 items-center gap-7 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+        <div className="order-2 text-start lg:order-1">
+          <div {...rise(120)} className="welcome-eyebrow">{s.welcome.brand}</div>
+          <h1 {...rise(240)} id="welcome-title" className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:leading-[1.7] rtl:tracking-normal sm:text-[40px]">
+            {s.welcome.statement}
+          </h1>
+          <p {...rise(400)} className="mt-4 max-w-md text-sm font-medium leading-6 text-[#0F766E]">{s.welcome.instruction}</p>
 
-      <div className="mt-2 h-[3px] w-40 overflow-hidden rounded-full bg-[#DDF4EF]" role="progressbar" aria-label="Opening ResistomeView" aria-valuemin={0} aria-valuemax={100} aria-valuetext="Opening">
-        <div className={`h-[3px] w-full rounded-full bg-[#0F766E] ${animate ? 'welcome-progress' : ''}`} style={animate ? { animationDuration: `${duration}ms` } : undefined} />
+          <div {...rise(560)} role="group" aria-label={s.welcome.instruction} className="mt-6 grid gap-2.5 sm:grid-cols-2">
+            {DOORS.map((item, index) => {
+              const active = chosen === item.key
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setChosen(item.key)}
+                  onMouseEnter={() => setPeeked(item.key)}
+                  onMouseLeave={() => setPeeked(null)}
+                  onFocus={() => setPeeked(item.key)}
+                  onBlur={() => setPeeked(null)}
+                  className={`welcome-door ${active ? 'welcome-door-on' : ''}`}
+                >
+                  <span className="welcome-door-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="welcome-door-label">{s.welcome.pillars[item.key].label}</span>
+                  <ArrowRight size={15} className="welcome-door-arrow rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+              )
+            })}
+          </div>
+
+          <div {...rise(700)} aria-live="polite" className="mt-4 min-h-[74px] rounded-xl border border-[#0F766E]/15 bg-white/75 p-3.5">
+            <p className="text-[13px] leading-6 text-[#172B3A]">{door ? s.welcome.pillars[door.key].line : s.welcome.supporting}</p>
+            {door && (
+              <p className="welcome-badge">
+                {t(s.welcome.opensScreen, { screen: door.screen(s) })}
+              </p>
+            )}
+          </div>
+
+          <div {...rise(840)} className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button type="button" className="btn-primary h-12 gap-2 px-6" onClick={() => enter(door ? door.to : '/dashboard')}>
+              {target}
+              <ArrowRight size={17} className="rtl:-scale-x-100" aria-hidden="true" />
+            </button>
+            {!user && (
+              <button
+                type="button"
+                onClick={() => enter('/login')}
+                className="text-xs font-semibold text-[#16324F] underline-offset-4 transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+              >
+                {s.welcome.alreadyHaveAccount}
+              </button>
+            )}
+          </div>
+
+          <p {...rise(960)} className="mt-3.5 text-[11px] leading-5 text-slate-500">
+            {!user && <span className="block">{s.welcome.choiceKept}</span>}
+            <span className="block">{s.welcome.noAccountNote}</span>
+            <span className="block text-slate-400">{s.welcome.keyboardHint}</span>
+          </p>
+        </div>
+
+        <div className="order-1 flex justify-center lg:order-2">
+          <div role="img" aria-label={s.welcome.environment} className="welcome-stage">
+            <span className="welcome-halo" aria-hidden="true" />
+            <span className="welcome-ring" aria-hidden="true" />
+            <div className={animate ? 'welcome-emerge' : undefined}>
+              <Nova state={door ? door.nova : 'greeting'} size={196} animate={animate} />
+            </div>
+          </div>
+        </div>
       </div>
-
-      <button
-        ref={skipRef}
-        type="button"
-        onClick={(event) => { event.stopPropagation(); finish() }}
-        className="absolute bottom-6 right-6 rounded-lg border border-[#0F766E]/25 bg-white/80 px-3.5 py-2 text-[11px] font-semibold text-[#0F766E] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
-      >
-        Skip intro
-      </button>
     </div>,
     document.body,
   )

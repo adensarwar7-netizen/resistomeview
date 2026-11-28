@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "npm run check:text && vitest run",
-    "check:text": "node scripts/check-typography.mjs"
+    "test": "npm run check:text && npm run check:i18n && vitest run",
+    "check:text": "node scripts/check-typography.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

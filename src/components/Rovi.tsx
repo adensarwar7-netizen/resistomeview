@@ -1,3 +1,6 @@
+import { en } from '../i18n/en'
+import { useLanguage } from '../i18n/LanguageContext'
+
 export type RoviState =
   | 'idle'
   | 'greeting'
@@ -15,17 +18,11 @@ const AMBER = '#D69B36'
 const BODY = '#FFFFFF'
 const BODY_SHADE = '#EDF2F6'
 
-const roviStateLabels: Record<RoviState, string> = {
-  idle: 'Rovi is resting nearby, ready to help.',
-  greeting: 'Rovi says hello.',
-  walking: 'Rovi is moving to the next part of the activity.',
-  pointing: 'Rovi is pointing at the highlighted area.',
-  explaining: 'Rovi is explaining this part of the screen.',
-  observing: 'Rovi is looking at the visualisation with you.',
-  celebrating: 'Rovi marks the step you just finished.',
-  thinking: 'Rovi is checking what is on the screen.',
-  resting: 'Rovi is paused. Guidance can be restarted at any time.',
-}
+/**
+ * English fallback for static consumers. ROVI's own accessible label is read from the resolved
+ * dictionary inside the component so the robot speaks the selected language.
+ */
+const roviStateLabels: Record<RoviState, string> = en.assist.rovi.states
 
 function Eyes({ state }: { state: RoviState }) {
   if (state === 'resting') {
@@ -117,6 +114,7 @@ export function Rovi({
   animate?: boolean
   className?: string
 }) {
+  const { s } = useLanguage()
   const moving = state === 'walking'
   const bobClass = animate && !moving ? 'rovi-bob' : ''
   const walkClass = animate && moving ? 'rovi-walk' : ''
@@ -128,7 +126,7 @@ export function Rovi({
       viewBox="0 0 120 150"
       className={`${bobClass} ${walkClass} ${className}`.trim()}
       role="img"
-      aria-label={roviStateLabels[state]}
+      aria-label={s.assist.rovi.states[state]}
       focusable="false"
     >
       <defs>

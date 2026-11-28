@@ -1,12 +1,4 @@
-import type { TermExplanation } from '../components/Experience'
-
-export interface GlossaryTerm extends TermExplanation {
-  id: string
-  /** Familiar-language label shown in Simple View. */
-  label: string
-  /** Correct scientific term. */
-  term: string
-}
+import type { GlossaryTerm, TermExplanation } from '../types'
 
 export const glossary: GlossaryTerm[] = [
   {

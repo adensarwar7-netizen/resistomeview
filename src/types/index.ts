@@ -29,6 +29,7 @@ export interface Gene extends EvidenceMetadata {
   antimicrobialClasses: string[]
   oneHealth: string
   interpretationNote: string
+  ur?: UrduText<Gene>
 }
 
 export interface MechanismStep {
@@ -48,6 +49,7 @@ export interface Mechanism extends EvidenceMetadata {
   antimicrobialClasses: string[]
   color: string
   steps: MechanismStep[]
+  ur?: MechanismUrdu
 }
 
 export interface CaseStudy extends EvidenceMetadata {
@@ -65,6 +67,7 @@ export interface CaseStudy extends EvidenceMetadata {
   interpretation: string
   investigationPrompts: string[]
   accent: string
+  ur?: UrduText<CaseStudy>
 }
 
 export interface HealthSector extends EvidenceMetadata {
@@ -79,6 +82,7 @@ export interface HealthSector extends EvidenceMetadata {
     label: string
     value: number
   }[]
+  ur?: UrduText<HealthSector>
 }
 
 export interface Reference {
@@ -98,22 +102,51 @@ export interface Reference {
   reviewedAt: string
   verificationStatus: 'metadata-reviewed' | 'source-excerpt-reviewed' | 'not-independently-verified'
   limitations: string[]
+  ur?: UrduText<Reference>
 }
 
 export type Language = 'en' | 'ur'
 
+/**
+ * Translated prose for a curated record. Keys mirror the record's own field names so the
+ * English object stays the source of truth for identifiers, symbols, numbers and URLs.
+ */
+export type UrduText<T> = {
+  [K in keyof T as K extends 'ur' ? never : K]?: T[K] extends string ? string : T[K] extends readonly string[] ? readonly string[] : never
+}
+
+/** `steps` is the one nested record set in the curated data, so it is overlaid position by position. */
+export type MechanismUrdu = UrduText<Omit<Mechanism, 'steps' | 'classification' | 'referenceIds' | 'color'>> & {
+  steps?: UrduText<MechanismStep>[]
+}
+
+/** Level A/B term card content: familiar wording first, then the correct scientific wording. */
+export interface TermExplanation {
+  plain: string
+  scientific: string
+  example: string
+  deeper?: string
+  ur?: UrduText<Omit<TermExplanation, 'ur'>>
+}
+
+export interface GlossaryTerm extends TermExplanation {
+  id: string
+  /** Familiar-language label shown in Simple View. */
+  label: string
+  /** Correct scientific term. */
+  term: string
+}
+
+export interface GuideText {
+  title: string
+  intro: string
+  points: string[]
+}
+
 export interface GuideSection {
   id: string
-  en: {
-    title: string
-    intro: string
-    points: string[]
-  }
-  ur: {
-    title: string
-    intro: string
-    points: string[]
-  }
+  en: GuideText
+  ur: GuideText
 }
 
 export interface SimulatedMicResult {
@@ -165,6 +198,9 @@ export interface WorkspaceAnalysis {
   geneId?: string
   createdAt: string
   updatedAt: string
+  /** Present once the visitor generates a report; the analysis list also holds work in progress. */
+  report?: InvestigationReport
+  draft?: InvestigationDraft
 }
 
 export interface WorkspaceHistoryEntry {
@@ -172,6 +208,83 @@ export interface WorkspaceHistoryEntry {
   path: string
   label: string
   visitedAt: string
+}
+
+/** One labelled edge in the evidence map: what connects to what, and what supports that claim. */
+export interface InvestigationConnection {
+  id: string
+  /** Node identifier such as `gene:bla-ctx-m` or `mechanism:enzymatic-inactivation`. */
+  from: string
+  to: string
+  /** Relationship wording shown on the edge. */
+  kind: 'encodes' | 'explains' | 'observed-in' | 'supported-by' | 'shared-with'
+  /** What the edge means, in familiar language. */
+  reading: string
+  /** The same claim stated precisely. */
+  scientific: string
+  referenceIds: string[]
+  level: EvidenceClassification
+}
+
+/**
+ * A question the studio can actually support from the bundled dataset. Topics are curated
+ * rather than generated: an investigation is only offered where there is evidence to show.
+ */
+export interface InvestigationTopic {
+  id: string
+  label: string
+  question: string
+  biologyPlain: string
+  biologyScientific: string
+  takeaway: string
+  mechanismIds: string[]
+  geneIds: string[]
+  caseIds: string[]
+  referenceIds: string[]
+  connections: InvestigationConnection[]
+  canConclude: string[]
+  cannotConclude: string[]
+  limitations: string[]
+  ur?: InvestigationTopicUrdu
+}
+
+export type InvestigationTopicUrdu =
+  UrduText<Omit<InvestigationTopic, 'connections' | 'ur' | 'mechanismIds' | 'geneIds' | 'caseIds' | 'referenceIds' | 'id'>> & {
+    connections?: UrduText<Omit<InvestigationConnection, 'referenceIds' | 'level' | 'from' | 'to'>>[]
+  }
+
+/** Where a report line came from, stated on the line itself. */
+export type ReportOrigin = 'user' | 'curated' | 'illustrative'
+
+export interface InvestigationReportBlock {
+  heading: string
+  origin: ReportOrigin
+  items: string[]
+}
+
+/** The saved, exportable result of one investigation. */
+export interface InvestigationReport {
+  version: 1
+  topicId: string
+  question: string
+  preparedAt: string
+  language: Language
+  blocks: InvestigationReportBlock[]
+  /** Bundled sources the report draws on, with the dataset they came from. */
+  provenance: string[]
+  limitations: string[]
+}
+
+/** In-progress studio state, so a visitor can leave and come back to the same step. */
+export interface InvestigationDraft {
+  topicId: string
+  question: string
+  step: number
+  inspectedConnections: string[]
+  compareKind: 'genes' | 'mechanisms' | 'cases' | 'sectors'
+  compareIds: string[]
+  notes: string
+  updatedAt: string
 }
 
 export interface WorkspaceData {

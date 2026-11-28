@@ -1,4 +1,5 @@
 import type { DemoUser, Role, ViewMode, WorkspaceData, WorkspacePreferences, WorkspaceProgress } from '../types'
+import { readStoredLanguage } from '../i18n/core'
 
 export interface WorkspaceIdentity {
   workspaceId: string
@@ -48,7 +49,7 @@ export function createDefaultWorkspaceData(now = new Date().toISOString()): Work
   return {
     schemaVersion: 1,
     preferences: {
-      language: 'en',
+      language: readStoredLanguage() ?? 'en',
       sidebarCollapsed: false,
       mechanismId: 'enzymatic-inactivation',
       activeStep: 0,
@@ -119,6 +120,36 @@ function normalizeProgress(raw: unknown): WorkspaceProgress | null {
   return progress
 }
 
+/**
+ * A report and a draft are the only nested objects a visitor can store, and both are rendered
+ * back as text, so every leaf is length-capped here instead of relying on the builder.
+ */
+function isStringList(value: unknown, maxCount: number, maxLength: number): boolean {
+  return Array.isArray(value) && value.length <= maxCount && value.every((item) => isString(item, maxLength))
+}
+
+function isStoredReport(value: unknown): boolean {
+  if (!isRecord(value) || value.version !== 1) return false
+  if (!isString(value.topicId, 120) || !isString(value.question, 1000) || !isString(value.preparedAt, 40)) return false
+  if (value.language !== 'en' && value.language !== 'ur') return false
+  if (!isStringList(value.provenance, 60, 300) || !isStringList(value.limitations, 24, 1200)) return false
+  if (!Array.isArray(value.blocks) || value.blocks.length > 16) return false
+  return value.blocks.every((block) => isRecord(block)
+    && isString(block.heading, 120)
+    && (block.origin === 'user' || block.origin === 'curated' || block.origin === 'illustrative')
+    && isStringList(block.items, 24, 1200))
+}
+
+const compareKinds = ['genes', 'mechanisms', 'cases', 'sectors']
+
+function isStoredDraft(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  if (!isString(value.topicId, 120) || !isString(value.question, 1000) || !isString(value.notes, 4000)) return false
+  if (!isString(value.updatedAt, 40) || !Number.isInteger(value.step) || Number(value.step) < 0 || Number(value.step) > 6) return false
+  if (!compareKinds.includes(String(value.compareKind))) return false
+  return isStringList(value.inspectedConnections, 40, 120) && isStringList(value.compareIds, 6, 120)
+}
+
 function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
   if (!isRecord(value) || value.schemaVersion !== 1 || !isString(value.updatedAt, 40)) return null
   if (!isRecord(value.preferences)) return null
@@ -153,7 +184,9 @@ function normalizeWorkspaceData(value: unknown): WorkspaceData | null {
     && (analysis.caseId === undefined || isString(analysis.caseId, 120))
     && (analysis.geneId === undefined || isString(analysis.geneId, 120))
     && isString(analysis.createdAt, 40)
-    && isString(analysis.updatedAt, 40))
+    && isString(analysis.updatedAt, 40)
+    && (analysis.report === undefined || isStoredReport(analysis.report))
+    && (analysis.draft === undefined || isStoredDraft(analysis.draft)))
   if (!analysesValid) return null
 
   if (!Array.isArray(value.history) || value.history.length > 30) return null

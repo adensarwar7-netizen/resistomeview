@@ -6,6 +6,7 @@ import { Rovi } from './Rovi'
 import { Nova, roviStateToNova } from './Nova'
 import { tourById, tourForPathname, type GuidanceTour } from '../lib/guidance'
 import { useExperience } from '../context/useExperience'
+import { useLanguage } from '../i18n/LanguageContext'
 
 interface GuidanceContextValue {
   /** Tour available for the current route, whether or not it is running. */
@@ -41,6 +42,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { guidanceEnabled, setGuidanceEnabled, animate } = useExperience()
+  const { s, t, isUrdu, language } = useLanguage()
   const [tourId, setTourId] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -53,8 +55,11 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const bubbleRef = useRef<HTMLDivElement>(null)
   const frame = useRef<number | null>(null)
 
-  const active = useMemo(() => (tourId ? tourById(tourId) ?? null : null), [tourId])
-  const offered = useMemo(() => tourForPathname(location.pathname), [location.pathname])
+  // Both tours and steps are resolved in the active language, so switching languages mid-tour
+  // re-narrates the step the visitor is on instead of ending the tour. Only prose is overlaid:
+  // targets, routes, actions and character states still come from the English record.
+  const active = useMemo(() => (tourId ? tourById(tourId, language) ?? null : null), [tourId, language])
+  const offered = useMemo(() => tourForPathname(location.pathname, language), [location.pathname, language])
   const step = active?.steps[stepIndex]
   const stepCount = active?.steps.length ?? 0
 
@@ -72,12 +77,12 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   }, [active, location.pathname, close])
 
   const start = useCallback((id?: string) => {
-    const tour = id ? tourById(id) : tourForPathname(location.pathname)
+    const tour = id ? tourById(id, language) : tourForPathname(location.pathname, language)
     if (!tour || tour.steps.length === 0) return
     setTourId(tour.id)
     setStepIndex(0)
     setPaused(false)
-  }, [location.pathname])
+  }, [location.pathname, language])
 
   // A multi-route tour walks through the real application: reaching a step that belongs
   // to another screen navigates there, so what gets highlighted is the genuine component.
@@ -219,11 +224,16 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   }), [offered, active, stepIndex, stepCount, guidanceEnabled, paused, start, advance, close, setGuidanceEnabled])
 
   const character = active?.character ?? 'rovi'
-  const guideName = character === 'nova' ? 'Nova' : 'Rovi'
+  const guideName = character === 'nova' ? s.tours.nova : s.tours.rovi
   const nextStep = active?.steps[stepIndex + 1]
   const sideBySide = viewport.width >= 900
   const wide = sideBySide ? CHARACTER_WIDTH + 14 : 0
 
+  // Everything below is placed in physical viewport pixels because it is derived from
+  // `getBoundingClientRect()` of the `[data-rovi]` target, which is physical geometry in both
+  // directions. The candidate sides are already symmetric (below, above, right, left), so Urdu
+  // picks the same free side English would. Only the bubble's own inner spacing uses logical
+  // utilities; mirroring this arithmetic would detach the ring from the element it highlights.
   let top = viewport.height - bubble.height - MARGIN
   let left = Math.max(MARGIN, (viewport.width - bubble.width) / 2)
   let charTop = top - 12
@@ -280,16 +290,16 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       {children}
       {active && step && paused && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-x-0 bottom-4 z-[71] flex justify-center px-3">
-          <div role="dialog" aria-label={`${guideName} tour paused`} className="rovi-bubble flex items-center gap-3 py-2.5 pl-3 pr-2">
+          <div role="dialog" aria-label={t(s.tours.pausedLabel, { guide: guideName })} className="rovi-bubble flex items-center gap-3 py-2.5 ps-3 pe-2">
             {character === 'nova'
               ? <Nova state="resting" size={30} animate={false} />
               : <Rovi state="resting" size={30} animate={false} />}
-            <span className="text-[11px] font-semibold text-[#16324F]">Tour paused at step {stepIndex + 1} of {stepCount}</span>
+            <span className="text-[11px] font-semibold text-[#16324F]">{t(s.tour.paused, { current: stepIndex + 1, total: stepCount })}</span>
             <button type="button" onClick={() => setPaused(false)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#0F766E] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0d6560]">
-              <Play size={12} /> Resume
+              <Play size={12} /> {s.tour.resume}
             </button>
             <button type="button" onClick={close} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-slate-500 transition hover:text-[#16324F]">
-              <X size={12} /> Exit tour
+              <X size={12} className="rtl:-scale-x-100" /> {s.tour.exit}
             </button>
           </div>
         </div>,
@@ -308,12 +318,20 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
           <div
             ref={bubbleRef}
             role="dialog"
-            aria-label={`${guideName} guide: ${active.title}`}
+            aria-label={t(s.tours.dialogLabel, { guide: guideName, tour: active.title })}
             tabIndex={-1}
             className="rovi-bubble fixed z-[71]"
             style={{ top, left, width: 330, maxWidth: `calc(100vw - ${MARGIN * 2}px)` }}
           >
-            <div className="mb-2.5 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+            <div
+              role="progressbar"
+              aria-label={s.tour.progress}
+              aria-valuemin={1}
+              aria-valuemax={stepCount}
+              aria-valuenow={stepIndex + 1}
+              aria-valuetext={t(s.tour.stepOf, { current: stepIndex + 1, total: stepCount })}
+              className="mb-2.5 h-1 overflow-hidden rounded-full bg-slate-100"
+            >
               <div className="h-1 rounded-full bg-[#0F766E] transition-[width] duration-300" style={{ width: `${(stepIndex + 1) / stepCount * 100}%` }} />
             </div>
             <div className="flex items-start gap-3">
@@ -322,41 +340,48 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
                 : <Rovi state={step.rovi} size={40} animate={animate} className="shrink-0" />)}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6686A5]">{guideName} · step {stepIndex + 1} of {stepCount}</span>
-                  <button type="button" onClick={close} className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#16324F]" aria-label="Close guide">
-                    <X size={14} />
+                  <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6686A5] ${isUrdu ? '!tracking-normal' : ''}`}>{t(s.tours.guideStep, { guide: guideName, step: t(s.tour.stepOf, { current: stepIndex + 1, total: stepCount }) })}</span>
+                  <button type="button" onClick={close} className="ms-auto inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#16324F]" aria-label={s.tour.closeGuidance}>
+                    <X size={14} className="rtl:-scale-x-100" />
                   </button>
                 </div>
                 <p role="status" aria-live="polite" className="mt-1.5 text-xs font-medium leading-5 text-[#16324F]">{step.instruction}</p>
                 {step.detail && <p className="mt-1.5 text-[11px] leading-5 text-slate-500">{step.detail}</p>}
-                {nextStep && <p className="mt-1.5 text-[10px] leading-4 text-slate-400">Next: {nextStep.instruction.length > 72 ? `${nextStep.instruction.slice(0, 72).trimEnd()}...` : nextStep.instruction}</p>}
+                {nextStep && (
+                  <p className="mt-1.5 text-[10px] leading-4 text-slate-400">
+                    {t(s.learn.nextLabel, { label: nextStep.instruction.length > 72 ? `${nextStep.instruction.slice(0, 72).trimEnd()}...` : nextStep.instruction })}
+                  </p>
+                )}
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
               <button type="button" onClick={() => advance(-1)} disabled={stepIndex === 0} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-[#138A83]/40 disabled:opacity-40">
-                <ChevronLeft size={13} /> Previous
+                <ChevronLeft size={13} className="rtl:-scale-x-100" /> {s.tour.previous}
               </button>
               <button type="button" onClick={() => advance(1)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#138A83] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0F746E]">
-                {step.nextLabel ?? 'Next'} <ChevronRight size={13} />
+                {step.nextLabel ?? s.tour.next} <ChevronRight size={13} className="rtl:-scale-x-100" />
               </button>
-              <button type="button" onClick={() => setPaused(true)} aria-label="Pause tour" title="Pause tour" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#138A83]/40 hover:text-[#16324F]">
+              <button type="button" onClick={() => setPaused(true)} aria-label={s.tours.pauseTour} title={s.tours.pauseTour} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#138A83]/40 hover:text-[#16324F]">
                 <Pause size={13} />
               </button>
-              <button type="button" onClick={() => advance(1)} className="ml-auto inline-flex h-6 items-center gap-1 text-[10px] font-semibold text-slate-400 transition hover:text-[#16324F]">
-                <SkipForward size={11} /> Skip step
+              <button type="button" onClick={() => advance(1)} className="ms-auto inline-flex h-6 items-center gap-1 text-[10px] font-semibold text-slate-400 transition hover:text-[#16324F]">
+                <SkipForward size={11} className="rtl:-scale-x-100" /> {s.tour.skipStep}
               </button>
-              <button type="button" onClick={() => start(active.id)} aria-label="Replay tour" title="Replay tour" className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#16324F]">
-                <RotateCcw size={12} />
+              <button type="button" onClick={() => start(active.id)} aria-label={s.tour.replay} title={s.tour.replay} className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#16324F]">
+                <RotateCcw size={12} className="rtl:-scale-x-100" />
               </button>
               <button type="button" onClick={close} className="inline-flex h-6 items-center text-[10px] font-semibold text-slate-400 transition hover:text-[#C94C4C]">
-                Exit tour
+                {s.tour.exit}
               </button>
               {character === 'rovi' && (
-                <button type="button" onClick={() => { setGuidanceEnabled(false); close() }} aria-label="Disable guidance" title="Disable guidance" className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#C94C4C] sm:w-auto sm:gap-1 sm:px-1">
-                  <BellOff size={11} /> <span className="hidden text-[10px] font-semibold sm:inline">Disable guidance</span>
+                <button type="button" onClick={() => { setGuidanceEnabled(false); close() }} aria-label={s.sidebar.disableGuidance} title={s.sidebar.disableGuidance} className="inline-flex h-6 w-6 items-center justify-center text-slate-400 transition hover:text-[#C94C4C] sm:w-auto sm:gap-1 sm:px-1">
+                  <BellOff size={11} /> <span className="hidden text-[10px] font-semibold sm:inline">{s.sidebar.disableGuidance}</span>
                 </button>
               )}
             </div>
+            {character === 'nova' && (
+              <p className="mt-2 text-[10px] leading-4 text-[#6686A5]">{s.tour.novaIsHere}</p>
+            )}
           </div>
         </div>,
         document.body,
@@ -372,7 +397,8 @@ export function useGuidance() {
 }
 
 /** Compact control that starts the tour for the current screen. */
-export function GuideMeButton({ label = 'Guide me', className = '' }: { label?: string; className?: string }) {
+export function GuideMeButton({ label, className = '' }: { label?: string; className?: string }) {
+  const { s } = useLanguage()
   const { offered, start, guidanceEnabled, active } = useGuidance()
   // ROVI steps aside while NOVA is leading a demo tour, so the two never talk at once.
   if (!guidanceEnabled || !offered || active?.character === 'nova') return null
@@ -383,7 +409,7 @@ export function GuideMeButton({ label = 'Guide me', className = '' }: { label?: 
       onClick={() => start(offered.id)}
       className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-semibold text-[#0F6F69] transition hover:bg-teal-50 ${className}`}
     >
-      <Rovi state="greeting" size={18} animate={false} /> {label}
+      <Rovi state="greeting" size={18} animate={false} /> {label ?? s.tour.guideMe}
     </button>
   )
 }

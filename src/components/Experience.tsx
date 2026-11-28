@@ -1,6 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, FlaskConical, Lightbulb, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, FlaskConical, Lightbulb, Sparkles } from 'lucide-react'
 import { useExperience } from '../context/useExperience'
+import { useLanguage } from '../i18n/LanguageContext'
+import { localize } from '../i18n/core'
+import type { TermExplanation } from '../types'
 
 export interface LearningStep {
   id: string
@@ -82,18 +85,13 @@ export function SimpleIntro({ title, intro, icon, children }: { title: string; i
   )
 }
 
-export interface TermExplanation {
-  plain: string
-  scientific: string
-  example: string
-  deeper?: string
-}
-
 /**
  * A term explained in familiar language first, then with the correct scientific
  * wording. Qualifications stay visible in both levels.
  */
-export function TermHint({ term, explanation, compact = false }: { term: string; explanation: TermExplanation; compact?: boolean }) {
+export function TermHint({ term, explanation: source, compact = false }: { term: string; explanation: TermExplanation; compact?: boolean }) {
+  const { language, s } = useLanguage()
+  const explanation = localize(source, language)
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
@@ -112,11 +110,11 @@ export function TermHint({ term, explanation, compact = false }: { term: string;
         <span id={panelId} className={`mt-2 block rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 text-left ${compact ? '' : 'max-w-2xl'}`}>
           <span className="block text-xs leading-6 text-slate-700">{explanation.plain}</span>
           <span className="mt-2 block text-[11px] leading-5 text-slate-600">
-            <strong className="font-semibold text-[#16324F]">Scientific term: </strong>
+            <strong className="font-semibold text-[#16324F]">{s.learn.scientificTerm}: </strong>
             {explanation.scientific}
           </span>
           <span className="mt-2 block text-[11px] leading-5 text-slate-600">
-            <strong className="font-semibold text-[#16324F]">Example: </strong>
+            <strong className="font-semibold text-[#16324F]">{s.learn.example}: </strong>
             {explanation.example}
           </span>
           {explanation.deeper && (
@@ -138,7 +136,7 @@ export function LearningFlow({
   description,
   steps,
   onComplete,
-  completeLabel = 'Activity complete',
+  completeLabel,
 }: {
   activityId: string
   title: string
@@ -148,6 +146,7 @@ export function LearningFlow({
   completeLabel?: string
 }) {
   const { animate, progressFor, setProgress } = useExperience()
+  const { s, t, isUrdu } = useLanguage()
   const [visited, setVisited] = useState<number>(() => Math.min(progressFor(activityId), steps.length))
   const [current, setCurrent] = useState<number>(() => Math.min(progressFor(activityId), steps.length - 1))
   const observer = useRef<IntersectionObserver | null>(null)
@@ -202,20 +201,22 @@ export function LearningFlow({
   const finished = visited >= steps.length
 
   return (
-    <section data-rovi={`${activityId}-flow`} className="card mb-6 p-4 sm:p-5" aria-label={`${title} progress`}>
+    <section data-rovi={`${activityId}-flow`} className="card mb-6 p-4 sm:p-5" aria-label={t(s.learn.progressOf, { title })}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="eyebrow mb-1.5">Guided activity</div>
+          <div className="eyebrow mb-1.5">{s.learn.guidedActivity}</div>
           <h2 className="text-base font-semibold tracking-[-0.01em] text-[#16324F]">{title}</h2>
           {description && <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600">{description}</p>}
         </div>
-        <div className="shrink-0 text-right">
-          <div className="text-xs font-semibold text-[#138A83]">{finished ? completeLabel : `Step ${Math.min(current + 1, steps.length)} of ${steps.length}`}</div>
-          <div className="mt-1 text-[10px] uppercase tracking-[0.1em] text-slate-400">{percent}% seen</div>
+        <div className="shrink-0 text-end">
+          <div className="text-xs font-semibold text-[#138A83]">
+            {finished ? completeLabel ?? s.learn.activityComplete : t(s.learn.stepOfTotal, { current: Math.min(current + 1, steps.length), total: steps.length })}
+          </div>
+          <div className={`mt-1 text-[10px] uppercase text-slate-400 ${isUrdu ? '!normal-case !tracking-normal' : 'tracking-[0.1em]'}`}>{t(s.learn.percentSeen, { percent })}</div>
         </div>
       </div>
 
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${title} progress`}>
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t(s.learn.progressOf, { title })}>
         <div className="h-full rounded-full bg-[#138A83] transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
 
@@ -240,10 +241,18 @@ export function LearningFlow({
       </ol>
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
-        {current > 0 && <button type="button" className="btn-secondary h-9 px-3 text-xs" onClick={() => goTo(current - 1)}>← Previous</button>}
-        {!finished && <button type="button" className="btn-primary h-9 px-4 text-xs" onClick={() => goTo(Math.min(current + 1, steps.length - 1))}>Next: {steps[Math.min(current + 1, steps.length - 1)]?.label}</button>}
-        {finished && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#138A83]"><Sparkles size={14} /> You have seen every part of this activity.</span>}
-        <button type="button" className="ml-auto text-[11px] font-semibold text-slate-500 hover:text-[#16324F] hover:underline" onClick={() => { setVisited(steps.length); setCurrent(steps.length - 1); setProgress(activityId, steps.length) }}>Skip to the end</button>
+        {current > 0 && (
+          <button type="button" className="btn-secondary h-9 px-3 text-xs" onClick={() => goTo(current - 1)}>
+            <ArrowLeft size={14} className="rtl:-scale-x-100" /> {s.learn.previous}
+          </button>
+        )}
+        {!finished && (
+          <button type="button" className="btn-primary h-9 px-4 text-xs" onClick={() => goTo(Math.min(current + 1, steps.length - 1))}>
+            {t(s.learn.nextLabel, { label: steps[Math.min(current + 1, steps.length - 1)]?.label ?? '' })} <ArrowRight size={14} className="rtl:-scale-x-100" />
+          </button>
+        )}
+        {finished && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#138A83]"><Sparkles size={14} /> {s.learn.allSeen}</span>}
+        <button type="button" className="ms-auto text-[11px] font-semibold text-slate-500 hover:text-[#16324F] hover:underline" onClick={() => { setVisited(steps.length); setCurrent(steps.length - 1); setProgress(activityId, steps.length) }}>{s.learn.skipToEnd}</button>
         {onComplete && finished && <div className="w-full">{onComplete}</div>}
       </div>
     </section>

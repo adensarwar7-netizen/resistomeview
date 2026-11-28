@@ -9,100 +9,144 @@ import { GeneDetail } from '../components/GeneDetail'
 import { caseStudies } from '../data/cases'
 import { genes, geneCategories } from '../data/genes'
 import { mechanisms } from '../data/mechanisms'
+import { localizedCases, localizedGenes, localizedMechanisms } from '../data/localized'
+import { useLanguage } from '../i18n/LanguageContext'
 import type { CaseStudy, Gene } from '../types'
+
+/**
+ * Filter values stay in the canonical English vocabulary of the curated records so the URL,
+ * the cross-page links and every equality check keep working. Only the labels the visitor reads
+ * follow the active language. The two sentinels are state values, never rendered raw.
+ */
+const ALL_MECHANISMS = 'All mechanisms'
+const ALL_CLASSES = 'All classes'
 
 export function ExplorerPage() {
   const navigate = useNavigate()
+  const { s, t, isUrdu, language } = useLanguage()
+  const { isSimple } = useExperience()
+  const ex = s.explore.explorer
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All mechanisms')
-  const [antimicrobialClass, setAntimicrobialClass] = useState('All classes')
+  const [category, setCategory] = useState(ALL_MECHANISMS)
+  const [antimicrobialClass, setAntimicrobialClass] = useState(ALL_CLASSES)
   const [selectedGene, setSelectedGene] = useState<Gene | null>(null)
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null)
+
+  const localizedGeneList = useMemo(() => localizedGenes(language), [language])
+  const localizedCaseList = useMemo(() => localizedCases(language), [language])
+  const localizedMechanismList = useMemo(() => localizedMechanisms(language), [language])
+
+  /** Canonical English record value -> the same field as written in the active language. */
+  const labelFor = useMemo(() => {
+    const map = new Map<string, string>()
+    // Mechanism titles are registered first so a gene category that shares a name with one
+    // (for example "Active efflux") keeps the wording visitors see in the gene lists.
+    mechanisms.forEach((item, index) => { const local = localizedMechanismList[index]; if (local) map.set(item.title, local.title) })
+    genes.forEach((item, index) => {
+      const local = localizedGeneList[index]
+      if (!local) return
+      map.set(item.category, local.category)
+      map.set(item.family, local.family)
+      item.antimicrobialClasses.forEach((value, position) => {
+        const translated = local.antimicrobialClasses[position]
+        if (translated) map.set(value, translated)
+      })
+    })
+    caseStudies.forEach((item, index) => {
+      const local = localizedCaseList[index]
+      if (!local) return
+      item.antimicrobialClasses.forEach((value, position) => {
+        const translated = local.antimicrobialClasses[position]
+        if (translated) map.set(value, translated)
+      })
+    })
+    return (value: string) => map.get(value) ?? value
+  }, [localizedGeneList, localizedCaseList, localizedMechanismList])
 
   const classes = useMemo(() => [...new Set(caseStudies.flatMap((item) => item.antimicrobialClasses))], [])
   const categoryOptions = useMemo(() => [...new Set([...geneCategories, ...mechanisms.map((item) => item.title)])], [])
   const normalizedQuery = query.trim().toLowerCase()
 
-  const filteredCases = useMemo(() => caseStudies.filter((item) => {
-    const matchingGenes = genes.filter((gene) => item.geneIds.includes(gene.id))
+  const filteredCases = useMemo(() => localizedCaseList.filter((item, index) => {
+    const canonical = caseStudies[index]
+    const matchingGenes = localizedGeneList.filter((gene) => item.geneIds.includes(gene.id))
+    const canonicalGenes = genes.filter((gene) => canonical.geneIds.includes(gene.id))
     const searchText = [item.title, item.subtitle, item.organism, item.summary, ...matchingGenes.flatMap((gene) => [gene.name, gene.family, gene.category])].join(' ').toLowerCase()
-    const mechanismMatches = item.mechanismIds.some((id) => mechanisms.find((entry) => entry.id === id)?.title === category)
+    const mechanismMatches = canonical.mechanismIds.some((id) => mechanisms.find((entry) => entry.id === id)?.title === category)
     return (!normalizedQuery || searchText.includes(normalizedQuery))
-      && (category === 'All mechanisms' || mechanismMatches || matchingGenes.some((gene) => gene.category === category))
-      && (antimicrobialClass === 'All classes' || item.antimicrobialClasses.includes(antimicrobialClass))
-  }), [normalizedQuery, category, antimicrobialClass])
+      && (category === ALL_MECHANISMS || mechanismMatches || canonicalGenes.some((gene) => gene.category === category))
+      && (antimicrobialClass === ALL_CLASSES || canonical.antimicrobialClasses.includes(antimicrobialClass))
+  }), [localizedCaseList, localizedGeneList, normalizedQuery, category, antimicrobialClass])
 
   const filteredGenes = useMemo(() => {
     const selectedMechanism = mechanisms.find((item) => item.title === category)
-    return genes.filter((gene) => {
+    return localizedGeneList.filter((gene, index) => {
+      const canonical = genes[index]
       const searchText = `${gene.name} ${gene.family} ${gene.category} ${gene.antimicrobialClasses.join(' ')} ${gene.function}`.toLowerCase()
-      const categoryMatches = category === 'All mechanisms'
-        || gene.category === category
-        || Boolean(selectedMechanism?.markers.some((marker) => marker.toLowerCase().includes(gene.name.toLowerCase())))
+      const categoryMatches = category === ALL_MECHANISMS
+        || canonical.category === category
+        || Boolean(selectedMechanism?.markers.some((marker) => marker.toLowerCase().includes(canonical.name.toLowerCase())))
       return (!normalizedQuery || searchText.includes(normalizedQuery))
         && categoryMatches
-        && (antimicrobialClass === 'All classes' || gene.antimicrobialClasses.some((item) => item === antimicrobialClass || item.includes(antimicrobialClass)))
+        && (antimicrobialClass === ALL_CLASSES || canonical.antimicrobialClasses.some((item) => item === antimicrobialClass || item.includes(antimicrobialClass)))
     })
-  }, [normalizedQuery, category, antimicrobialClass])
+  }, [localizedGeneList, normalizedQuery, category, antimicrobialClass])
 
-  const reset = () => { setQuery(''); setCategory('All mechanisms'); setAntimicrobialClass('All classes') }
-  const { isSimple } = useExperience()
+  const reset = () => { setQuery(''); setCategory(ALL_MECHANISMS); setAntimicrobialClass(ALL_CLASSES) }
 
   return (
     <div>
       <PageHeader
-        eyebrow={isSimple ? 'Discover microbes' : 'AMR Explorer'}
-        title={isSimple ? 'Real situations where resistance was found' : 'From gene signal to research question'}
-        description={isSimple
-          ? 'Three guided case studies. Each one starts with a laboratory finding and ends with what that finding can and cannot tell you.'
-          : 'Explore three guided educational cases. Open a dedicated analysis page, or inspect a gene marker to understand its mechanism and interpretation boundaries.'}
-        actions={<Badge tone="amber">{isSimple ? 'Teaching examples, not real patients' : 'Non-operational examples'}</Badge>}
+        eyebrow={isSimple ? s.pages.explorer.title : s.nav.amrExplorer}
+        title={isSimple ? ex.titleSimple : ex.titleScientific}
+        description={isSimple ? ex.introSimple : ex.introScientific}
+        actions={<Badge tone="amber">{isSimple ? ex.badgeSimple : ex.badgeScientific}</Badge>}
       />
 
       <section data-rovi="explorer-search" className="card mb-6 p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px_220px]">
           <div className="relative">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input value={query} onChange={(event) => setQuery(event.target.value.slice(0, 120))} maxLength={120} placeholder="Search cases, genes, or organisms…" className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 text-sm text-[#16324F] placeholder:text-slate-400 focus:border-[#138A83]" aria-label="Search AMR Explorer" />
-            {query && <button onClick={() => setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Clear search"><X size={15} /></button>}
+            <Search size={17} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(event) => setQuery(event.target.value.slice(0, 120))} maxLength={120} placeholder={ex.searchPlaceholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-10 text-sm text-[#16324F] placeholder:text-slate-400 focus:border-[#138A83]" aria-label={ex.searchAria} />
+            {query && <button onClick={() => setQuery('')} className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={ex.clearSearchAria}><X size={15} /></button>}
           </div>
           <div className="relative">
-            <SlidersHorizontal size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-9 pr-8 text-xs text-slate-700 focus:border-[#138A83]" aria-label="Filter by mechanism">
-              <option>All mechanisms</option>{categoryOptions.map((item) => <option key={item}>{item}</option>)}
+            <SlidersHorizontal size={15} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white ps-9 pe-8 text-xs text-slate-700 focus:border-[#138A83]" aria-label={ex.mechanismAria}>
+              <option value={ALL_MECHANISMS}>{ex.allMechanisms}</option>{categoryOptions.map((item) => <option key={item} value={item}>{labelFor(item)}</option>)}
             </select>
           </div>
-          <select value={antimicrobialClass} onChange={(event) => setAntimicrobialClass(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-700 focus:border-[#138A83]" aria-label="Filter by antimicrobial class">
-            <option>All classes</option>{classes.map((item) => <option key={item}>{item}</option>)}
+          <select value={antimicrobialClass} onChange={(event) => setAntimicrobialClass(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-700 focus:border-[#138A83]" aria-label={ex.classAria}>
+            <option value={ALL_CLASSES}>{ex.allClasses}</option>{classes.map((item) => <option key={item} value={item}>{labelFor(item)}</option>)}
           </select>
         </div>
         <div className="mt-4 flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">Filter by gene category</span>{geneCategories.map((item) => <button key={item} onClick={() => setCategory(item)} aria-pressed={category === item} className={`rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${category === item ? 'border-[#138A83] bg-teal-50 text-teal-800' : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800'}`}>{item}</button>)}</div>
-          <span className="shrink-0 text-[11px] text-slate-500" aria-live="polite">{filteredCases.length} of {caseStudies.length} cases · {filteredGenes.length} genes</span>
+          <div className="flex flex-wrap items-center gap-2"><span className={`me-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400 ${isUrdu ? '!tracking-normal' : ''}`}>{ex.geneCategoryLabel}</span>{geneCategories.map((item) => <button key={item} onClick={() => setCategory(item)} aria-pressed={category === item} className={`rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${category === item ? 'border-[#138A83] bg-teal-50 text-teal-800' : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800'}`}>{labelFor(item)}</button>)}</div>
+          <span className="shrink-0 text-[11px] text-slate-500" aria-live="polite">{t(ex.resultCount, { cases: filteredCases.length, total: caseStudies.length, genes: filteredGenes.length })}</span>
         </div>
       </section>
 
       {filteredCases.length === 0 ? (
-        <EmptyState title="No matching cases" description="Try a broader gene name, a different mechanism, or reset the current filters." action={<button className="btn-secondary" onClick={reset}>Reset filters</button>} />
+        <EmptyState title={ex.emptyTitle} description={ex.emptyDescription} action={<button className="btn-secondary" onClick={reset}>{ex.resetFilters}</button>} />
       ) : (
         <div data-rovi="explorer-cases" className="grid gap-5 lg:grid-cols-3">
           {filteredCases.map((item) => {
             const caseMechanisms = item.mechanismIds.flatMap((id) => {
-              const mechanism = mechanisms.find((entry) => entry.id === id)
+              const mechanism = localizedMechanismList.find((entry) => entry.id === id)
               return mechanism ? [mechanism] : []
             })
             return (
               <article key={item.id} className="card group flex flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
                 <div className="h-1" style={{ background: item.accent }} />
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="mb-4 flex items-center justify-between"><span className="science-mono text-xs font-semibold text-slate-400">CASE {item.number}</span><button onClick={() => setSelectedCase(item)} className="icon-button h-8 w-8" aria-label={`Quick view ${item.title}`}><Info size={16} /></button></div>
-                  <h2 className="min-h-[52px] text-lg font-semibold leading-6 tracking-[-0.02em] text-[#16324F]">{item.title}</h2>
+                  <div className="mb-4 flex items-center justify-between"><span className="science-mono text-xs font-semibold text-slate-400">{t(ex.caseTag, { number: item.number })}</span><button onClick={() => setSelectedCase(item)} className="icon-button h-8 w-8" aria-label={t(ex.quickViewAria, { title: item.title })}><Info size={16} /></button></div>
+                  <h2 className={`min-h-[52px] text-lg font-semibold leading-6 tracking-[-0.02em] text-[#16324F] ${isUrdu ? '!tracking-normal' : ''}`}>{item.title}</h2>
                   <p className="mt-2 min-h-[40px] text-xs leading-5 text-slate-500">{item.subtitle}</p>
-                  <div className="mt-5 rounded-lg bg-[#F8FAFC] p-3"><div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400"><Microscope size={12} /> Organism context</div><div className="text-xs leading-5 text-slate-700">{item.organism}</div></div>
-                  <div className="mt-4"><div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400"><Dna size={12} /> Gene examples</div><div className="flex flex-wrap gap-1.5">{item.geneIds.flatMap((id) => { const gene = genes.find((entry) => entry.id === id); return gene ? [<button key={id} onClick={() => setSelectedGene(gene)} className="science-mono rounded-md border border-teal-200 bg-teal-50 px-2 py-1 text-[11px] font-semibold text-teal-800 transition hover:bg-teal-100">{gene.name}</button>] : [] })}</div></div>
+                  <div className="mt-5 rounded-lg bg-[#F8FAFC] p-3"><div className={`mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 ${isUrdu ? '!tracking-normal' : ''}`}><Microscope size={12} /> {ex.organismContext}</div><div className="text-xs leading-5 text-slate-700">{item.organism}</div></div>
+                  <div className="mt-4"><div className={`mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 ${isUrdu ? '!tracking-normal' : ''}`}><Dna size={12} /> {ex.geneExamples}</div><div className="flex flex-wrap gap-1.5">{item.geneIds.flatMap((id) => { const gene = localizedGeneList.find((entry) => entry.id === id); return gene ? [<button key={id} onClick={() => setSelectedGene(gene)} className="science-mono rounded-md border border-teal-200 bg-teal-50 px-2 py-1 text-[11px] font-semibold text-teal-800 transition hover:bg-teal-100">{gene.name}</button>] : [] })}</div></div>
                   <div className="mt-4 flex flex-wrap gap-1.5">{caseMechanisms.map((mechanism) => <Badge key={mechanism.id} tone="neutral">{mechanism.shortTitle}</Badge>)}{item.antimicrobialClasses.slice(0, 1).map((name) => <Badge key={name} tone="blue">{name}</Badge>)}</div>
                   <p className="mt-4 line-clamp-3 text-xs leading-5 text-slate-600">{item.summary}</p>
-                  <button onClick={() => navigate(`/explorer/case/${item.id}`)} className="btn-primary mt-6 w-full">Open analysis <ArrowRight size={15} /></button>
+                  <button onClick={() => navigate(`/explorer/case/${item.id}`)} className="btn-primary mt-6 w-full">{ex.openAnalysis} <ArrowRight size={15} className="rtl:-scale-x-100" /></button>
                 </div>
               </article>
             )
@@ -111,13 +155,13 @@ export function ExplorerPage() {
       )}
 
       <section data-rovi="explorer-markers" className="mt-8">
-        <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-[#16324F]">{isSimple ? 'Resistance genes in these cases' : 'Gene marker index'}</h2><p className="mt-1 text-xs text-slate-500">{filteredGenes.length} matching entries · select an identifier for details</p></div><BookOpen size={17} className="text-slate-400" /></div>
+        <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-[#16324F]">{isSimple ? ex.markersSimple : ex.markersScientific}</h2><p className="mt-1 text-xs text-slate-500">{t(ex.markerCount, { count: filteredGenes.length })}</p></div><BookOpen size={17} className="text-slate-400" /></div>
         <div className="flex flex-wrap gap-2">{filteredGenes.map((gene) => <button key={gene.id} onClick={() => setSelectedGene(gene)} className="science-mono rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#16324F] transition hover:border-[#138A83] hover:bg-teal-50 hover:text-[#138A83]">{gene.name}</button>)}</div>
       </section>
 
-      <DetailDrawer open={Boolean(selectedGene)} onClose={() => setSelectedGene(null)} title={selectedGene?.name ?? 'Gene details'} subtitle="Curated educational gene reference">{selectedGene && <GeneDetail gene={selectedGene} />}</DetailDrawer>
-      <DetailDrawer open={Boolean(selectedCase)} onClose={() => setSelectedCase(null)} title={selectedCase?.title ?? 'Case overview'} subtitle={selectedCase?.organism}>
-        {selectedCase && <div className="space-y-5"><Badge tone="teal">Case {selectedCase.number}</Badge><p className="text-sm leading-6 text-slate-600">{selectedCase.summary}</p><div><h3 className="mb-2 text-sm font-semibold text-[#16324F]">Scientific explanation</h3><p className="text-sm leading-6 text-slate-600">{selectedCase.explanation}</p></div><div><h3 className="mb-2 text-sm font-semibold text-[#16324F]">One Health relevance</h3><p className="text-sm leading-6 text-slate-600">{selectedCase.oneHealth}</p></div><button className="btn-primary w-full" onClick={() => { navigate(`/explorer/case/${selectedCase.id}`); setSelectedCase(null) }}>Open full analysis <ArrowRight size={15} /></button></div>}
+      <DetailDrawer open={Boolean(selectedGene)} onClose={() => setSelectedGene(null)} title={selectedGene?.name ?? ex.geneDetails} subtitle={ex.geneDrawerSubtitle}>{selectedGene && <GeneDetail gene={selectedGene} />}</DetailDrawer>
+      <DetailDrawer open={Boolean(selectedCase)} onClose={() => setSelectedCase(null)} title={selectedCase?.title ?? ex.caseOverview} subtitle={selectedCase?.organism}>
+        {selectedCase && <div className="space-y-5"><Badge tone="teal">{t(ex.caseBadge, { number: selectedCase.number })}</Badge><p className="text-sm leading-6 text-slate-600">{selectedCase.summary}</p><div><h3 className="mb-2 text-sm font-semibold text-[#16324F]">{ex.scientificExplanation}</h3><p className="text-sm leading-6 text-slate-600">{selectedCase.explanation}</p></div><div><h3 className="mb-2 text-sm font-semibold text-[#16324F]">{ex.oneHealthRelevance}</h3><p className="text-sm leading-6 text-slate-600">{selectedCase.oneHealth}</p></div><button className="btn-primary w-full" onClick={() => { navigate(`/explorer/case/${selectedCase.id}`); setSelectedCase(null) }}>{s.pages.explorer.openAnalysis} <ArrowRight size={15} className="rtl:-scale-x-100" /></button></div>}
       </DetailDrawer>
     </div>
   )

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { WorkspaceAnalysis, WorkspaceBookmark, WorkspaceData, WorkspaceHistoryEntry, WorkspaceNote, WorkspacePreferences } from '../types'
 import { useAuth } from './AuthContext'
 import { clearWorkspace, createDefaultWorkspaceData, createLocalId, loadWorkspace, workspaceKey, writeWorkspace } from '../lib/workspaceStorage'
+import { useLanguage } from '../i18n/LanguageContext'
 
 type AnalysisInput = Omit<WorkspaceAnalysis, 'id' | 'createdAt' | 'updatedAt'>
 
@@ -15,6 +16,7 @@ interface WorkspaceContextValue {
   addNote: (caseId: string, body: string) => string | null
   deleteNote: (id: string) => void
   addAnalysis: (input: AnalysisInput) => string | null
+  updateAnalysis: (id: string, patch: Partial<Pick<WorkspaceAnalysis, 'question' | 'notes' | 'report' | 'draft'>>) => void
   deleteAnalysis: (id: string) => void
   recordHistory: (path: string, label: string) => void
   setProgress: (activityId: string, step: number) => void
@@ -81,6 +83,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     commit((current) => ({ ...current, preferences: { ...current.preferences, [key]: value } }))
   }, [commit])
 
+  // The chosen language lives in its own global key so it survives sign-out. The workspace
+  // preference is kept as a mirror so a workspace snapshot still records what it was last read in.
+  const { language } = useLanguage()
+  useEffect(() => {
+    if (status === 'ready' && dataRef.current.preferences.language !== language) {
+      setPreference('language', language)
+    }
+  }, [language, status, setPreference])
+
   const toggleBookmark = useCallback((type: WorkspaceBookmark['type'], id: string) => {
     commit((current) => {
       const exists = current.bookmarks.some((bookmark) => bookmark.type === type && bookmark.id === id)
@@ -116,12 +127,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       notes: input.notes.trim().slice(0, 4000),
       caseId: input.caseId,
       geneId: input.geneId,
+      report: input.report,
+      draft: input.draft,
       createdAt: now,
       updatedAt: now,
     }
     commit((current) => ({ ...current, analyses: [analysis, ...current.analyses].slice(0, 50) }))
     return analysis.id
   }, [commit, status])
+
+  const updateAnalysis = useCallback((id: string, patch: Partial<Pick<WorkspaceAnalysis, 'question' | 'notes' | 'report' | 'draft'>>) => {
+    commit((current) => ({
+      ...current,
+      analyses: current.analyses.map((analysis) => analysis.id === id
+        ? { ...analysis, ...patch, updatedAt: new Date().toISOString() }
+        : analysis),
+    }))
+  }, [commit])
 
   const deleteAnalysis = useCallback((id: string) => {
     commit((current) => ({ ...current, analyses: current.analyses.filter((analysis) => analysis.id !== id) }))
@@ -165,11 +187,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     addNote,
     deleteNote,
     addAnalysis,
+    updateAnalysis,
     deleteAnalysis,
     recordHistory,
     setProgress,
     resetWorkspace,
-  }), [data, status, storageError, setPreference, toggleBookmark, addNote, deleteNote, addAnalysis, deleteAnalysis, recordHistory, setProgress, resetWorkspace])
+  }), [data, status, storageError, setPreference, toggleBookmark, addNote, deleteNote, addAnalysis, updateAnalysis, deleteAnalysis, recordHistory, setProgress, resetWorkspace])
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }
