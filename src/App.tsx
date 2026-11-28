@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell, RequireAuth } from './components/AppShell'
+import { CozyScene } from './components/CozyScene'
 import { useAuth } from './context/AuthContext'
 import { RESISTOME_QUEST_PATH, resistomeQuestEntryCopy } from './features/resistome-quest/entry-copy'
 import { useLanguage } from './i18n/LanguageContext'
@@ -38,6 +39,10 @@ function QuestLoading() {
 
 export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen())
+  const location = useLocation()
+  // The backdrop is mounted once for both intro screens instead of once each, so its drift keeps
+  // its phase across the handoff rather than restarting.
+  const cozyPhase = showWelcome ? 'welcome' : location.pathname === '/login' ? 'login' : null
 
   useEffect(() => {
     const replay = () => setShowWelcome(true)
@@ -47,6 +52,7 @@ export default function App() {
 
   return (
     <>
+      {cozyPhase && <CozyScene phase={cozyPhase} />}
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />

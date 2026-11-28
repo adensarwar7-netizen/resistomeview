@@ -239,6 +239,40 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nova-spark-2 { animation-delay: -.6s; }
 .nova-spark-3 { animation-delay: -1.2s; }
 
+/* -----------------------------------------------------------------------------
+   Intro ambience. Everything below is reached only through .cozy-*, .welcome-* and
+   .login-*, so the intro screens cannot leak a rule into the rest of the application.
+   Softness comes from wide radial gradients rather than filter: blur, because these layers
+   animate continuously and a blur would repaint every frame.
+----------------------------------------------------------------------------- */
+@keyframes cozy-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5%, 4%, 0) scale(1.09); }
+}
+@keyframes cozy-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); opacity: .5; }
+  50% { transform: translate3d(-6%, -5%, 0) scale(1); opacity: .66; }
+}
+@keyframes cozy-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: .4; }
+  45% { transform: translate3d(4%, -6%, 0) scale(1.12); opacity: .56; }
+}
+@keyframes cozy-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(14px, -26px, 0); }
+}
+@keyframes cozy-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: .46; }
+  50% { transform: translate3d(-18px, 20px, 0); opacity: .68; }
+}
+@keyframes cozy-float-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(10px, 18px, 0) scale(1.07); }
+}
+@keyframes cozy-float-d {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); opacity: .34; }
+  50% { transform: translate3d(-11px, -15px, 0) scale(1); opacity: .58; }
+}
 @keyframes welcome-emerge {
   0% { opacity: 0; transform: translateY(16px) scale(.86); }
   60% { opacity: 1; }
@@ -248,6 +282,106 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes welcome-nova-in {
+  from { opacity: 0; transform: translate3d(var(--cozy-travel-x), calc(-1 * min(30vh, 240px)), 0) scale(.26); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+/* Nova sits by the sign-in heading once the intro hands the screen over. The travel distance is
+   viewport-relative because the intro stage is placed by the hero column, not by the card. */
+.welcome-overlay { --cozy-travel-x: calc(-1 * min(30vw, 320px)); }
+[dir="rtl"] .welcome-overlay { --cozy-travel-x: min(30vw, 320px); }
+.cozy-scene {
+  position: fixed;
+  inset: 0;
+  /* Above the application (its header is z-50) so the intro never has to punch a hole in whatever
+     route is mounted underneath, and below the overlay and the sign-in card that sit on top of it. */
+  z-index: 95;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cozy-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 88% at 10% 6%, #FFF7EA 0%, rgba(255, 247, 234, 0) 58%),
+    radial-gradient(112% 82% at 90% 94%, #F1FAF8 0%, rgba(241, 250, 248, 0) 60%),
+    linear-gradient(168deg, #FFFBF4 0%, #FDF4E9 54%, #F5FAF8 100%);
+}
+/* The group eases between the two screens so the background shifts instead of swapping. The loops
+   live on the children, which keeps this transition from fighting a keyframe on the same property. */
+.cozy-shift {
+  position: absolute;
+  inset: -8%;
+  transition: transform 820ms cubic-bezier(.22, 1, .36, 1);
+}
+/* The backdrop leans into the sign-in framing as soon as the intro starts leaving, not after the
+   route settles, so the shift is part of the same motion rather than a second one. */
+.cozy-scene[data-phase="login"] .cozy-shift,
+body:has(.welcome-handoff) .cozy-shift { transform: scale(1.06) translate3d(0, -1.8%, 0); }
+.cozy-field {
+  position: absolute;
+  border-radius: 9999px;
+}
+.cozy-field-a {
+  inset-block-start: -14%;
+  inset-inline-start: -10%;
+  width: min(58vw, 760px);
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(circle, rgba(63, 130, 134, .3) 0%, rgba(63, 130, 134, 0) 68%);
+  animation: cozy-drift-a 32s ease-in-out infinite;
+}
+.cozy-field-b {
+  inset-block-end: -18%;
+  inset-inline-end: -12%;
+  width: min(54vw, 700px);
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(circle, rgba(240, 168, 75, .26) 0%, rgba(240, 168, 75, 0) 68%);
+  animation: cozy-drift-b 38s ease-in-out infinite;
+}
+.cozy-field-c {
+  inset-block-start: 26%;
+  inset-inline-start: 44%;
+  width: min(46vw, 620px);
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(circle, rgba(255, 205, 170, .4) 0%, rgba(255, 205, 170, 0) 70%);
+  opacity: .45;
+  animation: cozy-drift-c 26s ease-in-out infinite;
+}
+.cozy-orb {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, .72);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .5) 34%, rgba(255, 255, 255, .07) 60%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(circle at 68% 82%, rgba(63, 130, 134, .16) 0%, rgba(63, 130, 134, 0) 62%);
+  box-shadow: 0 22px 46px -28px rgba(23, 43, 58, .3);
+}
+/* Different sizes, opacities and periods read as depth without any 3D transform. */
+.cozy-orb-1 { inset-block-start: 14%; inset-inline-start: 8%; width: 148px; height: 148px; opacity: .62; animation: cozy-float-a 24s ease-in-out infinite; }
+.cozy-orb-2 { inset-block-start: 58%; inset-inline-end: 12%; width: 92px; height: 92px; opacity: .5; animation: cozy-float-b 29s ease-in-out infinite; }
+.cozy-orb-3 { inset-block-start: 78%; inset-inline-start: 22%; width: 58px; height: 58px; opacity: .44; animation: cozy-float-c 34s ease-in-out infinite; }
+.cozy-orb-4 { inset-block-start: 8%; inset-inline-end: 26%; width: 196px; height: 196px; opacity: .34; animation: cozy-float-d 40s ease-in-out infinite; }
+.cozy-grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(23, 43, 58, .05) 1px, transparent 0),
+    radial-gradient(rgba(15, 118, 110, .04) 1px, transparent 0);
+  background-size: 22px 22px, 31px 31px;
+  background-position: 0 0, 11px 14px;
+}
+.cozy-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(78% 68% at 50% 46%, rgba(23, 43, 58, 0) 42%, rgba(23, 43, 58, .09) 100%);
+}
+/* A hidden tab holds no looping animation, and a motion-off visitor gets a still backdrop. */
+.cozy-paused .cozy-field,
+.cozy-paused .cozy-orb { animation-play-state: paused; }
+.cozy-still .cozy-field,
+.cozy-still .cozy-orb { animation: none; }
+.cozy-still .cozy-shift { transition: none; }
+
 .welcome-overlay {
   position: fixed;
   inset: 0;
@@ -258,22 +392,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 6px;
   overflow-y: auto;
   padding: 18px clamp(20px, 5vw, 56px) 26px;
-  background:
-    radial-gradient(circle at 14% 16%, rgba(19, 138, 131, .17), transparent 46%),
-    radial-gradient(circle at 86% 78%, rgba(22, 50, 79, .14), transparent 52%),
-    #FAF9F5;
+  /* Transparent on purpose: the shared .cozy-scene underneath is the background. */
+  background: transparent;
 }
-.welcome-veil {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(15, 118, 110, .14) 1px, transparent 1px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 10%, transparent 66%);
-  mask-image: radial-gradient(circle at 50% 45%, #000 10%, transparent 66%);
-}
-.welcome-emerge { animation: welcome-emerge 1.05s cubic-bezier(.22, .68, .32, 1) both; }
-.welcome-rise { animation: welcome-rise .6s ease-out both; }
+.welcome-emerge { animation: welcome-emerge 1.05s cubic-bezier(.22, 1, .36, 1) both; }
+/* "Back to the intro" reopens the overlay above the sign-in card, so Nova returns from the corner
+   it travelled to rather than fading in where it will end up. */
+body:has(.login-page) .welcome-emerge { animation: welcome-nova-in 820ms cubic-bezier(.22, 1, .36, 1) both; }
+.welcome-rise { animation: welcome-rise .6s cubic-bezier(.22, 1, .36, 1) both; }
 /* Brand wordmark: the string is Latin in both languages, so wide tracking stays. */
 .welcome-eyebrow {
   font-size: 10px;
@@ -292,28 +418,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #0F766E;
 }
 [dir="rtl"] .welcome-badge { letter-spacing: normal; text-transform: none; }
+/* Frosted chips: evenly spaced, and the only lift is a transform plus a softer shadow. */
 .welcome-door {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   padding: 12px 14px;
   text-align: start;
-  border-radius: 12px;
-  border: 1px solid rgba(22, 50, 79, .14);
-  background: rgba(255, 255, 255, .72);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .78);
+  background: rgba(255, 255, 255, .58);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+  box-shadow: 0 10px 26px -20px rgba(23, 43, 58, .38);
   color: #172B3A;
-  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .welcome-door:hover {
-  border-color: rgba(15, 118, 110, .45);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -14px rgba(15, 118, 110, .6);
+  transform: translateY(-2px);
+  border-color: rgba(15, 118, 110, .4);
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 16px 30px -22px rgba(15, 118, 110, .55);
 }
 .welcome-door:focus-visible { outline: 2px solid #0F766E; outline-offset: 2px; }
 .welcome-door-on {
-  border-color: #138A83;
-  background: #F0FBFA;
-  box-shadow: inset 0 0 0 1px rgba(19, 138, 131, .32);
+  border-color: rgba(19, 138, 131, .6);
+  background: rgba(240, 251, 250, .9);
+  box-shadow: inset 0 0 0 1px rgba(19, 138, 131, .3), 0 16px 30px -22px rgba(15, 118, 110, .55);
 }
 .welcome-door-index {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -321,32 +453,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: rgba(15, 118, 110, .7);
 }
 .welcome-door-label { flex: 1; font-size: 13px; font-weight: 600; }
-.welcome-door-arrow { color: #0F766E; opacity: 0; transition: opacity .18s ease; }
+.welcome-door-arrow { color: #0F766E; opacity: 0; transition: opacity .2s ease; }
 .welcome-door-on .welcome-door-arrow,
 .welcome-door:hover .welcome-door-arrow { opacity: 1; }
-@keyframes welcome-orbit { to { transform: rotate(360deg); } }
 .welcome-stage {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 348px);
-  aspect-ratio: 1 / 1;
+  width: min(100%, 396px);
+  transition: transform 820ms cubic-bezier(.22, 1, .36, 1), opacity 820ms cubic-bezier(.22, 1, .36, 1);
 }
-.welcome-ring {
+/* Nova is sized by the column, not by a fixed pixel prop, so the mascot stays large on a desktop
+   and shrinks with the stage on a phone instead of overflowing it. */
+.welcome-stage svg { display: block; inline-size: min(100%, 244px); block-size: auto; }
+/* A still glow replaces the orbiting conic ring: the drifting fields already give the depth. */
+.welcome-glow {
   position: absolute;
-  inset: 2%;
+  inset: 4% 12%;
   border-radius: 9999px;
-  border: 1px dashed rgba(15, 118, 110, .26);
+  background: radial-gradient(circle, rgba(19, 138, 131, .2) 0%, rgba(233, 190, 120, .16) 46%, rgba(19, 138, 131, 0) 72%);
+  opacity: .8;
 }
-.welcome-halo {
-  position: absolute;
-  inset: 11%;
-  border-radius: 9999px;
-  background: conic-gradient(from 0deg, rgba(19, 138, 131, 0), rgba(19, 138, 131, .38) 62deg, rgba(229, 168, 75, .3) 156deg, rgba(15, 118, 110, .34) 250deg, rgba(19, 138, 131, 0));
-  filter: blur(18px);
-  opacity: .72;
-  animation: welcome-orbit 22s linear infinite;
+/* The copy lifts away while Nova travels toward the sign-in heading, so one gesture reads as a
+   single move instead of a fade followed by a mount. */
+.welcome-handoff .welcome-copy {
+  opacity: 0;
+  transform: translate3d(calc(-1 * var(--cozy-travel-x) * 0.12), -14px, 0);
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 620ms cubic-bezier(.22, 1, .36, 1);
 }
+.welcome-handoff .welcome-stage {
+  transform: translate3d(var(--cozy-travel-x), calc(-1 * min(30vh, 240px)), 0) scale(.26);
+  opacity: 0;
+}
+.welcome-copy {
+  transition: opacity 620ms cubic-bezier(.22, 1, .36, 1), transform 620ms cubic-bezier(.22, 1, .36, 1);
+}
+.welcome-handoff .welcome-topbar { opacity: 0; transition: opacity 420ms cubic-bezier(.22, 1, .36, 1); }
 .welcome-exit { opacity: 0; transition: opacity .26s ease-out; }
 
 /*
@@ -356,9 +498,100 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  */
 @media (max-width: 1023px) {
   .welcome-overlay { gap: 2px; padding: 12px clamp(16px, 5vw, 56px) 16px; }
-  .welcome-stage { width: clamp(150px, 22vh, min(100%, 348px)); }
+  .welcome-stage { width: clamp(150px, 30vh, min(100%, 396px)); }
   .welcome-door { padding: 10px 12px; }
+  /* The language control and "Skip intro" are compact by design on a desk; on a touch screen
+     they still need a full 44px target. */
+  .welcome-topbar button,
+  .login-page > header button { min-height: 44px; }
 }
+/* Six moving layers is the phone budget: the two largest orbs are decorative duplication there. */
+@media (max-width: 640px) {
+  .cozy-orb-3, .cozy-orb-4 { display: none; }
+  .cozy-field, .cozy-orb { opacity: .8; }
+}
+
+/* -----------------------------------------------------------------------------
+   Sign-in screen. One centred frosted card over the same living backdrop.
+----------------------------------------------------------------------------- */
+.login-page {
+  position: relative;
+  /* Sits on top of the shared backdrop (95) and below the intro overlay (100). */
+  z-index: 96;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.login-card {
+  width: 100%;
+  max-width: 470px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  box-shadow: 0 30px 70px -34px rgba(23, 43, 58, .38), inset 0 1px 0 rgba(255, 255, 255, .7);
+  padding: clamp(18px, 4vw, 28px);
+  /* One motion, both directions: the intro overlay owns the card until it starts leaving. */
+  transition: opacity 820ms cubic-bezier(.22, 1, .36, 1), transform 820ms cubic-bezier(.22, 1, .36, 1);
+}
+body:has(.welcome-overlay:not(.welcome-exit):not(.welcome-handoff)) .login-card {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.975);
+  pointer-events: none;
+}
+/* The overlay is transparent, so the sign-in header and footer would show through it as a second
+   copy of the brand and language control. They arrive with the card, not before it. */
+.login-page > header,
+.login-page > footer {
+  transition: opacity 620ms cubic-bezier(.22, 1, .36, 1);
+}
+body:has(.welcome-overlay:not(.welcome-exit):not(.welcome-handoff)) .login-page > header,
+body:has(.welcome-overlay:not(.welcome-exit):not(.welcome-handoff)) .login-page > footer {
+  opacity: 0;
+  pointer-events: none;
+}
+.login-field {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(23, 43, 58, .16);
+  background: rgba(255, 255, 255, .88);
+  color: #16324F;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.login-field:hover { border-color: rgba(23, 43, 58, .28); }
+.login-field:focus-visible,
+.login-field:focus {
+  outline: none;
+  border-color: #0F766E;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, .2);
+}
+.login-field-error { border-color: #C94C4C; }
+.login-field-error:focus-visible,
+.login-field-error:focus { border-color: #C94C4C; box-shadow: 0 0 0 3px rgba(201, 76, 76, .18); }
+.login-panel {
+  border-radius: 16px;
+  border: 1px solid rgba(23, 43, 58, .1);
+  background: rgba(255, 255, 255, .56);
+  padding: 14px;
+}
+/* The left column of the old split layout, kept as one quiet disclosure instead of a feature wall. */
+.login-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0F766E;
+}
+.login-summary::-webkit-details-marker { display: none; }
+.login-summary-chevron { transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+details[open] > .login-summary .login-summary-chevron { transform: rotate(90deg); }
+[dir="rtl"] details[open] > .login-summary .login-summary-chevron { transform: rotate(-90deg); }
+.login-rise { animation: welcome-rise .6s cubic-bezier(.22, 1, .36, 1) both; }
 
 [data-motion="off"] .rovi-bob,
 [data-motion="off"] .rovi-walk,
@@ -370,11 +603,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [data-motion="off"] .nova-spark,
 [data-motion="off"] .welcome-emerge,
 [data-motion="off"] .welcome-rise,
-[data-motion="off"] .welcome-halo,
+[data-motion="off"] .cozy-field,
+[data-motion="off"] .cozy-orb,
+[data-motion="off"] .login-rise,
 [data-motion="off"] .pulse-ring,
 [data-motion="off"] .flow-line,
 [data-motion="off"] .animate-page-in,
 [data-motion="off"] .animate-drawer-in { animation: none !important; }
+[data-motion="off"] .cozy-shift { transition: none; }
+[data-motion="off"] .welcome-copy,
+[data-motion="off"] .welcome-stage,
+[data-motion="off"] .login-card,
+[data-motion="off"] .login-page > header,
+[data-motion="off"] .login-page > footer { transition: none; }
 [data-motion="off"] .rovi-highlight { transition: none; }
 [data-motion="off"] * { scroll-behavior: auto !important; }
 
