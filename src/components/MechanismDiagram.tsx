@@ -1,6 +1,7 @@
-import { useId, useMemo } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mechanism } from '../types'
 import { localizedMechanism } from '../data/localized'
+import { fitSvgText } from '../lib/svgText'
 import { useLanguage } from '../i18n/LanguageContext'
 
 const stepLabels = ['1', '2', '3']
@@ -11,6 +12,60 @@ const stepLabels = ['1', '2', '3']
  * reads right-to-left; Latin notation (β-lactam, PBP, DHPS, AcrB) stays in its international form.
  */
 const svgBox = { direction: 'ltr' } as const
+
+interface DiagramTextProps {
+  x: number
+  y: number
+  children: string
+  fontSize: number
+  fontWeight?: number
+  fill: string
+  textAnchor?: 'start' | 'middle' | 'end'
+  maxWidth: number
+  maxHeight: number
+  urduX?: number
+  urduY?: number
+}
+
+function DiagramText({ x, y, children: text, fontSize, fontWeight, fill, textAnchor = 'start', maxWidth, maxHeight, urduX, urduY }: DiagramTextProps) {
+  const { isUrdu } = useLanguage()
+  const ref = useRef<SVGTextElement>(null)
+  const [fittedSize, setFittedSize] = useState(fontSize)
+
+  useLayoutEffect(() => {
+    if (!isUrdu) {
+      setFittedSize(fontSize)
+      return
+    }
+    let cancelled = false
+    const fit = () => {
+      const node = ref.current
+      if (!node) return
+      node.style.fontSize = `${fontSize}px`
+      const box = node.getBBox()
+      node.style.fontSize = ''
+      if (!cancelled) setFittedSize(fitSvgText({ fontSize, width: box.width, height: box.height, maxWidth, maxHeight }))
+    }
+    fit()
+    void document.fonts.ready.then(fit)
+    return () => { cancelled = true }
+  }, [fontSize, isUrdu, maxHeight, maxWidth, text])
+
+  return (
+    <text
+      ref={ref}
+      x={isUrdu ? urduX ?? x : x}
+      y={isUrdu ? urduY ?? y : y}
+      textAnchor={textAnchor}
+      fill={fill}
+      fontSize={isUrdu ? fittedSize : fontSize}
+      fontWeight={fontWeight}
+      style={svgBox}
+    >
+      {text}
+    </text>
+  )
+}
 
 export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mechanism: Mechanism; activeStep: number; onStepChange: (step: number) => void }) {
   const { s, t, isUrdu, language } = useLanguage()
@@ -39,8 +94,8 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
   )
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F5F9FB]">
-      <svg viewBox="0 0 760 360" className="h-auto w-full" role="group" aria-label={t(label.rootAria, { title: m.title })}>
+    <div dir="ltr" tabIndex={isUrdu ? 0 : undefined} className="overflow-x-auto rounded-xl border border-slate-200 bg-[#F5F9FB]">
+      <svg viewBox="0 0 760 360" className={`h-auto w-full ${isUrdu ? 'min-w-[760px] lg:min-w-0' : ''}`} role="group" aria-label={t(label.rootAria, { title: m.title })}>
         <defs>
           <marker id={`${arrowId}-arrow`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill={selectedColor} /></marker>
           <filter id={`${glowId}-glow`} x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="7" floodColor={selectedColor} floodOpacity=".28" /></filter>
@@ -55,8 +110,8 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
           <g>
             <rect x="285" y="73" width="405" height="186" rx="85" fill="#E8F2F3" stroke="#9CC8C5" strokeWidth="2" />
             <rect x="300" y="88" width="375" height="156" rx="72" fill="none" stroke="#BAD9D7" />
-            <text x="510" y="171" textAnchor="middle" fill="#527C7A" fontSize="13" fontWeight="600" style={svgBox}>{label.envelope}</text>
-            <text x="510" y="193" textAnchor="middle" fill="#769C9A" fontSize="11" style={svgBox}>{label.envelopeTarget}</text>
+            <DiagramText x={510} y={171} textAnchor="middle" fill="#527C7A" fontSize={13} fontWeight={600} maxWidth={380} maxHeight={34} urduX={555} urduY={165}>{label.envelope}</DiagramText>
+            <DiagramText x={510} y={193} textAnchor="middle" fill="#769C9A" fontSize={11} maxWidth={300} maxHeight={28} urduX={545} urduY={201}>{label.envelopeTarget}</DiagramText>
             <path d="M505 212v43" stroke={activeStep === 2 ? selectedColor : '#A7C6C4'} strokeWidth={activeStep === 2 ? 4 : 2} />
             <rect x="480" y="252" width="50" height="25" rx="6" fill="#FFFFFF" stroke="#9CC8C5" />
             <text x="505" y="269" textAnchor="middle" fill="#527C7A" fontSize="9" style={svgBox}>{label.pbp}</text>
@@ -68,7 +123,7 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
             <path d="M212 165h57" stroke={selectedColor} strokeWidth="2" markerEnd={`url(#${arrowId}-arrow)`} className="flow-line" />
             <g filter={activeStep === 1 ? `url(#${glowId}-glow)` : undefined}>
               <path d="m405 102 15 19-15 19-16-19Z" fill={selectedColor} fillOpacity=".18" stroke={selectedColor} strokeWidth="2" />
-              <text x="405" y="163" textAnchor="middle" fill={selectedColor} fontSize="10" fontWeight="700" style={svgBox}>{label.betaLactamase}</text>
+              <DiagramText x={405} y={163} textAnchor="middle" fill={selectedColor} fontSize={10} fontWeight={700} maxWidth={150} maxHeight={28} urduX={365} urduY={158}>{label.betaLactamase}</DiagramText>
             </g>
             <path d="M404 124 Q370 145 340 159" stroke={selectedColor} strokeWidth="2" markerEnd={`url(#${arrowId}-arrow)`} className="flow-line" />
             <path d="M293 151 276 145 283 169 300 161" fill={selectedColor} fillOpacity=".15" stroke={selectedColor} />
@@ -104,7 +159,7 @@ export function MechanismDiagram({ mechanism, activeStep, onStepChange }: { mech
 
         {m.diagram === 'permeability' && (
           <g>
-            <text x="180" y="89" textAnchor="middle" fill="#557083" fontSize="12" fontWeight="600" style={svgBox}>{label.extracellular}</text>
+            <DiagramText x={180} y={89} textAnchor="middle" fill="#557083" fontSize={12} fontWeight={600} maxWidth={240} maxHeight={32} urduY={77}>{label.extracellular}</DiagramText>
             <text x="571" y="89" textAnchor="middle" fill="#557083" fontSize="12" fontWeight="600" style={svgBox}>{label.periplasm}</text>
             <rect x="355" y="73" width="34" height="197" rx="14" fill={`url(#${arrowId}-membrane)`} />
             <rect x="414" y="73" width="34" height="197" rx="14" fill={`url(#${arrowId}-membrane)`} />
