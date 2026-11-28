@@ -146,7 +146,10 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
 
   if (typeof document === 'undefined') return null
 
-  const rise = (delay: number) => (animate ? { className: 'welcome-rise', style: { animationDelay: `${delay}ms` } } : {})
+  /* A JSX attribute written after a spread wins outright, so the animation class belongs to each
+     element's own className and the helper carries only the delay. */
+  const riseClass = animate ? ' welcome-rise' : ''
+  const rise = (delay: number) => (animate ? { style: { animationDelay: `${delay}ms` } } : {})
   const target = door ? t(s.welcome.openLabel, { screen: door.screen(s) }) : s.welcome.getStarted
 
   return createPortal(
@@ -171,14 +174,14 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
 
       <div className="relative z-10 grid w-full max-w-5xl flex-1 items-center gap-4 py-2 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-4">
         <div className="welcome-copy order-2 text-start lg:order-1">
-          <div {...rise(60)} className="welcome-eyebrow">{s.welcome.brand}</div>
+          <div {...rise(60)} className={`welcome-eyebrow${riseClass}`}>{s.welcome.brand}</div>
           {/* The only heading that leaves the RTL baseline: at 40px Nastaliq needs a 2x box to keep the hero clear. */}
-          <h1 {...rise(130)} id="welcome-title" className="mt-3 max-w-xl text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:!leading-[2] rtl:tracking-normal sm:text-[40px] lg:mt-4">
+          <h1 {...rise(130)} id="welcome-title" className={`mt-3 max-w-xl text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#172B3A] rtl:!leading-[2] rtl:tracking-normal sm:text-[40px] lg:mt-4${riseClass}`}>
             {s.welcome.statement}
           </h1>
-          <p {...rise(200)} className="mt-3 max-w-md text-balance text-sm font-medium leading-6 text-[#0F766E] lg:mt-4">{s.welcome.instruction}</p>
+          <p {...rise(200)} className={`mt-3 max-w-md text-balance text-sm font-medium leading-6 text-[#0F766E] lg:mt-4${riseClass}`}>{s.welcome.instruction}</p>
 
-          <div {...rise(270)} role="group" aria-label={s.welcome.instruction} className="mt-5 grid grid-cols-2 gap-3 lg:mt-7">
+          <div {...rise(270)} role="group" aria-label={s.welcome.instruction} className={`mt-5 grid grid-cols-2 gap-3 lg:mt-7${riseClass}`}>
             {DOORS.map((item, index) => {
               const active = chosen === item.key
               return (
@@ -201,7 +204,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             })}
           </div>
 
-          <div {...rise(340)} aria-live="polite" className="mt-5 min-h-[58px] lg:mt-6">
+          <div {...rise(340)} aria-live="polite" className={`mt-5 min-h-[58px] lg:mt-6${riseClass}`}>
             <p className="max-w-md text-sm leading-6 text-[#172B3A]/75">{door ? s.welcome.pillars[door.key].line : s.welcome.supporting}</p>
             {door && (
               <p className="welcome-badge">
@@ -210,7 +213,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             )}
           </div>
 
-          <div {...rise(410)} className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-5">
+          <div {...rise(410)} className={`mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-5${riseClass}`}>
             <button type="button" className="btn-primary h-12 gap-2 px-6" onClick={() => enter(door ? door.to : '/dashboard')}>
               {target}
               <ArrowRight size={17} className="rtl:-scale-x-100" aria-hidden="true" />
@@ -226,7 +229,7 @@ export function WelcomeScreen({ onDone }: WelcomeScreenProps) {
             )}
           </div>
 
-          <p {...rise(480)} className="mt-4 text-[11px] leading-5 text-slate-500">
+          <p {...rise(480)} className={`mt-4 text-[11px] leading-5 text-slate-500${riseClass}`}>
             {!user && <span className="block">{s.welcome.choiceKept}</span>}
             <span className="block">{s.welcome.noAccountNote}</span>
             <span className="block text-slate-400">{s.welcome.keyboardHint}</span>
