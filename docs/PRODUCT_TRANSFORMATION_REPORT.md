@@ -142,6 +142,26 @@ two-device concurrency was never exercised. The cross-tab fix was verified by di
   the main chunk carrying both dictionaries, and the build flags it at Vite's 500 kB warning limit. It
   is left flagged rather than the limit being raised.
 
+### Re-measured on the merged tree (2026-11-28)
+
+The numbers above were taken before the Discover & Play and Resistome Quest work merged. Re-run against
+the merged `main`, with the historical figures kept where they were written:
+
+| Check | Then | Now |
+| --- | --- | --- |
+| `npm run check:i18n` | 1021 of 1021 | 1056 of 1056, 100% |
+| `npx vitest run` | 6 files, 67 tests | 12 files, 94 tests |
+| `npx tsc --noEmit` | clean | clean |
+| `npm run build` | succeeds in 10.3 s | succeeds in 17.7 s |
+| main chunk | 618 kB (181.74 kB gzip) | 629.76 kB (185.79 kB gzip) |
+| route chunks | 8.59 kB to 54.38 kB | 0.30 kB to 54.41 kB |
+| Resistome Quest chunk | not present | 173.27 kB (41.61 kB gzip), lazy |
+| Discover & Play CSS | not present | 6.59 kB (2.10 kB gzip) |
+
+The main chunk still trips Vite's 500 kB warning and is still left flagged. The route-chunk range widened
+because icon-only shared chunks are now emitted separately, which is why the low end moved from 8.59 kB
+to 0.30 kB; the largest page chunk is `DashboardPage` at 54.41 kB.
+
 ## 12. What remains incomplete or needs approval
 
 Incomplete:
