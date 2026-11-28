@@ -112,3 +112,41 @@ Findings worth acting on from the deployment audit: `base` is not set in `vite.c
 3. The demo and deployment link in `README.md` is a placeholder until publication is approved. Publishing, deploying, and any change of repository visibility all require an explicit decision from the owner and were not performed.
 4. No hackathon rulebook was found in the repository, so README minimization followed general minimum-necessary disclosure. If the competition requires public source, that conflicts with the instruction to keep the repository private and needs the owner's decision.
 5. The welcome sequence measures about 5 s when replayed over the dashboard instead of the designed 3.9 s, because that page commits several chart renders while the intro is up. Shortening it would mean deferring chart work until the intro closes, which is a change to existing page behaviour and was not made without approval.
+
+## 9. Licensing comparison
+
+Added 2026-11-28. **No licence has been selected and none is recommended below.** The repository is private and carries no licence file. This section only records the position of each layer and the trade-offs, so that a later decision by the owner is made with the constraints visible. A licence cannot grant rights the project does not hold, so the layer table has to be settled before any option is chosen.
+
+### 9.1 What is in the repository, and where the rights stand
+
+| Layer | Location | Position today | Verified from |
+|---|---|---|---|
+| Application code | `src/`, `scripts/`, config files | Written for this project, with AI assistance during development. No licence stated, so default copyright applies | `README.md:58` AI-use note |
+| Runtime dependencies | `package.json` | Five runtime packages: react, react-dom, react-router-dom, recharts (MIT), lucide-react (ISC) | Each package's own metadata, recorded in `README.md:60-68` |
+| Bundled fonts | `public/fonts/` | Four `woff2` subsets, Inter and Noto Nastaliq Urdu, both SIL Open Font License 1.1, self-hosted and redistributable inside an application | `public/fonts/README.md:6-18` |
+| English educational text | `src/data/`, `src/i18n/en.ts`, `src/i18n/en/` | Original short summaries and plain-language wording written for the project | Read in place |
+| Urdu translations | `src/data/ur/`, `src/i18n/ur.ts`, `src/i18n/ur/` | Derivative of the English text; same rights position, plus an unmet human review need | Read in place |
+| Reference records | `src/data/references.ts` (27 records) | Links plus brief factual summaries. The application asserts no licence for any third party's content, and `docs/TEST_DATA_PROVENANCE.md:16` says reuse terms must be confirmed before redistributing content | `docs/TEST_DATA_PROVENANCE.md:13-16` |
+| Third-party database terms | CARD, WHO, EUCAST records referenced by gene and mechanism rows | CARD restricts commercial use without a written licence; other publishers carry their own conditions. None of this is reflected in the app | `docs/COMPETITIVE_POSITIONING.md:22`, `:157` |
+| Discover & Play media | `public/videos/` (5 MP4, 55 MB), `public/posters/` (5 PNG, 4.6 MB) | **Undocumented.** No author, tool, date, or reuse condition recorded anywhere in the repository | `du` over both directories; absence confirmed in `docs/TEST_DATA_PROVENANCE.md` and `git log -- public/videos` |
+| Resistome Quest code | `src/features/resistome-quest/` | Ported from a separate project directory. The port adopted none of that project's dependencies, so no `@google/genai`, `motion`, or `express` code is present. Illustrations are layered SVG written for the mission and audio is Web Audio synthesis, not an asset pack | `package.json` runtime list, `src/features/resistome-quest/characters/`, `game-engine/audio.ts` |
+| Unpublished research | Not in this repository | Any thesis, dataset, method, or manuscript the owner has not published is outside this repository and is not affected by any licence chosen for it | Repository contents |
+
+### 9.2 Options, compared without selecting one
+
+| Option | What it would grant | Why it fits this project | What it costs |
+|---|---|---|---|
+| Status quo: no licence file | Nothing. Copyright stays with the author and no reuse rights are given | Matches the present state exactly: repository private, publication not approved, scientific review not done | Anyone reading the source without permission has no rights, and a hackathon or journal that expects an open licence cannot be satisfied |
+| MIT for code | Broad permission to use, modify, and relicense code, with attribution | Small, familiar, and compatible with the five MIT/ISC runtime packages already in use | Says nothing about the text, translations, or media, and would let commercial reuse of teaching content the project does not fully own |
+| Apache-2.0 for code | As MIT, plus an explicit patent grant and a NOTICE mechanism | Useful if any part of the work is or becomes patentable | Heavier text, and the same silence on non-code layers |
+| GPL-3.0 or AGPL-3.0 for code | Permission conditional on derivatives staying free under the same terms | Keeps forks of the tool open | Copyleft can deter institutional adoption, and mixing with the non-code layers needs careful drafting |
+| CC BY-NC 4.0 for content | Permission to share and adapt the educational text with attribution, non-commercially | Closest to the constraints already visible in the sources the app cites, including the CARD non-commercial position | Creative Commons discourages using its licences for code, so it can only cover part of the repository |
+| Split licensing: permissive code plus non-commercial content, with a data note | Different terms per layer, stated plainly in the README | Matches the layer table above rather than pretending one licence fits code, prose, translations, and media | Three files or sections to maintain, and reviewers find it confusing unless the boundaries are spelled out |
+
+### 9.3 What has to be resolved before any of the above
+
+1. The Discover & Play media (checklist row K9). Until authorship and tooling are recorded, no licence can honestly cover `public/videos/` and `public/posters/`.
+2. The Resistome Quest origin story. The port is dependency-free, but whether the original mission was written by the same author, and with what tools, is not recorded in this repository.
+3. The reuse terms of each cited publisher, already flagged at `docs/TEST_DATA_PROVENANCE.md:16`. Linking is safe; redistribution of content is a separate question.
+4. Independent scientific review (checklist sections A to L). Licensing a reviewed-but-wrong claim, or a wrong claim that later becomes cited, is a worse outcome than delaying.
+5. Any institutional, thesis, or competition obligation on the owner, which may narrow or decide the options above.

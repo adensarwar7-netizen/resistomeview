@@ -77,7 +77,7 @@ Aden Sarwar.
 
 ## Licence
 
-No licence has been selected for this project yet, and no licence file exists in the repository.
+No licence has been selected for this project yet, and no licence file exists in the repository. A layer-by-layer comparison of the options, and the rights questions that have to be settled before one is chosen, is recorded internally in `docs/BRAND_AND_RELEASE_READINESS.md` section 9.
 
 ## Internal documentation
 
@@ -87,7 +87,7 @@ The following files are kept in the private repository and are not part of the p
 - docs/PHASE_3A_UX_REPORT.md: internal user-experience report (Simple/Scientific views, ROVI and Nova guidance, workspace storage behaviour, motion control).
 - docs/PRODUCT_TRANSFORMATION_REPORT.md: record of the bilingual, investigation-workspace, and visual redesign stages, with the evidence behind each claim.
 - docs/I18N_CONVENTIONS.md: how English and Urdu are structured, and the rules a component must follow to stay readable in Nastaliq.
-- docs/BRAND_AND_RELEASE_READINESS.md: brand, text safeguards, build and test state, accessibility coverage.
+- docs/BRAND_AND_RELEASE_READINESS.md: brand, text safeguards, build and test state, accessibility coverage, and a licensing comparison that deliberately selects nothing.
 - docs/COMPETITIVE_POSITIONING.md: how the tool relates to public AMR databases, and what is actually bundled.
 - docs/DEPLOYMENT_READINESS.md: hosting audit and recommendation. Nothing is published without the owner's approval.
 - docs/DEMO_VIDEO_SCRIPT.md and docs/DEMO_VIDEO_STORYBOARD.md: planned demo recording.
