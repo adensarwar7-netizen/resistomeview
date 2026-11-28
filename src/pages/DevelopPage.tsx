@@ -42,7 +42,7 @@ export function DevelopPage() {
       />
 
       <div className="mb-6">
-        <DiscoverPlayPlayer videoId="understanding-amr" showNova />
+        <DiscoverPlayPlayer videoId="understanding-amr" showNova roviTarget="discover-develop" />
       </div>
 
       <div className="mb-6">

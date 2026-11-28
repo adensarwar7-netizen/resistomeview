@@ -2,11 +2,18 @@ import type { RoviState } from '../components/Rovi'
 import type { Language } from '../types'
 import { featuredCase } from '../data/cases'
 import { DEFAULT_LANGUAGE, localizeWith } from '../i18n/core'
+import { RESISTOME_QUEST_PATH } from '../features/resistome-quest/entry-copy'
 import { tourUr } from '../data/ur/guidance'
 
-export interface GuidanceAction {
+export type GuidanceAction = {
   type: 'navigate'
   to?: string
+} | {
+  type: 'signal'
+  /** Window event name the explained component listens for, e.g. `DEMO_PLAY_EVENT`. */
+  name: string
+  /** Which component should react, so several players on one page stay independent. */
+  detail?: string
 }
 
 export interface GuidanceStep {
@@ -21,6 +28,8 @@ export interface GuidanceStep {
   nextLabel?: string
   /** Route this step belongs to. Multi-route tours navigate here when the step opens. */
   route?: string
+  /** How long a timed tour keeps this step on screen, in milliseconds. */
+  hold?: number
 }
 
 export interface GuidanceTour {
@@ -36,6 +45,12 @@ export interface GuidanceTour {
   multiRoute?: boolean
   /** Started from Demo Mode only, never offered as a per-page tour. */
   demo?: boolean
+  /**
+   * The walkthrough advances on its own, for recording a demonstration without anyone at the
+   * keyboard. It still walks the real routes, because that is what a demonstration shows, so a step
+   * has to be something the visitor can leave again without losing anything.
+   */
+  autoAdvance?: boolean
 }
 
 type GuidanceTransitionIntent = 'next' | 'previous' | 'skip'
@@ -54,6 +69,24 @@ export function canAutoAdvanceGuidanceStep(step: GuidanceStep | undefined): bool
   return Boolean(step && !step.action)
 }
 
+/** Window event a timed tour uses to ask a Discover & Play player to run briefly and silently. */
+export const DEMO_PLAY_EVENT = 'rvw:demo-play'
+
+/**
+ * Three seconds is the shortest a caption can stay up and still be read once, and it keeps a
+ * thirty-two step run inside the two minutes a recorded demonstration is allowed to take.
+ */
+export const DEFAULT_GUIDANCE_HOLD = 3000
+
+/**
+ * Milliseconds a timed tour shows one step, or null when the tour is not timed. A step that
+ * deserves longer, such as one where a video runs, carries its own `hold`.
+ */
+export function guidanceHold(tour: GuidanceTour | null | undefined, step: GuidanceStep | undefined): number | null {
+  if (!tour?.autoAdvance || !step) return null
+  return step.hold ?? DEFAULT_GUIDANCE_HOLD
+}
+
 export function guidanceKeyboardAction(key: string, isUrdu: boolean, paused = false): GuidanceKeyboardCommand | null {
   if (key === 'Escape') return 'close'
   if (paused) return null
@@ -70,6 +103,21 @@ export function isInteractiveGuidanceTarget(target: EventTarget | null): boolean
     || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(element.tagName)
     || element.getAttribute('role') === 'button'
     || element.getAttribute('role') === 'textbox'
+}
+
+/**
+ * The `[data-rovi]` element a step should point at, or null when there is nothing to point at.
+ *
+ * A marker hidden by a responsive class (`hidden xl:flex`) is still present in the DOM, so a plain
+ * lookup would report it as found and highlight a zero-sized box. Treating it as absent lets the tour
+ * fall back to its normal missing-target handling instead of narrating an invisible element.
+ */
+export function guidanceTargetElement(target: string | undefined): Element | null {
+  if (!target || typeof document === 'undefined') return null
+  const element = document.querySelector(`[data-rovi="${target}"]`)
+  if (!element) return null
+  const box = element.getBoundingClientRect()
+  return box.width > 0 && box.height > 0 ? element : null
 }
 
 export const guidanceTours: GuidanceTour[] = [
@@ -403,6 +451,22 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'explaining',
       },
       {
+        id: 'demo-role',
+        target: 'app-role',
+        route: '/dashboard',
+        instruction: 'This is the role you chose at sign-in, held in a local workspace on this device only.',
+        detail: 'No account is created, and nothing leaves the browser.',
+        rovi: 'greeting',
+      },
+      {
+        id: 'demo-language',
+        target: 'app-language',
+        route: '/dashboard',
+        instruction: 'Choose Urdu here and the whole application turns right to left, this tour included.',
+        detail: 'Switch whenever you like. Nothing you have written is lost.',
+        rovi: 'explaining',
+      },
+      {
         id: 'demo-entry-microbes',
         target: 'home-entry-microbes',
         route: '/dashboard',
@@ -422,6 +486,20 @@ export const guidanceTours: GuidanceTour[] = [
         route: '/dashboard',
         instruction: 'Two levels of detail live on every screen. Switch to Scientific whenever you want the deeper layer.',
         detail: 'Your choice is remembered for this workspace only.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'demo-explorer-search',
+        target: 'explorer-search',
+        route: '/explorer',
+        instruction: 'The AMR Explorer is the case list. Filter by theme, organism, or gene to narrow it.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-explorer-cases',
+        target: 'explorer-cases',
+        route: '/explorer',
+        instruction: 'Each card is one real-world scenario, with a quick view that keeps you on the list.',
         rovi: 'explaining',
       },
       {
@@ -483,6 +561,48 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'explaining',
       },
       {
+        id: 'demo-develop-sequence',
+        target: 'develop-sequence',
+        route: '/develop',
+        instruction: 'This sequence shows how resistance builds in a population, one generation at a time.',
+        rovi: 'walking',
+        // A step's action runs as the tour leaves it, so the signal belongs here: the player starts
+        // muted on the caption that says it is playing, not one step after.
+        action: { type: 'signal', name: DEMO_PLAY_EVENT, detail: 'discover-develop' },
+      },
+      {
+        id: 'demo-develop-video',
+        target: 'discover-develop',
+        route: '/develop',
+        instruction: 'The Discover and Play videos tell the same story in a few quiet minutes.',
+        detail: 'A few seconds are playing now, muted. Open the player whenever you want the whole one.',
+        rovi: 'explaining',
+        hold: 6000,
+      },
+      {
+        id: 'demo-quest-open',
+        target: 'develop-quest',
+        route: '/develop',
+        instruction: 'Resistome Quest turns this same evidence into a lab mission you can play.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'demo-quest-title',
+        target: 'quest-title',
+        route: RESISTOME_QUEST_PATH,
+        instruction: 'Inside the mission you run the bench tests and stamp your own verdict.',
+        detail: 'Play on, or step back out and the tour carries on from here.',
+        rovi: 'greeting',
+        hold: 4500,
+      },
+      {
+        id: 'demo-glossary',
+        target: 'glossary-list',
+        route: '/glossary',
+        instruction: 'The glossary gives every term a plain meaning before it shows the scientific one.',
+        rovi: 'explaining',
+      },
+      {
         id: 'demo-onehealth-map',
         target: 'onehealth-map',
         route: '/one-health',
@@ -512,6 +632,21 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'pointing',
       },
       {
+        id: 'demo-investigation',
+        target: 'investigation-entries',
+        route: '/investigation',
+        instruction: 'Here you set your own question and follow the evidence map between genes and cases.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'demo-workspace',
+        target: 'app-workspace',
+        route: '/dashboard',
+        instruction: 'Anything you note or save lives in this workspace, and exports from this button.',
+        detail: 'Guide me brings Rovi back to explain whichever screen you are standing on.',
+        rovi: 'pointing',
+      },
+      {
         id: 'demo-references-list',
         target: 'references-list',
         route: '/references',
@@ -534,6 +669,15 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'celebrating',
         nextLabel: 'Finish',
       },
+      {
+        id: 'demo-handoff',
+        target: 'home-question',
+        route: '/dashboard',
+        instruction: 'That is the whole application. Replay any part of it from Demo Mode, at any time.',
+        detail: 'Or close the tour now and open whichever screen your own question belongs on.',
+        rovi: 'celebrating',
+        nextLabel: 'Start exploring',
+      },
     ],
   },
   {
@@ -553,6 +697,27 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'greeting',
       },
       {
+        id: 'quick-view',
+        target: 'app-view-switch',
+        route: '/dashboard',
+        instruction: 'Every screen has a simple and a scientific level. This switch moves between them.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-language',
+        target: 'app-language',
+        route: '/dashboard',
+        instruction: 'Urdu is a full language here, not a subset. Switch and the layout turns with it.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-explorer',
+        target: 'explorer-cases',
+        route: '/explorer',
+        instruction: 'The AMR Explorer holds every case study, filterable by theme, organism, or gene.',
+        rovi: 'pointing',
+      },
+      {
         id: 'quick-case',
         target: 'case-summary',
         route: '/explorer/case/esbl',
@@ -560,10 +725,53 @@ export const guidanceTours: GuidanceTour[] = [
         rovi: 'pointing',
       },
       {
+        id: 'quick-genes',
+        target: 'genes-results',
+        route: '/genes',
+        instruction: 'The gene library lists resistance markers, and a detected gene is potential, not proof.',
+        rovi: 'explaining',
+      },
+      {
         id: 'quick-mechanism',
         target: 'mechanism-diagram',
         route: '/mechanisms',
         instruction: 'Mechanisms are drawn as interactive diagrams you can step through.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-develop',
+        target: 'develop-sequence',
+        route: '/develop',
+        instruction: 'This page shows how resistance develops in a population under antibiotic pressure.',
+        rovi: 'walking',
+        action: { type: 'signal', name: DEMO_PLAY_EVENT, detail: 'discover-develop' },
+      },
+      {
+        id: 'quick-video',
+        target: 'discover-develop',
+        route: '/develop',
+        instruction: 'Short offline videos explain the same science in plain language.',
+        rovi: 'explaining',
+      },
+      {
+        id: 'quick-quest',
+        target: 'develop-quest',
+        route: '/develop',
+        instruction: 'Resistome Quest is a playable lab mission built on this same evidence.',
+        rovi: 'pointing',
+      },
+      {
+        id: 'quick-quest-title',
+        target: 'quest-title',
+        route: RESISTOME_QUEST_PATH,
+        instruction: 'The mission runs offline and saves its own progress. Step back out to resume the tour.',
+        rovi: 'greeting',
+      },
+      {
+        id: 'quick-glossary',
+        target: 'glossary-list',
+        route: '/glossary',
+        instruction: 'The glossary explains every term in ordinary words before its scientific one.',
         rovi: 'explaining',
       },
       {
@@ -579,6 +787,21 @@ export const guidanceTours: GuidanceTour[] = [
         route: '/stewardship',
         instruction: 'A simulated MIC explorer shows how a laboratory result is interpreted.',
         rovi: 'observing',
+      },
+      {
+        id: 'quick-investigation',
+        target: 'investigation-entries',
+        route: '/investigation',
+        instruction: 'The investigation workspace lets you build your own question and map the evidence.',
+        rovi: 'thinking',
+      },
+      {
+        id: 'quick-workspace',
+        target: 'app-workspace',
+        route: '/dashboard',
+        instruction: 'Notes and findings save to this local workspace, and export from here.',
+        detail: 'Guide me calls Rovi back whenever you need a screen explained.',
+        rovi: 'pointing',
       },
       {
         id: 'quick-references',
@@ -598,6 +821,22 @@ export const guidanceTours: GuidanceTour[] = [
     ],
   },
 ]
+
+/**
+ * The Showcase repeats the guided walk step for step and differs in one field: it paces itself, so a
+ * demonstration can be recorded with nobody at the keyboard. Deriving it from the guided record rather
+ * than copying the steps means each caption is written once, translated once, and can never drift.
+ */
+const guidedDemo = guidanceTours.find((tour) => tour.id === 'demo-guided')
+if (guidedDemo) {
+  guidanceTours.push({
+    ...guidedDemo,
+    id: 'demo-showcase',
+    title: 'Nova showcase run',
+    introduction: 'Every screen in order, advancing on its own, so a two minute demonstration can be recorded hands-free.',
+    autoAdvance: true,
+  })
+}
 
 /**
  * Tours stay English at rest and gain Urdu at read time, keyed by tour `id` (see

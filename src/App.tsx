@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell, RequireAuth } from './components/AppShell'
 import { CozyScene } from './components/CozyScene'
+import { DemoLauncher } from './components/DemoMode'
+import { GuidanceProvider } from './components/RoviGuide'
 import { useAuth } from './context/AuthContext'
 import { RESISTOME_QUEST_PATH, resistomeQuestEntryCopy } from './features/resistome-quest/entry-copy'
 import { useLanguage } from './i18n/LanguageContext'
@@ -37,6 +39,19 @@ function QuestLoading() {
   )
 }
 
+/**
+ * The tour is mounted above the shell rather than inside it so a step can walk into the full-screen
+ * quest and come back with its place kept. Inside AppShell it would unmount the moment the game opens.
+ */
+function TourHost() {
+  return (
+    <GuidanceProvider>
+      <DemoLauncher />
+      <Outlet />
+    </GuidanceProvider>
+  )
+}
+
 export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen())
   const location = useLocation()
@@ -57,28 +72,30 @@ export default function App() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
-          <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/develop" element={<DevelopPage />} />
-            <Route path="/glossary" element={<GlossaryPage />} />
-            <Route path="/investigation" element={<InvestigationPage />} />
-            <Route path="/explorer" element={<ExplorerPage />} />
-            <Route path="/explorer/case/:caseId" element={<CaseStudyPage />} />
-            <Route path="/genes" element={<GeneLibraryPage />} />
-            <Route path="/mechanisms" element={<MechanismsPage />} />
-            <Route path="/one-health" element={<OneHealthPage />} />
-            <Route path="/stewardship" element={<StewardshipPage />} />
-            <Route path="/references" element={<ReferencesPage />} />
-            <Route path="*" element={<NotFoundPage />} />
+          <Route element={<TourHost />}>
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/develop" element={<DevelopPage />} />
+              <Route path="/glossary" element={<GlossaryPage />} />
+              <Route path="/investigation" element={<InvestigationPage />} />
+              <Route path="/explorer" element={<ExplorerPage />} />
+              <Route path="/explorer/case/:caseId" element={<CaseStudyPage />} />
+              <Route path="/genes" element={<GeneLibraryPage />} />
+              <Route path="/mechanisms" element={<MechanismsPage />} />
+              <Route path="/one-health" element={<OneHealthPage />} />
+              <Route path="/stewardship" element={<StewardshipPage />} />
+              <Route path="/references" element={<ReferencesPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+            <Route
+              path={RESISTOME_QUEST_PATH}
+              element={(
+                <Suspense fallback={<QuestLoading />}>
+                  <ResistomeQuestPage />
+                </Suspense>
+              )}
+            />
           </Route>
-          <Route
-            path={RESISTOME_QUEST_PATH}
-            element={(
-              <Suspense fallback={<QuestLoading />}>
-                <ResistomeQuestPage />
-              </Suspense>
-            )}
-          />
         </Route>
       </Routes>
       {showWelcome && <WelcomeScreen onDone={() => setShowWelcome(false)} />}

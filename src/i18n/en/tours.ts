@@ -20,8 +20,9 @@ export const tours = {
   demo: {
     headline: 'Take a guided tour of ResistomeView',
     close: 'Close Demo Mode',
-    guidedDuration: 'About 2 to 3 minutes',
-    quickDuration: 'About 45 to 60 seconds',
+    guidedDuration: 'About 5 to 7 minutes',
+    quickDuration: 'About 2 minutes',
+    showcaseDuration: 'About 1 minute 40 seconds',
     isolationDetail: 'Demo Mode runs entirely in this browser on the local demo workspace. It makes no external requests, needs no API key, and cannot read another workspace. Values that are simulated for teaching are labelled as such in the application, and nothing here is a clinical recommendation.',
     novaRunning: 'A Nova tour is already running. Exit it from the tour controls to choose again.',
   },

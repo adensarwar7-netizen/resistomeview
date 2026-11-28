@@ -208,6 +208,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 18px 40px rgba(22, 50, 79, .16);
 }
 .rovi-bubble:focus-visible { outline: 3px solid rgba(19, 138, 131, .28); outline-offset: 3px; }
+/* Each new line of narration arrives with the page transition already used everywhere else,
+   so a step change reads as movement rather than a text swap. */
+.rovi-step-in { animation: page-in .45s ease-out both; }
 
 @keyframes nova-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -609,6 +612,7 @@ details[open] > .login-summary .login-summary-chevron { transform: rotate(90deg)
 [data-motion="off"] .pulse-ring,
 [data-motion="off"] .flow-line,
 [data-motion="off"] .animate-page-in,
+[data-motion="off"] .rovi-step-in,
 [data-motion="off"] .animate-drawer-in { animation: none !important; }
 [data-motion="off"] .cozy-shift { transition: none; }
 [data-motion="off"] .welcome-copy,

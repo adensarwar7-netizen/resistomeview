@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
-import { Compass, Sparkles, X, Zap } from 'lucide-react'
+import { Compass, Film, Sparkles, X, Zap } from 'lucide-react'
 import { Nova } from './Nova'
 import { useGuidance } from './RoviGuide'
 import { useDialogFocus } from './UI'
@@ -51,6 +51,7 @@ export function DemoLauncher() {
   const options = useMemo(() => ([
     { id: 'demo-guided', icon: Compass, title: s.demo.guided, duration: s.tours.demo.guidedDuration, text: s.demo.guidedText },
     { id: 'demo-quick', icon: Zap, title: s.demo.quick, duration: s.tours.demo.quickDuration, text: s.demo.quickText },
+    { id: 'demo-showcase', icon: Film, title: s.demo.showcase, duration: s.tours.demo.showcaseDuration, text: s.demo.showcaseText },
   ] as const).flatMap((option) => (tourById(option.id, language) ? [option] : [])), [s, language])
 
   if (!open || typeof document === 'undefined') return null
@@ -63,8 +64,8 @@ export function DemoLauncher() {
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={s.tour.chooseTour}>
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-[#172B3A]/45 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-      <div ref={panelRef} className="animate-page-in relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#DDF4EF] bg-[#FAF9F5] shadow-2xl">
-        <div className="flex items-start gap-3 border-b border-[#DDF4EF] bg-white px-5 py-4">
+      <div ref={panelRef} className="animate-page-in relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#DDF4EF] bg-[#FAF9F5] shadow-2xl">
+        <div className="flex items-start gap-3 rounded-t-2xl border-b border-[#DDF4EF] bg-white px-5 py-4">
           <div aria-hidden="true" className="shrink-0"><Nova state="greeting" size={54} animate={animate} /></div>
           <div className="min-w-0 flex-1">
             <div className={`text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0F766E] ${isUrdu ? '!tracking-normal' : ''}`}>{s.demo.title}</div>
@@ -105,7 +106,7 @@ export function DemoLauncher() {
           </button>
         </div>
 
-        <div className="border-t border-[#DDF4EF] bg-white px-5 py-3.5">
+        <div className="rounded-b-2xl border-t border-[#DDF4EF] bg-white px-5 py-3.5">
           <p className="text-[10px] leading-5 text-[#64748B]">{s.tours.demo.isolationDetail}</p>
           {active?.character === 'nova' && (
             <p className={`mt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0F766E] ${isUrdu ? '!tracking-normal' : ''}`}>{s.tours.demo.novaRunning}</p>

@@ -6,6 +6,7 @@ import { discoverVideoById } from '../data/discoverPlay'
 import { useExperience } from '../context/useExperience'
 import { useLanguage } from '../i18n/LanguageContext'
 import { clampMediaTime, mediaKeyboardAction, resolveMediaDuration } from '../lib/mediaPlayback'
+import { DEMO_PLAY_EVENT } from '../lib/guidance'
 import { formatMediaTime } from '../lib/mediaTime'
 import { Nova } from './Nova'
 import { Rovi } from './Rovi'
@@ -15,6 +16,8 @@ interface DiscoverPlayPlayerProps {
   videoId?: DiscoverVideoId
   showNova?: boolean
   headingLevel?: 2 | 3
+  /** `data-rovi` name a Demo Mode step can point at, so the tour highlights this player only. */
+  roviTarget?: string
 }
 
 export function DiscoverPlayPlayer(props: DiscoverPlayPlayerProps) {
@@ -26,6 +29,7 @@ function DiscoverPlayPlayerInstance({
   video,
   showNova = false,
   headingLevel = 2,
+  roviTarget,
 }: DiscoverPlayPlayerProps & { video: DiscoverVideo }) {
   const { language, isUrdu, s, t } = useLanguage()
   const { animate } = useExperience()
@@ -194,8 +198,30 @@ function DiscoverPlayPlayerInstance({
     focusPrimaryControl()
   }
 
+  // Demo Mode names one player and asks it to run a few silent seconds. The timer is torn down with
+  // the listener, so pausing, skipping, exiting or unmounting can never leave a video running.
+  useEffect(() => {
+    if (!roviTarget) return
+    let timer: number | null = null
+    const onDemoPlay = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== roviTarget) return
+      const media = videoRef.current
+      // Muted first, and always: a tour is never allowed to start sound on somebody's behalf.
+      if (media) media.muted = true
+      setMuted(true)
+      requestPlayback()
+      if (timer !== null) window.clearTimeout(timer)
+      timer = window.setTimeout(() => { videoRef.current?.pause(); timer = null }, 6000)
+    }
+    window.addEventListener(DEMO_PLAY_EVENT, onDemoPlay)
+    return () => {
+      window.removeEventListener(DEMO_PLAY_EVENT, onDemoPlay)
+      if (timer !== null) window.clearTimeout(timer)
+    }
+  }, [roviTarget])
+
   return (
-    <section ref={sectionRef} className="card overflow-hidden" aria-labelledby={titleId} data-discover-video={video.id}>
+    <section ref={sectionRef} className="card overflow-hidden" aria-labelledby={titleId} data-discover-video={video.id} data-rovi={roviTarget}>
       <div className="grid items-start gap-5 p-4 sm:p-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(250px,0.78fr)]">
         <div className="min-w-0">
           <div

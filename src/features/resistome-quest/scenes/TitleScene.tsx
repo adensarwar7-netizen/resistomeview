@@ -125,7 +125,7 @@ export const TitleScene: React.FC<TitleSceneProps> = ({
 
       {/* Main Title Card + Waving Mascots */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-5 py-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-lg rounded-3xl border-2 border-[#383044]/12 bg-[#FFFAF2]/92 p-6 sm:p-8 shadow-xl rq-anim-pop">
+        <div className="max-w-lg rounded-3xl border-2 border-[#383044]/12 bg-[#FFFAF2]/92 p-6 sm:p-8 shadow-xl rq-anim-pop" data-rovi="quest-title">
           <div className="flex items-center gap-3">
             <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0" aria-hidden="true">
               <circle cx="22" cy="22" r="19" fill="#FFE3CC" stroke="#3F8286" strokeWidth="2.5" />

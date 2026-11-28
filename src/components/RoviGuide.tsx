@@ -6,7 +6,9 @@ import { Rovi } from './Rovi'
 import { Nova, roviStateToNova } from './Nova'
 import {
   canAutoAdvanceGuidanceStep,
+  guidanceHold,
   guidanceKeyboardAction,
+  guidanceTargetElement,
   guidanceTransition,
   isInteractiveGuidanceTarget,
   tourById,
@@ -55,6 +57,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [rect, setRect] = useState<DOMRect | null>(null)
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
   const [bubble, setBubble] = useState({ width: 330, height: 170 })
   const [viewport, setViewport] = useState(() => ({
     width: typeof window === 'undefined' ? 1280 : window.innerWidth,
@@ -104,6 +107,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     if (!active) return
     const transition = guidanceTransition(active.steps, stepIndex, intent)
     if (transition.action?.type === 'navigate' && transition.action.to) navigate(transition.action.to)
+    else if (transition.action?.type === 'signal') window.dispatchEvent(new CustomEvent(transition.action.name, { detail: transition.action.detail }))
     if (transition.index === null) close()
     else setStepIndex(transition.index)
   }, [active, stepIndex, close, navigate])
@@ -113,7 +117,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       setRect(null)
       return
     }
-    const element = document.querySelector(`[data-rovi="${step.target}"]`)
+    const element = guidanceTargetElement(step.target)
     setRect(element ? element.getBoundingClientRect() : null)
   }, [step])
 
@@ -144,12 +148,19 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
+  // A backgrounded tab stops counting steps, so a timed run never spends its beats unseen.
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
   // Bring the explained element into view so the bubble has a clear side to sit on,
   // then settle the measurement. Decided in one pass: a partially visible element
   // looks like it has room below when it does not.
   useEffect(() => {
     if (!step || paused) return
-    const element = document.querySelector(`[data-rovi="${step.target}"]`)
+    const element = guidanceTargetElement(step.target)
     if (element) {
       const box = element.getBoundingClientRect()
       const height = window.innerHeight
@@ -167,19 +178,29 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   }, [step, measure, animate, paused, location.pathname, bubble.height])
 
   // Missing informational targets can be skipped, but an action step stays incomplete
-  // until the visitor explicitly chooses Next or Skip.
+  // until the visitor explicitly chooses Next or Skip. One second is long enough for a lazily
+  // loaded screen to mount, and short enough that a mistyped target never traps the tour.
   useEffect(() => {
     if (!active || !step || !step.target || paused || !canAutoAdvanceGuidanceStep(step)) return
-    if (document.querySelector(`[data-rovi="${step.target}"]`)) return
+    if (guidanceTargetElement(step.target)) return
     const timer = window.setTimeout(() => {
-      if (document.querySelector(`[data-rovi="${step.target}"]`)) {
+      if (guidanceTargetElement(step.target)) {
         measure()
         return
       }
       advance('skip')
-    }, 500)
+    }, 1000)
     return () => window.clearTimeout(timer)
   }, [active, step, paused, measure, advance])
+
+  // A timed tour keeps moving without clicks. Pausing clears this timer, and so does every
+  // transition, because `step`, `paused` and the tour itself change identity first.
+  useEffect(() => {
+    const hold = guidanceHold(active, step)
+    if (hold === null || paused || hidden) return
+    const timer = window.setTimeout(() => advance('next'), hold)
+    return () => window.clearTimeout(timer)
+  }, [active, step, paused, hidden, advance])
 
   useEffect(() => {
     if (!bubbleRef.current) return
@@ -348,7 +369,11 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
                     <X size={14} className="rtl:-scale-x-100" />
                   </button>
                 </div>
-                <p role="status" aria-live="polite" className="mt-1.5 text-xs font-medium leading-5 text-[#16324F]">{step.instruction}</p>
+                {/* The live region itself stays mounted so a step change is still announced; only
+                    the line inside it is replaced, which is what restarts the entrance. */}
+                <div role="status" aria-live="polite">
+                  <p key={step.id} className={`mt-1.5 text-xs font-medium leading-5 text-[#16324F]${animate ? ' rovi-step-in' : ''}`}>{step.instruction}</p>
+                </div>
                 {step.detail && <p className="mt-1.5 text-[11px] leading-5 text-slate-500">{step.detail}</p>}
                 {nextStep && (
                   <p className="mt-1.5 text-[10px] leading-4 text-slate-400">
@@ -385,6 +410,9 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
             </div>
             {character === 'nova' && (
               <p className="mt-2 text-[10px] leading-4 text-[#6686A5]">{s.tour.novaIsHere}</p>
+            )}
+            {active.demo && stepIndex === stepCount - 1 && (
+              <p className="mt-1.5 text-[10px] leading-4 text-[#6686A5]">{s.footer.credit}</p>
             )}
           </div>
         </div>,

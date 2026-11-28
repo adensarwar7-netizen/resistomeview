@@ -36,7 +36,7 @@ export function GlossaryPage() {
         actions={<Badge tone="teal"><BookOpenText size={12} /> {t(s.glossary.badge, { count: terms.length })}</Badge>}
       />
 
-      <div className="mb-6 max-w-xl">
+      <div className="mb-6 max-w-xl" data-rovi="glossary-search">
         <label htmlFor="glossary-search" className="field-label">{s.glossary.searchLabel}</label>
         <div className="relative">
           <Search size={17} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -58,7 +58,7 @@ export function GlossaryPage() {
       {shown.length === 0 ? (
         <div className="card p-6 text-sm text-slate-600">{s.common.notFound} {s.common.tryDifferentWords}</div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-rovi="glossary-list">
           {shown.map((item, index) => {
             const expanded = !isSimple || openId === item.id
             return (

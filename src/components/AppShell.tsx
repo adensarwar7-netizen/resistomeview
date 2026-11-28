@@ -15,8 +15,8 @@ import {
 } from 'lucide-react'
 import { Logo } from './Logo'
 import { ErrorBoundary } from './ErrorBoundary'
-import { GuideMeButton, GuidanceProvider } from './RoviGuide'
-import { DemoLauncher, openDemoMode } from './DemoMode'
+import { GuideMeButton } from './RoviGuide'
+import { openDemoMode } from './DemoMode'
 import { LanguagePicker } from './LanguagePicker'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
@@ -184,66 +184,64 @@ export function AppShell() {
   )
 
   return (
-    <GuidanceProvider>
-      <div className="min-h-screen bg-[#F8FAFC]">
-        <aside className="fixed inset-y-0 start-0 z-40 hidden transition-[width] duration-300 lg:block" style={{ width: collapsed ? 76 : 264 }}>{sidebar()}</aside>
-        {mobileOpen && createPortal(
-          <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={s.nav.mainNavigation}>
-            <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-[#0B2239]/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
-            <aside ref={mobilePanelRef} tabIndex={-1} className="animate-drawer-in absolute inset-y-0 start-0 w-[286px] shadow-2xl outline-none">{sidebar(true)}</aside>
-          </div>,
-          document.body,
-        )}
-        <div className={`transition-[padding] duration-300 ${collapsed ? 'lg:ps-[76px]' : 'lg:ps-[264px]'}`}>
-          <header className="sticky top-0 z-30 flex h-[68px] items-center border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:h-[76px] lg:px-8">
-            <button ref={mobileButtonRef} className="icon-button me-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={s.header.openNavigation}><Menu size={21} /></button>
-            <div className="lg:hidden"><Logo compact /></div>
-            <div className="ms-3 hidden min-w-0 border-s border-slate-200 ps-3 sm:block lg:ms-0 lg:border-0 lg:ps-0">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Activity size={13} className="hidden text-[#138A83] sm:block" />
-                <span className="truncate">{pageLabel}</span>
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <aside className="fixed inset-y-0 start-0 z-40 hidden transition-[width] duration-300 lg:block" style={{ width: collapsed ? 76 : 264 }}>{sidebar()}</aside>
+      {mobileOpen && createPortal(
+        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={s.nav.mainNavigation}>
+          <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-[#0B2239]/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <aside ref={mobilePanelRef} tabIndex={-1} className="animate-drawer-in absolute inset-y-0 start-0 w-[286px] shadow-2xl outline-none">{sidebar(true)}</aside>
+        </div>,
+        document.body,
+      )}
+      <div className={`transition-[padding] duration-300 ${collapsed ? 'lg:ps-[76px]' : 'lg:ps-[264px]'}`}>
+        <header className="sticky top-0 z-30 flex h-[68px] items-center border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:h-[76px] lg:px-8">
+          <button ref={mobileButtonRef} className="icon-button me-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={s.header.openNavigation}><Menu size={21} /></button>
+          <div className="lg:hidden"><Logo compact /></div>
+          <div className="ms-3 hidden min-w-0 border-s border-slate-200 ps-3 sm:block lg:ms-0 lg:border-0 lg:ps-0">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <Activity size={13} className="hidden text-[#138A83] sm:block" />
+              <span className="truncate">{pageLabel}</span>
+            </div>
+          </div>
+          <div className="ms-auto flex items-center gap-2 sm:gap-3">
+            <GuideMeButton className="hidden sm:inline-flex" />
+            <button
+              type="button"
+              className="icon-button h-9 w-9"
+              onClick={() => setMotionEnabled(!motionEnabled)}
+              aria-pressed={motionEnabled}
+              title={motionEnabled ? s.header.motionOn : s.header.motionOff}
+              aria-label={motionEnabled ? s.header.motionOn : s.header.motionOff}
+            >
+              <Waves size={17} className={motionEnabled ? 'text-[#138A83]' : 'text-slate-400'} />              </button>
+            <div className="hidden md:block" data-rovi="app-language"><LanguagePicker compact /></div>
+            <ViewModeSwitch />
+            <button onClick={() => setWorkspaceOpen(true)} className="hidden items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-teal-800 transition hover:border-teal-300 xl:inline-flex" aria-label={s.header.openWorkspacePanel}><FolderOpen size={12} />{`${s.header.workspace} · ${user?.workspaceId.slice(-6)}`}</button>
+            <div className="hidden items-center gap-2 border-s border-slate-200 ps-3 xl:flex" data-rovi="app-role">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDF3F7] text-[#16324F]"><Sprout size={16} /></div>
+              <div>
+                <div dir="ltr" className="text-xs font-semibold text-[#16324F]">{user?.role}</div>
+                <div className="mt-0.5 text-[10px] text-slate-500">{s.header.localSession}</div>
               </div>
             </div>
-            <div className="ms-auto flex items-center gap-2 sm:gap-3">
-              <GuideMeButton className="hidden sm:inline-flex" />
-              <button
-                type="button"
-                className="icon-button h-9 w-9"
-                onClick={() => setMotionEnabled(!motionEnabled)}
-                aria-pressed={motionEnabled}
-                title={motionEnabled ? s.header.motionOn : s.header.motionOff}
-                aria-label={motionEnabled ? s.header.motionOn : s.header.motionOff}
-              >
-                <Waves size={17} className={motionEnabled ? 'text-[#138A83]' : 'text-slate-400'} />              </button>
-              <div className="hidden md:block"><LanguagePicker compact /></div>
-              <ViewModeSwitch />
-              <button onClick={() => setWorkspaceOpen(true)} className="hidden items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-teal-800 transition hover:border-teal-300 xl:inline-flex" aria-label={s.header.openWorkspacePanel}><FolderOpen size={12} />{`${s.header.workspace} · ${user?.workspaceId.slice(-6)}`}</button>
-              <div className="hidden items-center gap-2 border-s border-slate-200 ps-3 xl:flex">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDF3F7] text-[#16324F]"><Sprout size={16} /></div>
-                <div>
-                  <div dir="ltr" className="text-xs font-semibold text-[#16324F]">{user?.role}</div>
-                  <div className="mt-0.5 text-[10px] text-slate-500">{s.header.localSession}</div>
-                </div>
-              </div>
-              <button className="icon-button" onClick={() => setWorkspaceOpen(true)} aria-label={s.header.openWorkspacePanel}><FolderOpen size={17} /></button>
-              <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#16324F]" onClick={handleSignOut} aria-label={s.header.signOut}>
-                <LogOut size={15} className="rtl:-scale-x-100" /><span className="hidden sm:inline">{s.header.signOut}</span>
-              </button>
-            </div>
-          </header>
-          {(storageWarning || storageError) && <div role="alert" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-[11px] leading-5 text-amber-900 sm:px-6 lg:px-8">{storageWarning || storageError}</div>}
-          <main className="mx-auto w-full max-w-[1560px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
-            <div key={location.pathname} className="animate-page-in"><ErrorBoundary><Suspense fallback={<div role="status" className="flex min-h-[40vh] items-center justify-center rounded-xl border border-slate-200 bg-white text-xs text-slate-500">{s.common.loading}</div>}><Outlet /></Suspense></ErrorBoundary></div>
-            <footer className="mt-10 flex flex-col justify-between gap-2 border-t border-slate-200 py-5 text-[11px] leading-5 text-slate-500 sm:flex-row sm:items-center">
-              <span>{`${s.meta.brand} · ${s.footer.educational}`}</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-[#138A83]" />{s.footer.localData}</span>
-            </footer>
-          </main>
-        </div>
-        <WorkspacePanel open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} />
-        <DemoLauncher />
+            <button data-rovi="app-workspace" className="icon-button" onClick={() => setWorkspaceOpen(true)} aria-label={s.header.openWorkspacePanel}><FolderOpen size={17} /></button>
+            <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#16324F]" onClick={handleSignOut} aria-label={s.header.signOut}>
+              <LogOut size={15} className="rtl:-scale-x-100" /><span className="hidden sm:inline">{s.header.signOut}</span>
+            </button>
+          </div>
+        </header>
+        {(storageWarning || storageError) && <div role="alert" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-[11px] leading-5 text-amber-900 sm:px-6 lg:px-8">{storageWarning || storageError}</div>}
+        <main className="mx-auto w-full max-w-[1560px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
+          <div key={location.pathname} className="animate-page-in"><ErrorBoundary><Suspense fallback={<div role="status" className="flex min-h-[40vh] items-center justify-center rounded-xl border border-slate-200 bg-white text-xs text-slate-500">{s.common.loading}</div>}><Outlet /></Suspense></ErrorBoundary></div>
+          <footer className="mt-10 flex flex-col justify-between gap-2 border-t border-slate-200 py-5 text-[11px] leading-5 text-slate-500 sm:flex-row sm:items-center">
+            <span>{`${s.meta.brand} · ${s.footer.educational}`}</span>
+            <span className="text-slate-400">{s.footer.credit}</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-[#138A83]" />{s.footer.localData}</span>
+          </footer>
+        </main>
       </div>
-    </GuidanceProvider>
+      <WorkspacePanel open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} />
+    </div>
   )
 }
 

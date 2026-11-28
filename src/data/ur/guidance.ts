@@ -20,7 +20,8 @@ export type TourUrdu = Partial<Pick<GuidanceTour, 'title' | 'introduction'>> & {
  *
  * `steps` merges position by position (see `src/i18n/core.ts`), so every tour below carries exactly
  * as many step entries as its English counterpart, in the same order: home 8, explorer 4, case 8,
- * genes 4, mechanisms 5, one-health 3, stewardship 3, references 3, demo-guided 20, demo-quick 7.
+ * genes 4, mechanisms 5, one-health 3, stewardship 3, references 3, demo-guided 32, demo-quick 18.
+ * `demo-showcase` is derived from `demo-guided` at the foot of this file rather than copied.
  * Section names follow the Urdu the interface dictionary already shows (جراثیم سے تعارف،
  * جین لائبریری، مالیکیولر میکانزم، وان ہیلتھ، جدید تجزیہ) so the narration points at what the
  * visitor actually sees. Gene symbols, Latin organism names, MIC/ESBL/AWaRe style abbreviations and
@@ -255,6 +256,16 @@ export const tourUr: Record<string, TourUrdu> = {
         instruction: 'یہاں آپ جو کچھ دیکھتے ہیں وہ حوالوں کے ساتھ تعلیمی مواد ہے؛ طبی فیصلہ کرنے کا ذریعہ نہیں۔',
       },
       {
+        id: 'demo-role',
+        instruction: 'یہ وہ کردار ہے جو آپ نے سائن اِن کے وقت چنا تھا، اور صرف اِسی ڈیوائس کی مقامی ورک سپیس میں رہتا ہے۔',
+        detail: 'کوئی اکاؤنٹ نہیں بنتا، اور کچھ بھی براؤزر سے باہر نہیں جاتا۔',
+      },
+      {
+        id: 'demo-language',
+        instruction: 'اردو یہاں منتخب کریں تو پوری ایپلیکیشن دائیں سے بائیں ہو جاتی ہے، اِس دورے سمیت۔',
+        detail: 'جب چاہیں بدلیں۔ آپ کا لکھا ہوا کچھ نہیں کھوتا۔',
+      },
+      {
         id: 'demo-entry-microbes',
         instruction: `ایک سوال سے شروع کریں۔ “جراثیم سے تعارف” کا راستہ اصل تعلیمی ${isolate('case studies')} کھولتا ہے۔`,
       },
@@ -266,6 +277,14 @@ export const tourUr: Record<string, TourUrdu> = {
         id: 'demo-view-switch',
         instruction: 'ہر اسکرین پر تفصیل کی دو سطحیں ہوتی ہیں۔ گہری تفصیل چاہیں تو سائنسی نقطہ نظر پر سوئچ کریں۔',
         detail: 'آپ کا انتخاب صرف اسی ورک سپیس کے لیے یاد رکھا جاتا ہے۔',
+      },
+      {
+        id: 'demo-explorer-search',
+        instruction: `ای ایم آر ایکسپلورر ہی کیس فہرست ہے۔ موضوع، جراثیم یا جین کے لحاظ سے چھانٹ کر اسے تنگ کریں۔`,
+      },
+      {
+        id: 'demo-explorer-cases',
+        instruction: `ہر کارڈ حقیقی دنیا کا ایک منظر ہے، اور ساتھ مختصر نظارہ ہے جو آپ کو فہرست سے ہٹاتا نہیں۔`,
       },
       {
         id: 'demo-case-summary',
@@ -302,6 +321,28 @@ export const tourUr: Record<string, TourUrdu> = {
         instruction: 'ترتیب کو اپنی رفتار سے دیکھتے جائیں۔ یہ مراحل میکانزم بیان کرتے ہیں، علاج نہیں۔',
       },
       {
+        id: 'demo-develop-sequence',
+        instruction: 'یہ تسلسل دکھاتا ہے کہ ایک نسل کے بعد دوسری نسل میں، آبادی کے اندر مزاحمت کیسے بنتی جاتی ہے۔',
+      },
+      {
+        id: 'demo-develop-video',
+        instruction: 'ڈسکور اینڈ پلے ویڈیو یہی کہانی چند پرسکون منٹوں میں سناتے ہیں۔',
+        detail: 'اب چند سیکنڈ خاموش چل رہے ہیں۔ پوری ویڈیو کے لیے پلیئر خود کھول لیں۔',
+      },
+      {
+        id: 'demo-quest-open',
+        instruction: `ریسسٹوم کویسٹ یہی شواہد ایک کھیلنے قابل لیب مشن میں بدلتا ہے۔`,
+      },
+      {
+        id: 'demo-quest-title',
+        instruction: 'مشن کے اندر آپ خود تجربہٰتی جانچ چلاتے ہیں اور اپنا فیصلہ خود مہر کرتے ہیں۔',
+        detail: 'کھیلتے رہیں، یا واپس نکل آئیں تو دورہ یہیں سے جاری رہے گا۔',
+      },
+      {
+        id: 'demo-glossary',
+        instruction: 'لغت ہر اصطلاح کا پہلے سادہ مطلب دیتی ہے، پھر سائنسی۔',
+      },
+      {
         id: 'demo-onehealth-map',
         instruction: 'وان ہیلتھ انسانوں، جانوروں اور ماحول کو جوڑتا ہے۔ کوئی شعبہ منتخب کریں تاکہ معلوم ہو وہاں کیا نگرانی ہوتی ہے۔',
       },
@@ -319,6 +360,15 @@ export const tourUr: Record<string, TourUrdu> = {
         detail: `${isolate('Breakpoints')} ہر جراثیم اور ہر دوا کے لحاظ سے مختلف ہوتے ہیں۔ یہ ایکسپلورر تعلیمی مقصد کے لیے بنائی گئی نقل (${isolate('simulation')}) ہے۔`,
       },
       {
+        id: 'demo-investigation',
+        instruction: 'یہاں آپ اپنا سوال مقرر کرتے ہیں، اور جینوں اور کیسوں کے درمیان شواہد کے نقشے پر چلتے ہیں۔',
+      },
+      {
+        id: 'demo-workspace',
+        instruction: 'آپ کا لکھا ہوا اور محفوظ کردہ سب کچھ اِسی ورک سپیس میں رہتا ہے، اور اِسی بٹن سے برآمد ہوتا ہے۔',
+        detail: 'گائیڈ می رووی کو واپس لاتا ہے تاکہ وہ آپ کی موجودہ اسکرین سمجھائے۔',
+      },
+      {
         id: 'demo-references-list',
         instruction: 'ہر دعوے کا پتہ لگایا جا سکتا ہے۔ کوئی حوالہ کھولیں تو معلوم ہوگا کہ اس کی کیا حمایت ہے اور کب جائزہ لیا گیا۔',
       },
@@ -332,6 +382,12 @@ export const tourUr: Record<string, TourUrdu> = {
         detail: 'خود گھومیں، یا ڈیمو موڈ سے یہ دورہ کسی بھی وقت دوبارہ چلائیں۔',
         nextLabel: 'مکمل کریں',
       },
+      {
+        id: 'demo-handoff',
+        instruction: 'یہ پوری ایپلیکیشن تھی۔ کوئی بھی حصہ ڈیمو موڈ سے کسی بھی وقت دہرائیں۔',
+        detail: 'یا دورہ ابھی بند کریں اور وہ اسکرین کھولیں جو آپ کے اپنے سوال سے ملتی ہے۔',
+        nextLabel: 'دریافت شروع کریں',
+      },
     ],
   },
   'demo-quick': {
@@ -343,12 +399,48 @@ export const tourUr: Record<string, TourUrdu> = {
         instruction: 'میں نووا ہوں۔ چار راستے پوری ایپلیکیشن تک پہنچاتے ہیں، اور آپ کہیں سے بھی شروع کر سکتے ہیں۔',
       },
       {
+        id: 'quick-view',
+        instruction: 'ہر اسکرین کی ایک آسان اور ایک سائنسی سطح ہوتی ہے۔ یہ سوئچ ان دونوں کے درمیان لے جاتا ہے۔',
+      },
+      {
+        id: 'quick-language',
+        instruction: 'اردو یہاں مکمل زبان ہے، ادھوری نہیں۔ بدلیں تو خاکہ بھی ساتھ مڑ جاتا ہے۔',
+      },
+      {
+        id: 'quick-explorer',
+        instruction: `ای ایم آر ایکسپلورر میں ہر کیس اسٹڈی موجود ہے، موضوع، جراثیم یا جین کے لحاظ سے چھانٹی جا سکتی ہے۔`,
+      },
+      {
         id: 'quick-case',
         instruction: 'کیس اسٹڈی مزاحمت کے نتیجے کو اس کے جین، میکانزم اور پس منظر سے جوڑتی ہے۔',
       },
       {
+        id: 'quick-genes',
+        instruction: 'جین لائبریری مزاحم نشانیاں درج کرتی ہے؛ ملنے والا جین صلاحیت ہے، ثبوت نہیں۔',
+      },
+      {
         id: 'quick-mechanism',
         instruction: 'ہر میکانزم کو ایک انٹرایکٹو نقشے کی صورت میں دکھایا گیا ہے، جس کے مراحل آپ خود آگے بڑھا کر دیکھ سکتے ہیں۔',
+      },
+      {
+        id: 'quick-develop',
+        instruction: 'یہ صفحہ دکھاتا ہے کہ اینٹی بایوٹک دباؤ میں آبادی کے اندر مزاحمت کیسے پروان چڑھتی ہے۔',
+      },
+      {
+        id: 'quick-video',
+        instruction: 'مختصر آف لائن ویڈیو وہی سائنس سادہ الفاظ میں سمجھاتی ہیں۔',
+      },
+      {
+        id: 'quick-quest',
+        instruction: `ریسسٹوم کویسٹ یہی شواہد پر بنایا گیا ایک کھیلنے قابل لیب مشن ہے۔`,
+      },
+      {
+        id: 'quick-quest-title',
+        instruction: 'مشن آف لائن چلتا ہے اور اپنی پیش رفت خود محفوظ رکھتا ہے۔ باہر نکل آئیں تو دورہ جاری رہے گا۔',
+      },
+      {
+        id: 'quick-glossary',
+        instruction: 'لغت ہر اصطلاح عام الفاظ میں سمجھاتی ہے، پھر اُس کا سائنسی مطلب۔',
       },
       {
         id: 'quick-onehealth',
@@ -357,6 +449,15 @@ export const tourUr: Record<string, TourUrdu> = {
       {
         id: 'quick-mic',
         instruction: `${isolate('MIC')} کا ایک تعلیمی ${isolate('(simulated)')} ایکسپلورر دکھاتا ہے کہ تجربہٰتی نتیجہ کیسے پڑھا جاتا ہے۔`,
+      },
+      {
+        id: 'quick-investigation',
+        instruction: 'انویسٹی گیشن ورک سپیس میں آپ اپنا سوال بناتے ہیں اور شواہد کا نقشہ آگے بڑھاتے ہیں۔',
+      },
+      {
+        id: 'quick-workspace',
+        instruction: 'نوٹس اور نتائج اِسی مقامی ورک سپیس میں محفوظ ہوتے ہیں، اور یہاں سے برآمد ہوتے ہیں۔',
+        detail: 'گائیڈ می رووی کو واپس لاتا ہے جب آپ کو کسی اسکرین کی وضاحت چاہیے۔',
       },
       {
         id: 'quick-references',
@@ -369,4 +470,14 @@ export const tourUr: Record<string, TourUrdu> = {
       },
     ],
   },
+}
+
+/**
+ * The showcase narrates the guided walk, so it borrows the guided overlay word for word and changes
+ * only how the run is announced. Deriving it here means the two can never drift apart line by line.
+ */
+tourUr['demo-showcase'] = {
+  ...tourUr['demo-guided'],
+  title: 'نووا کا نمائشی دورہ',
+  introduction: 'ہر اسکرین اپنی ترتیب میں، خود بخود آگے بڑھتے ہوئے، تاکہ دو منٹ کا مظاہرہ بغیر کسی کے ہاتھ لگائے ریکارڈ ہو سکے۔',
 }
