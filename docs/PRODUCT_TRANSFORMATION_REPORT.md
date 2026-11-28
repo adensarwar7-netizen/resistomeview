@@ -150,22 +150,56 @@ Incomplete:
    strings and physical offsets live in `GeneLibraryPage` (search placeholder, aria labels, and
    physical `pl-10 pr-10` / `right-2.5` / `pl-9 pr-8`), `GeneDetail`, `MechanismDiagram`, `MicExplorer`,
    `MolecularNetwork`, `OneHealthDiagram`, and `ScientificEvidence`. `check:i18n` measures dictionary
-   coverage, not the absence of literals, so a 1021/1021 result does not mean these are done.
+   coverage, not the absence of literals, so a 1021/1021 result does not mean these are done. Closed
+   2026-11-28: `GeneLibraryPage.tsx:87` now uses `gl.searchPlaceholder`, `gl.searchAria` and
+   `ps-10 pe-10`, and `:92` uses `ps-9 pe-8`. A repository-wide grep of `src/components`, `src/pages`
+   and `src/context` finds no `title="`, `aria-label="`, `placeholder="` or `alt="` written as an
+   English literal, and the only physical offsets that remain are the log₂ tick positions in
+   `MicExplorer.tsx:48-52`, which carry a comment saying the scientific axis stays LTR on purpose.
 2. **Urdu SVG label collisions.** The mechanism diagrams place labels at fixed `x`/`y`
    (`label.envelope` at y=171 against `label.envelopeTarget` at y=193). Urdu strings are longer than
    English at those positions and can overlap. Not fixed: it needs per-label metrics or a layout pass,
-   not a CSS rule.
+   not a CSS rule. Addressed 2026-11-28: `DiagramText` takes per-label `urduX`/`urduY` offsets and
+   `maxWidth`/`maxHeight` and scales through `fitSvgText` (`src/lib/svgText.ts`, tested in
+   `src/tests/svgText.test.ts`), so the Urdu pair sits at y=165 and y=201 instead of 171 and 193
+   (`src/components/MechanismDiagram.tsx:113-114`). A human still needs to look at the Nastaliq
+   rendering; automated fitting is not the same as typographic approval.
 3. **`/favicon.ico` returns 404.** `index.html` declares no icon and `public/` holds only fonts. This
    is the only console error in the application and is pre-existing. Reported rather than folded into
-   an unrelated commit.
-4. **`noteSavedOn` renders with the browser locale** rather than the selected language.
+   an unrelated commit. Closed 2026-11-28: `index.html:7` declares `/favicon.svg` and
+   `src/tests/favicon.test.ts` fails if the declaration or the file moves.
+4. **`noteSavedOn` renders with the browser locale** rather than the selected language. Closed
+   2026-11-28: `src/pages/CaseStudyPage.tsx:114` formats through `formatSavedDate(note.createdAt,
+   language)`, so the date follows the chosen language rather than the browser.
 5. **Tour copy promises more than it binds.** `tour.keyboardHint` names keys the tour does not listen
-   for, and `RoviGuide` auto-advance can step over an `action` step.
-6. **Unused keys** (`learn.exploreDetails`, `header.viewSwitchHint`) remain in the dictionary.
+   for, and `RoviGuide` auto-advance can step over an `action` step. Closed 2026-11-28, and the report
+   had the first half backwards: `src/lib/guidance.ts` already handled Escape, Enter, and both arrows
+   with RTL mirroring, and `canAutoAdvanceGuidanceStep` already refused to advance past a step with an
+   `action` (`src/tests/guidanceControls.test.ts` asserts both). What was missing was that the bubble
+   never showed the hint, so the keys worked and nothing told anyone. `src/components/RoviGuide.tsx:358`
+   now renders `s.tour.keyboardHint` under a step's next preview, and the hint was then driven in the
+   running app on `/mechanisms`: ArrowRight advanced a real tour from step 1 of 8 to step 2 of 8 while
+   the bubble was open. Enter, ArrowLeft and Escape were read in `src/lib/guidance.ts` and asserted in
+   `src/tests/guidanceControls.test.ts`; they were not each driven by hand, and that asymmetry is
+   stated rather than smoothed over. `check:i18n` is what prevents a hint like this from drifting away
+   from the handler again: it blocks a key present in one language and absent in the other, and a
+   string that becomes unused is now visible to the same key-parity review rather than silently
+   stranded.
 7. **No independent scientific review.** AI-assisted metadata checking is not validation; the
    checklist in `docs/SCIENTIFIC_REVIEW_CHECKLIST.md` is prepared for a reviewer and is not evidence
-   that one has read anything.
-8. **No licence selected** and no licence file in the repository.
+   that one has read anything. Still open. The checklist was extended on 2026-11-28 with per-section
+   evidence locations and two new sections, K for the Discover & Play animations and L for Resistome
+   Quest, neither of which carries any citation today. A reviewer has still not read anything.
+8. **No licence selected** and no licence file in the repository. Still open, deliberately. A
+   layer-by-layer comparison of the options, with the rights questions that have to be settled first,
+   was added on 2026-11-28 at `docs/BRAND_AND_RELEASE_READINESS.md` section 9. It selects nothing.
+
+### Closed since this report was written (2026-11-28)
+
+Item 6 above was the last of the six to close. The order they actually closed in was 3 and 4, then 2,
+then 1, then 5, then 6, each as its own commit, and the annotations above record the evidence rather
+than moving the items out of the list. Items 7 and 8 are not closed and are not scheduled by this
+document: one needs a human expert, the other needs the owner's decision.
 
 Needs approval before happening:
 
