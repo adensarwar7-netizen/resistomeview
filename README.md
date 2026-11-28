@@ -49,12 +49,12 @@ A cozy lab mystery, reachable from the mission card on the "How resistance devel
 - Art and sound are code, not files: scenes are drawn as inline SVG, characters as SVG components, and the few chimes are generated procedurally through the Web Audio API with no audio assets and no autoplay. Progress is saved in the browser on the device. The mission is available in English and Urdu, including right-to-left dialogue.
 
 ## Demo link
-
-Not published yet. A demo or deployment link will be added here once the project owner approves publication.
+https://resistomeview.adensarwar7.workers.dev/
+https://drive.google.com/file/d/1OepKuMYLunEZAdedkmEYvifve5FCyHIv/view?usp=drive_link
 
 ## Technology
 
-React 18.3.1 with TypeScript 5.7.3 (strict), built with Vite 6.4.6. Tailwind CSS 3.4.19 for styling, React Router 7.18.7 for navigation and the lazy-loaded quest route, Recharts 2.15.4 for charts, lucide-react 0.468.0 for icons, Vitest 5.1.2 for tests. Licences for every package are listed with their sources in "Third-party libraries, assets and attribution" below.
+React 18.3.1 with TypeScript 5.7.3 (strict), built with Vite 6.4.6. Tailwind CSS 3.4.19 for styling, React Router 7.18.7 for navigation and the lazy-loaded quest route, Recharts 2.15.4 for charts, lucide-react 0.468.0 for icons, Vitest 5.1.2 for tests. OBS Studio for demo video recording is used and Google slides and video for ppt pitch. Licences for every package are listed with their sources in "Third-party libraries, assets and attribution" below.
 
 No AI service, analytics, or content delivery network is called at runtime. The application makes no fetch, XMLHttpRequest, or WebSocket call; `index.html` loads no external stylesheet or script.
 
